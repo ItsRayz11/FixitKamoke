@@ -11,7 +11,7 @@ export default async function ForgotPage({ searchParams }: { searchParams: Promi
   const sp = await searchParams;
   return (
     <div className="mx-auto max-w-md">
-      <h1 className="text-2xl font-extrabold">Reset your password</h1>
+      <h1 className="text-2xl font-semibold">Reset your password</h1>
       <p className="mt-1 text-sm text-muted">Enter your account email and we will send you a link.</p>
       <div className="mt-5"><Msg ok={sp.ok} error={sp.error} /></div>
       <KeepForm action={forgotAction} className="space-y-4">

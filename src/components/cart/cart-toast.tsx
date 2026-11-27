@@ -24,19 +24,19 @@ export function CartToast() {
                 initial={{ opacity: 0, y: 16, scale: 0.97 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: 10, scale: 0.98 }}
-                transition={{ type: "spring", stiffness: 420, damping: 32, mass: 0.7 }}
+                transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
                 className="glass-panel-dark pointer-events-auto w-full max-w-md rounded-[var(--radius-lg)] p-3.5 text-sm shadow-[var(--shadow-pop)]"
               >
                 <div className="flex items-start gap-3">
-                  <span aria-hidden="true" className="check-pop mt-0.5 inline-flex h-6 w-6 flex-none items-center justify-center rounded-full bg-emerald-500 text-white">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+                  <span aria-hidden="true" className="check-pop mt-0.5 inline-flex h-6 w-6 flex-none items-center justify-center rounded-full bg-[#8fd6b4] text-ink">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
                   </span>
-                  <p className="min-w-0 flex-1 leading-snug"><span className="line-clamp-2">Added “{lastAdded}” to cart</span><span className="mt-0.5 block text-xs text-slate-300">{count} item{count === 1 ? "" : "s"} in your cart</span></p>
-                  <button type="button" onClick={dismissToast} aria-label="Dismiss" className="-mr-1 -mt-1 inline-flex min-h-11 min-w-11 items-center justify-center text-xl leading-none text-slate-300 hover:text-white">×</button>
+                  <p className="min-w-0 flex-1 leading-snug"><span className="line-clamp-2">Added “{lastAdded}” to cart</span><span className="mt-0.5 block text-sm text-on-dark-2">{count} item{count === 1 ? "" : "s"} in your cart</span></p>
+                  <button type="button" onClick={dismissToast} aria-label="Dismiss" className="-mr-1 -mt-1 inline-flex min-h-11 min-w-11 items-center justify-center text-xl leading-none text-on-dark-2 hover:text-white">×</button>
                 </div>
                 <div className="mt-2 grid grid-cols-2 gap-2">
                   <button type="button" onClick={dismissToast} className="btn btn-glass !min-h-11">Continue shopping</button>
-                  <Link href="/cart" onClick={dismissToast} className="btn btn-primary !min-h-11">Open cart</Link>
+                  <Link href="/cart" onClick={dismissToast} className="btn btn-light !min-h-11">Open cart</Link>
                 </div>
               </m.div>
             )}

@@ -22,7 +22,7 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
   if (!order) {
     return (
       <div className="container-x py-12 text-center">
-        <h1 className="text-2xl font-extrabold">We could not open that order</h1>
+        <h1 className="text-2xl font-semibold">We could not open that order</h1>
         <p className="mt-2 text-muted">The link may be incomplete. You can look up your order with its number and the phone number you used.</p>
         <Link href="/track" className="mt-4 inline-block font-semibold text-accent">Track an order</Link>
       </div>
@@ -38,7 +38,7 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
   const showEasy = (advanceOpen && store.easypaisaEnabled === true && !!store.easypaisaNumber) || order.paymentMethod === "easypaisa_manual";
   return (
     <div className="container-x max-w-2xl py-10">
-      <h1 className="text-2xl font-extrabold">Thank you, {order.customerName.split(" ")[0]}. Your order is received.</h1>
+      <h1 className="text-2xl font-semibold">Thank you, {order.customerName.split(" ")[0]}. Your order is received.</h1>
       <p className="mt-2 text-muted">
         This is not yet a confirmed order: we will contact you to confirm it{order.shippingStatus === "needs_confirmation" ? " and your delivery fee" : ""}.
         Save this page or your order number <strong>{order.orderNumber}</strong> to track it later.

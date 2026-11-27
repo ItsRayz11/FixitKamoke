@@ -20,7 +20,7 @@ export default async function AccountPage() {
   return (
     <>
       <AccountNav name={me.name} current="/account" />
-      <h1 className="text-2xl font-extrabold">Your orders</h1>
+      <h1 className="text-2xl font-semibold">Your orders</h1>
       {orders.length === 0 ? (
         <p className="mt-4 rounded-[var(--radius-md)] border border-dashed border-line bg-surface p-8 text-center text-muted">No orders on this account yet. Orders placed while signed in appear here. <Link href="/shop" className="font-semibold text-accent underline">Start shopping</Link></p>
       ) : (

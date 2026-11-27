@@ -15,7 +15,7 @@ export default function TrackPage() {
   return (
     <div className="container-x max-w-xl py-10">
       <title>Track an order | Fixit</title>
-      <h1 className="text-2xl font-extrabold">Track your order</h1>
+      <h1 className="text-2xl font-semibold">Track your order</h1>
       <p className="mt-2 text-muted">Enter your order number and the mobile number you used at checkout.</p>
       <form className="mt-6 space-y-4" onSubmit={(e) => {
         e.preventDefault();

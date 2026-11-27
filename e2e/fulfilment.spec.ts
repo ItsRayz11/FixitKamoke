@@ -15,7 +15,7 @@ async function moveTo(page: Page, label: string) {
 }
 
 test("a cash-on-delivery order goes from received to paid, with courier details the customer can see", async ({ page, browser }) => {
-  const customer = await (await browser.newContext({ baseURL: "http://localhost:3100" })).newPage();
+  const customer = await (await browser.newContext({ baseURL: `http://localhost:${process.env.E2E_PORT ?? 3100}` })).newPage();
   await customer.goto("/product/demo-usb-c-cable");
   await customer.getByRole("button", { name: "Add to cart" }).first().click();
   await customer.goto("/checkout");

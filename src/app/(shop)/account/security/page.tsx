@@ -14,7 +14,7 @@ export default async function SecurityPage({ searchParams }: { searchParams: Pro
   return (
     <>
       <AccountNav name={me.name} current="/account/security" />
-      <h1 className="text-2xl font-extrabold">Account security</h1>
+      <h1 className="text-2xl font-semibold">Account security</h1>
       <div className="mt-4"><Msg ok={sp.ok} error={sp.error} /></div>
       <div className="grid gap-6 md:grid-cols-2">
         <KeepForm action={changePasswordAction} className="h-fit space-y-3 rounded-[var(--radius-md)] border border-line bg-surface p-4">

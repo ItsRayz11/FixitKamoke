@@ -117,7 +117,7 @@ test("an order's detail page is only visible to the account that placed it", asy
   await expect(page.getByTestId("order-number")).toHaveText(number);
   const url = page.url();
 
-  const other = await (await browser.newContext({ baseURL: "http://localhost:3100" })).newPage();
+  const other = await (await browser.newContext({ baseURL: `http://localhost:${process.env.E2E_PORT ?? 3100}` })).newPage();
   await register(other, { name: "Nosy Neighbour", email: "nosy@example.com", password: "Nosy-pass-123456" });
   await expect(other.getByRole("heading", { name: "Your orders" })).toBeVisible();
   expect((await other.goto(url))?.status()).toBe(404);

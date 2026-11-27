@@ -11,11 +11,11 @@ export const metadata: Metadata = { title: "Choose a new password", referrer: "n
 export default async function ResetPage({ searchParams }: { searchParams: Promise<{ token?: string; error?: string }> }) {
   const sp = await searchParams;
   if (!sp.token) {
-    return <div className="mx-auto max-w-md"><h1 className="text-2xl font-extrabold">This link is incomplete</h1><p className="mt-2 text-muted"><Link href="/account/forgot" className="font-semibold text-accent underline">Request a new reset link</Link></p></div>;
+    return <div className="mx-auto max-w-md"><h1 className="text-2xl font-semibold">This link is incomplete</h1><p className="mt-2 text-muted"><Link href="/account/forgot" className="font-semibold text-accent underline">Request a new reset link</Link></p></div>;
   }
   return (
     <div className="mx-auto max-w-md">
-      <h1 className="text-2xl font-extrabold">Choose a new password</h1>
+      <h1 className="text-2xl font-semibold">Choose a new password</h1>
       <div className="mt-5"><Msg error={sp.error} /></div>
       <KeepForm action={resetAction} className="space-y-4">
         <input type="hidden" name="token" value={sp.token} />

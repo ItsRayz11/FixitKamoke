@@ -13,7 +13,7 @@ export default async function BlogIndex() {
   const posts = await listPublishedPosts();
   return (
     <div className="container-x py-10">
-      <h1 className="text-3xl font-extrabold tracking-tight">Buying guides and phone care</h1>
+      <h1 className="text-3xl font-semibold tracking-tight">Buying guides and phone care</h1>
       <p className="mt-2 max-w-2xl text-muted">Practical, plain-language advice from the Fixit team.</p>
       {posts.length === 0 ? (
         <p className="mt-8 rounded-[var(--radius-md)] border border-dashed border-line bg-surface p-10 text-center text-muted">Guides are coming soon.</p>

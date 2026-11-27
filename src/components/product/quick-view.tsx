@@ -14,14 +14,18 @@ export interface QuickViewProduct {
 }
 
 /** A fast look at a product without leaving the list: photo, real price, real stock, and the buy button. Finishes go to the full page. */
-export function QuickView({ p }: { p: QuickViewProduct }) {
+export function QuickView({ p, iconOnly = false }: { p: QuickViewProduct; iconOnly?: boolean }) {
   const blurb = markdownToText(p.description, 220);
   return (
     <Sheet
       title={p.name}
       description={p.brand ?? undefined}
-      trigger={<>Quick view<span className="sr-only">: {p.name}</span></>}
-      triggerClassName="inline-flex min-h-11 items-center rounded-[var(--radius-sm)] px-2 text-xs font-semibold text-accent underline-offset-2 hover:underline"
+      trigger={iconOnly
+        ? <><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" /><circle cx="12" cy="12" r="2.75" /></svg><span className="sr-only">Quick view: {p.name}</span></>
+        : <>Quick view<span className="sr-only">: {p.name}</span></>}
+      triggerClassName={iconOnly
+        ? "inline-flex h-10 w-10 items-center justify-center rounded-[var(--radius-sm)] border border-line bg-surface/95 text-text-2 shadow-[var(--shadow-card)] transition-colors hover:text-text hover:border-[#c9cdc5]"
+        : "inline-flex min-h-11 items-center rounded-[var(--radius-sm)] px-2 text-sm font-medium text-accent underline-offset-4 hover:underline"}
     >
       <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <div className="stage aspect-square min-w-0">
@@ -33,11 +37,11 @@ export function QuickView({ p }: { p: QuickViewProduct }) {
         <div className="min-w-0 space-y-3">
           <Price price={p.price} salePrice={p.salePrice} saleMsLeft={p.saleMsLeft} size="lg" />
           <StockBadge stock={p.stock} />
-          {blurb && <p className="text-sm text-muted">{blurb}</p>}
+          {blurb && <p className="text-sm leading-relaxed text-text-2">{blurb}</p>}
           {p.hasFinishes
             ? <Link href={`/product/${p.slug}`} className="btn btn-primary w-full">Choose a finish</Link>
             : <AddToCartButton productId={p.id} name={p.name} disabled={p.stock <= 0} max={p.stock} compact />}
-          <Link href={`/product/${p.slug}`} className="inline-flex min-h-11 items-center text-sm font-semibold text-accent underline">See full details</Link>
+          <Link href={`/product/${p.slug}`} className="inline-flex min-h-11 items-center text-sm font-medium text-accent underline underline-offset-4">See full details</Link>
         </div>
       </div>
     </Sheet>

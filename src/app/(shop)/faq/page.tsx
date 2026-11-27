@@ -26,7 +26,7 @@ export default function FaqPage() {
   return (
     <div className="container-x max-w-3xl py-10">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
-      <h1 className="text-3xl font-extrabold tracking-tight">Frequently asked questions</h1>
+      <h1 className="text-3xl font-semibold tracking-tight">Frequently asked questions</h1>
       <div className="mt-6 divide-y divide-line rounded-[var(--radius-md)] border border-line bg-surface">
         {FAQ.map((f) => (
           <details key={f.q} className="group px-4">

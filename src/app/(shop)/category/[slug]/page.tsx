@@ -33,7 +33,7 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
       <TrackView event="listing_view" />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <nav aria-label="Breadcrumb" className="text-sm text-muted"><Link href="/shop" className="hover:text-accent">Shop</Link> / <span aria-current="page">{cat.name}</span></nav>
-      <h1 className="mt-2 text-2xl font-extrabold">{cat.name}</h1>
+      <h1 className="mt-2 text-2xl font-semibold">{cat.name}</h1>
       {cat.description && <p className="mt-1 max-w-2xl text-muted">{cat.description}</p>}
       <p className="mt-2 text-sm"><Link href={`/shop?category=${cat.slug}`} className="font-semibold text-accent underline">Filter and sort this category</Link></p>
       {products.length === 0 ? (

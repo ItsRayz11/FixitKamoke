@@ -31,7 +31,7 @@ export default async function PolicyPage({ params }: { params: Promise<{ slug: s
 
   return (
     <div className="container-x max-w-3xl py-10">
-      <h1 className="text-3xl font-extrabold tracking-tight">{policy.title}</h1>
+      <h1 className="text-3xl font-semibold tracking-tight">{policy.title}</h1>
       {!store.policiesApproved && (
         <p role="note" className="mt-4 rounded-[var(--radius-sm)] border border-amber-300 bg-amber-50 p-3 text-sm text-warn">
           Draft: this page is waiting for the shop owner’s approval and may change.
@@ -47,7 +47,7 @@ export default async function PolicyPage({ params }: { params: Promise<{ slug: s
           ) : (
             <div className="mt-3 overflow-x-auto rounded-[var(--radius-md)] border border-line bg-surface">
               <table className="w-full text-sm">
-                <thead className="border-b border-line text-left text-xs uppercase tracking-wide text-muted"><tr><th className="px-3 py-2">Area</th><th className="px-3 py-2">Cities</th><th className="px-3 py-2">Fee</th><th className="px-3 py-2">Cash on delivery</th><th className="px-3 py-2">Estimated time</th></tr></thead>
+                <thead className="border-b border-line text-left text-sm font-medium text-muted"><tr><th className="px-3 py-2">Area</th><th className="px-3 py-2">Cities</th><th className="px-3 py-2">Fee</th><th className="px-3 py-2">Cash on delivery</th><th className="px-3 py-2">Estimated time</th></tr></thead>
                 <tbody className="divide-y divide-line">
                   {shipping.zones.map((z) => (
                     <tr key={z.id} className="align-top">

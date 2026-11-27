@@ -141,10 +141,10 @@ test("touch targets: primary controls are at least 44px tall on the product page
 });
 
 test("reduced motion: the product stage stays static and everything remains usable", async ({ browser }) => {
-  const ctx = await browser.newContext({ reducedMotion: "reduce", baseURL: "http://localhost:3100" });
+  const ctx = await browser.newContext({ reducedMotion: "reduce", baseURL: `http://localhost:${process.env.E2E_PORT ?? 3100}` });
   const page = await ctx.newPage();
   await page.goto("/product/demo-stand-titanium");
-  const t = await page.locator(".spotlight-inner").first().evaluate((el) => getComputedStyle(el).transform);
+  const t = await page.locator("main .stage").first().evaluate((el) => getComputedStyle(el).transform);
   expect(t === "none" || t === "matrix(1, 0, 0, 1, 0, 0)").toBeTruthy();
   await page.getByRole("radio", { name: /Silver/ }).click();
   await page.getByRole("button", { name: "Add to cart" }).first().click();

@@ -22,7 +22,7 @@ export default async function ContactPage() {
   const embed = safeEmbed(store.mapsEmbedUrl);
   return (
     <div className="container-x py-10">
-      <h1 className="text-3xl font-extrabold tracking-tight">Contact us</h1>
+      <h1 className="text-3xl font-semibold tracking-tight">Contact us</h1>
       <div className="mt-8 grid gap-10 lg:grid-cols-2">
         <section aria-labelledby="msg">
           <h2 id="msg" className="text-xl font-bold">Send a message</h2>

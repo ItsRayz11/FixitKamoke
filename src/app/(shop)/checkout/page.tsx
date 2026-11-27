@@ -140,7 +140,7 @@ export default function CheckoutPage() {
   return (
     <div className="container-x has-purchase-bar py-6 sm:py-8 lg:pb-8">
       <title>Checkout | Fixit</title>
-      <h1 className="text-2xl font-extrabold">Checkout</h1>
+      <h1 className="text-2xl font-semibold">Checkout</h1>
       <Steps current={2} />
       {error && <p role="alert" className="mt-4 rounded-[var(--radius-sm)] bg-red-50 p-3 text-sm font-semibold text-danger">{error.message}</p>}
 
@@ -210,7 +210,7 @@ export default function CheckoutPage() {
           <p className="mt-2 text-xs text-muted">Final prices and stock are confirmed by the server when you place the order.</p>
           <div className="purchase-bar group-has-[input:not([type=checkbox]):not([type=radio]):focus,textarea:focus,select:focus]/form:hidden lg:static lg:mt-4 lg:p-0 lg:!block">
             <div className="glass-panel mx-auto flex max-w-xl items-center gap-3 rounded-[var(--radius-lg)] p-2.5 pl-4 lg:block lg:!border-0 lg:!bg-transparent lg:!p-0 lg:!shadow-none lg:![backdrop-filter:none]">
-              <p className="min-w-0 flex-1 leading-tight lg:hidden"><span className="block text-xs text-muted">Total to pay</span><span className="text-base font-extrabold">{formatPKR(Math.max(0, subtotal + fee - saving))}{shipNow?.status === "needs_confirmation" ? "+" : ""}</span></p>
+              <p className="min-w-0 flex-1 leading-tight lg:hidden"><span className="block text-xs text-muted">Total to pay</span><span className="text-base font-semibold">{formatPKR(Math.max(0, subtotal + fee - saving))}{shipNow?.status === "needs_confirmation" ? "+" : ""}</span></p>
               <button type="submit" disabled={pending || !agree || !!problems || blocked || onlineBlocked || !!(codBlocked && payment === "cod") || !view?.lines.length}
                 className="btn btn-primary !min-h-12 min-w-36 lg:w-full">
                 {pending ? (payment.startsWith("online:") ? "Taking you to payment…" : "Placing order…") : payment.startsWith("online:") ? "Place order and pay" : "Place order"}

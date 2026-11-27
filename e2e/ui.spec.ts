@@ -42,7 +42,7 @@ test("desktop shows the filter sidebar instead of the drawer", async ({ page, is
 });
 
 test("add to cart shows an animated toast that can be dismissed, and a reduced-motion visitor still gets it", async ({ browser }) => {
-  const ctx = await browser.newContext({ reducedMotion: "reduce", baseURL: "http://localhost:3100" });
+  const ctx = await browser.newContext({ reducedMotion: "reduce", baseURL: `http://localhost:${process.env.E2E_PORT ?? 3100}` });
   const page = await ctx.newPage();
   await page.goto("/product/demo-usb-c-cable");
   await page.getByRole("button", { name: "Add to cart" }).first().click();

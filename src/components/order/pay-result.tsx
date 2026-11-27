@@ -33,15 +33,15 @@ export function PayResult({ state, orderNumber, amountLabel }: { state: "paid" |
   return (
     <div role="status" aria-live="polite">
       {state === "paid" && (<>
-        <h1 className="text-2xl font-extrabold text-ok">Payment received</h1>
+        <h1 className="text-2xl font-semibold text-ok">Payment received</h1>
         <p className="mt-2">Thank you. We received {amountLabel} for order <strong>{orderNumber}</strong>. We will contact you to confirm the order and delivery.</p>
       </>)}
       {state === "waiting" && (<>
-        <h1 className="text-2xl font-extrabold">Confirming your payment…</h1>
+        <h1 className="text-2xl font-semibold">Confirming your payment…</h1>
         <p className="mt-2 text-muted">We are waiting for the payment provider to confirm {amountLabel} for order <strong>{orderNumber}</strong>. This page updates by itself. If you were charged, please do not pay again: your order is saved and we will match the payment.</p>
       </>)}
       {state === "failed" && (<>
-        <h1 className="text-2xl font-extrabold text-danger">Payment not completed</h1>
+        <h1 className="text-2xl font-semibold text-danger">Payment not completed</h1>
         <p className="mt-2">The payment for order <strong>{orderNumber}</strong> did not go through, so nothing was charged. Your order is saved, and you can try again.</p>
         {token && <button type="button" onClick={retry} disabled={busy} className="btn btn-primary mt-4">{busy ? "Please wait…" : "Try paying again"}</button>}
         {msg && <p role="alert" className="mt-2 text-sm font-semibold text-danger">{msg}</p>}

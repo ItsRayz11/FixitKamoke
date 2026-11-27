@@ -12,7 +12,7 @@ export default async function AboutPage() {
   const founder = store.showFounder && store.founderMessage;
   return (
     <div className="container-x max-w-3xl py-10">
-      <h1 className="text-3xl font-extrabold tracking-tight">About Fixit</h1>
+      <h1 className="text-3xl font-semibold tracking-tight">About Fixit</h1>
       <p className="mt-4 text-lg text-muted">Fixit is a mobile repair and accessories shop in Kamoki, Punjab. You can order accessories online, or send us a phone for repair and we will review the problem and confirm the price with you before any work starts.</p>
 
       <section aria-labelledby="how" className="mt-8">

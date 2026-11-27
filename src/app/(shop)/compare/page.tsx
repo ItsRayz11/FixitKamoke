@@ -25,7 +25,7 @@ export default function ComparePage() {
   return (
     <div className="container-x py-6 sm:py-8">
       <title>Compare products | Fixit</title>
-      <h1 className="text-2xl font-extrabold">Compare products</h1>
+      <h1 className="text-2xl font-semibold">Compare products</h1>
       {shown === null && <div className="skeleton mt-6 h-40" aria-busy="true" />}
       {shown && shown.length === 0 && (
         <p className="mt-6 rounded-[var(--radius-md)] border border-dashed border-line bg-surface p-8 text-center text-muted">

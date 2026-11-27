@@ -17,7 +17,7 @@ export default async function AddressesPage({ searchParams }: { searchParams: Pr
   return (
     <>
       <AccountNav name={me.name} current="/account/addresses" />
-      <h1 className="text-2xl font-extrabold">Saved addresses</h1>
+      <h1 className="text-2xl font-semibold">Saved addresses</h1>
       <div className="mt-4"><Msg ok={sp.ok} error={sp.error} /></div>
       <div className="grid gap-6 md:grid-cols-2">
         <ul className="space-y-3">

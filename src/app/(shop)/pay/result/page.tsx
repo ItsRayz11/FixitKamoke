@@ -20,7 +20,7 @@ export default async function PayResultPage({ searchParams }: { searchParams: Pr
   if (!row) {
     return (
       <div className="container-x max-w-xl py-12 text-center">
-        <h1 className="text-2xl font-extrabold">We could not read that payment result</h1>
+        <h1 className="text-2xl font-semibold">We could not read that payment result</h1>
         <p className="mt-2 text-muted">{error ? "The payment provider's reply could not be verified, so nothing was changed. " : ""}If you paid, please do not pay again: message us with your order number and we will check.</p>
       </div>
     );

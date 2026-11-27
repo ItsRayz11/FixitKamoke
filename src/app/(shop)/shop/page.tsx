@@ -71,7 +71,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
   return (
     <div className="container-x py-6 sm:py-8">
       <TrackView event="listing_view" />
-      <h1 className="text-2xl font-extrabold">{q ? `Results for “${q}”` : "Shop all"}</h1>
+      <h1 className="text-2xl font-semibold">{q ? `Results for “${q}”` : "Shop all"}</h1>
       {categories.length > 0 && (
         <nav aria-label="Categories" className="-mx-4 mt-4 overflow-x-auto px-4 pb-1">
           <ul className="flex gap-2">

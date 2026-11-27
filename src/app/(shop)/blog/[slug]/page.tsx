@@ -50,7 +50,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
     <article className="container-x max-w-3xl py-10">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <nav aria-label="Breadcrumb" className="text-sm text-muted"><Link href="/blog" className="hover:text-accent">Guides</Link> / <span aria-current="page">{post.title}</span></nav>
-      <h1 className="mt-3 text-3xl font-extrabold leading-tight tracking-tight">{post.title}</h1>
+      <h1 className="mt-3 text-3xl font-semibold leading-tight tracking-tight">{post.title}</h1>
       <p className="mt-2 text-sm text-muted">
         {post.author && <>By {post.author} · </>}
         {post.publishedAt && <>Published <time dateTime={post.publishedAt}>{new Date(post.publishedAt).toLocaleDateString("en-PK", { dateStyle: "long" })}</time></>}

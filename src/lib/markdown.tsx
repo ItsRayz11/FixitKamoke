@@ -54,7 +54,7 @@ export function renderMarkdown(src: string): ReactNode[] {
     const h = /^(#{1,3})\s+(.*)$/.exec(line);
     if (h) {
       const level = h[1].length;
-      const cls = level === 1 ? "mt-8 text-2xl font-extrabold" : level === 2 ? "mt-8 text-xl font-bold" : "mt-6 text-lg font-bold";
+      const cls = level === 1 ? "mt-8 text-2xl font-semibold" : level === 2 ? "mt-8 text-xl font-bold" : "mt-6 text-lg font-bold";
       const kids = renderInline(h[2], `h${k}`);
       blocks.push(level === 1 ? <h2 key={k++} className={cls}>{kids}</h2> : level === 2 ? <h2 key={k++} className={cls}>{kids}</h2> : <h3 key={k++} className={cls}>{kids}</h3>);
       i++; continue;

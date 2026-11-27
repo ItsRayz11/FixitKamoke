@@ -13,16 +13,16 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
   const [store, customer] = await Promise.all([getStore(), getCustomer()]);
   return (
     <>
-      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded focus:bg-white focus:px-3 focus:py-2">
+      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded-md focus:bg-white focus:px-3 focus:py-2 focus:text-text">
         Skip to content
       </a>
       {site.demoMode && (
-        <div className="bg-amber-300 px-4 py-1.5 text-center text-xs font-semibold text-ink">
-          DEMO DATA — products and prices below are test placeholders, not real inventory.
+        <div className="bg-[var(--tag-paper)] px-4 py-2 text-center text-sm text-[var(--tag-ink)]">
+          Demo data: the products and prices below are test placeholders, not real stock
         </div>
       )}
       {store.announcement && (
-        <div className="bg-accent px-4 py-1.5 text-center text-xs font-semibold text-white">{store.announcement}</div>
+        <div className="bg-accent px-4 py-2 text-center text-sm font-medium text-white">{store.announcement}</div>
       )}
       <SiteHeader whatsapp={whatsappLink({ kind: "general" }, store.whatsappNumber)} account={customer ? { name: customer.name } : null} />
       <main id="main" className="flex-1">{children}</main>

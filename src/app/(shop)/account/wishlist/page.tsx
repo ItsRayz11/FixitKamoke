@@ -16,7 +16,7 @@ export default async function WishlistPage() {
   return (
     <>
       <AccountNav name={me.name} current="/account/wishlist" />
-      <h1 className="text-2xl font-extrabold">Your wishlist</h1>
+      <h1 className="text-2xl font-semibold">Your wishlist</h1>
       {products.length === 0 ? (
         <p className="mt-4 rounded-[var(--radius-md)] border border-dashed border-line bg-surface p-8 text-center text-muted">Nothing saved yet. Use “Save to wishlist” on a product page. <Link href="/shop" className="font-semibold text-accent underline">Browse products</Link></p>
       ) : (

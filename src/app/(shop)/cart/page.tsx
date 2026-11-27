@@ -35,7 +35,7 @@ export default function CartPage() {
   return (
     <div className="container-x has-purchase-bar py-6 sm:py-8 lg:pb-8">
       <title>Your cart | Fixit</title>
-      <h1 className="text-2xl font-extrabold">Your cart</h1>
+      <h1 className="text-2xl font-semibold">Your cart</h1>
       <Steps current={1} />
 
       {failed && <p role="alert" className="mt-4 rounded-[var(--radius-sm)] bg-red-50 p-3 text-sm text-danger">We could not load current prices. Please check your connection and refresh.</p>}
@@ -94,7 +94,7 @@ export default function CartPage() {
             ) : (
               <div className="purchase-bar lg:static lg:mt-4 lg:p-0">
                 <div className="glass-panel mx-auto flex max-w-xl items-center gap-3 rounded-[var(--radius-lg)] p-2.5 pl-4 lg:!border-0 lg:!bg-transparent lg:!p-0 lg:!shadow-none lg:![backdrop-filter:none]">
-                  <p className="min-w-0 flex-1 leading-tight lg:hidden"><span className="block text-xs text-muted">Subtotal</span><span className="text-base font-extrabold">{formatPKR(view.subtotal)}</span></p>
+                  <p className="min-w-0 flex-1 leading-tight lg:hidden"><span className="block text-xs text-muted">Subtotal</span><span className="text-base font-semibold">{formatPKR(view.subtotal)}</span></p>
                   <Link href="/checkout" className="btn btn-primary !min-h-12 min-w-36 lg:w-full">Checkout</Link>
                 </div>
               </div>

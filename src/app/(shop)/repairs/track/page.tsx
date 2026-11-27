@@ -14,7 +14,7 @@ export default function RepairTrackPage() {
   return (
     <div className="container-x max-w-xl py-10">
       <title>Check repair status | Fixit</title>
-      <h1 className="text-2xl font-extrabold">Check your repair request</h1>
+      <h1 className="text-2xl font-semibold">Check your repair request</h1>
       <p className="mt-2 text-muted">Enter your reference and the mobile number you used.</p>
       <form className="mt-6 space-y-4" onSubmit={(e) => {
         e.preventDefault();

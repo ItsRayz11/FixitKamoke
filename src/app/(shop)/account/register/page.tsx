@@ -14,7 +14,7 @@ export default async function RegisterPage({ searchParams }: { searchParams: Pro
   const sp = await searchParams;
   return (
     <div className="mx-auto max-w-md">
-      <h1 className="text-2xl font-extrabold">Create an account</h1>
+      <h1 className="text-2xl font-semibold">Create an account</h1>
       <p className="mt-1 text-sm text-muted">See your orders, save addresses and keep a wishlist. Optional: guests can still order.</p>
       <div className="mt-5"><Msg error={sp.error} /></div>
       <KeepForm action={registerAction} className="space-y-4">

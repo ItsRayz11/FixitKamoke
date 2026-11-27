@@ -14,7 +14,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   if (await getCustomer()) redirect(await safeNext(sp.next));
   return (
     <div className="mx-auto max-w-md">
-      <h1 className="text-2xl font-extrabold">Sign in</h1>
+      <h1 className="text-2xl font-semibold">Sign in</h1>
       <p className="mt-1 text-sm text-muted">An account is optional. You can always check out as a guest.</p>
       <div className="mt-5"><Msg ok={sp.ok} error={sp.error} /></div>
       <KeepForm action={loginAction} className="space-y-4">
