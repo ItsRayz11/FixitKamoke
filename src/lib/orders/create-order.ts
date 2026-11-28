@@ -31,7 +31,6 @@ export const checkoutSchema = z.object({
   // Only product id + quantity are accepted from the browser. Prices never are.
   items: z.array(z.object({ productId: z.string().uuid(), quantity: z.number().int().min(1).max(50) })).min(1).max(50),
 });
-export type CheckoutInput = z.infer<typeof checkoutSchema>;
 
 export class CheckoutError extends Error {
   constructor(public code: "invalid_phone" | "payment_unavailable" | "out_of_stock" | "unavailable" | "not_serviceable" | "cod_unavailable" | "bad_coupon" | "shipping_unconfigured", message: string, public detail?: unknown) {

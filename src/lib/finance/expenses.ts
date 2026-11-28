@@ -4,7 +4,7 @@ import { audit } from "@/lib/audit";
 import { FinanceError, accountId, atomic, post, reverse } from "./ledger";
 
 const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
-export const expenseSchema = z.object({
+const expenseSchema = z.object({
   date: day, category: z.string().min(1), payAccount: z.string().min(1), amount: z.number().int().positive("Enter the amount."),
   description: z.string().trim().max(300).default(""), receiptUrl: z.string().url().max(500).optional().nullable(),
   orderId: z.string().uuid().optional().nullable(), repairId: z.string().uuid().optional().nullable(),

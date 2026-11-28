@@ -5,7 +5,7 @@ import { createCreditItem, ensureParty, payCredit } from "./credit";
 import { ACC, FinanceError, post } from "./ledger";
 import { receiveStock } from "./stock";
 
-export const supplierSchema = z.object({
+const supplierSchema = z.object({
   name: z.string().trim().min(1, "Enter the supplier name.").max(120),
   phone: z.string().trim().max(40).optional().nullable(),
   email: z.string().trim().max(120).optional().nullable(),
@@ -24,7 +24,7 @@ export async function saveSupplier(db: Db, raw: unknown, actor: string, id?: str
   });
 }
 
-export const purchaseSchema = z.object({
+const purchaseSchema = z.object({
   supplierId: z.string().uuid().optional().nullable(),
   invoiceNo: z.string().trim().max(80).optional().nullable(),
   purchaseDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
@@ -41,7 +41,6 @@ export const purchaseSchema = z.object({
     cost: z.number().min(0), // per unit, or per box when packType = box
   })).min(1, "Add at least one product."),
 });
-export type PurchaseInput = z.infer<typeof purchaseSchema>;
 
 /** Create a DRAFT purchase. Nothing in stock or the ledger changes until it is received. */
 export async function createPurchase(db: Db, raw: unknown, actor: string): Promise<string> {

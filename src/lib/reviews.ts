@@ -4,7 +4,7 @@ import { displayName } from "@/lib/domain/display";
 
 export interface Review { id: string; authorName: string; rating: number; body: string; createdAt: string; finish?: string | null }
 
-export const reviewSchema = z.object({
+const reviewSchema = z.object({
   rating: z.number().int().min(1, "Choose a star rating").max(5),
   body: z.string().trim().min(10, "Please write at least a sentence").max(1500, "That review is too long"),
 });

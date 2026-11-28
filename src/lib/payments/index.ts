@@ -13,7 +13,6 @@ import { safepayConfig } from "./safepay";
  * Until condition 4 is met, "testing" mode shows the choice to signed-in staff only, so a test payment can be made without any customer seeing it.
  * There is no simulated or "demo" payment.
  */
-export type OfflineMethod = "cod" | "bank_transfer";
 export type GatewayId = "jazzcash" | "easypaisa" | "safepay";
 
 export interface PaymentOptions {
@@ -35,8 +34,6 @@ export function leavesNoPaymentMethod(opts: PaymentOptions, off: "cod" | "bank" 
 
 /** True when at least one way to pay is available to customers. */
 export const hasAnyPaymentMethod = (o: PaymentOptions) => o.cod || o.bankTransfer || o.wallets.length > 0 || o.online.length > 0;
-
-export const OFFLINE_LABEL: Record<OfflineMethod, string> = { cod: "Cash on delivery", bank_transfer: "Bank transfer" };
 
 export interface Gateway {
   id: GatewayId;
@@ -74,7 +71,7 @@ export const GATEWAYS: Gateway[] = [
 ];
 
 export type GatewayMode = "off" | "testing" | "live";
-export interface GatewayState { mode: GatewayMode }
+interface GatewayState { mode: GatewayMode }
 export type GatewaySettings = Partial<Record<GatewayId, GatewayState>>;
 
 export async function getGatewaySettings(db: Queryable): Promise<GatewaySettings> {

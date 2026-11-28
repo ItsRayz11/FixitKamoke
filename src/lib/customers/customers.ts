@@ -11,7 +11,7 @@ export class CustomerError extends Error {
 const sha = (s: string) => crypto.createHash("sha256").update(s).digest("hex");
 const DUMMY_HASH = "scrypt$AAAAAAAAAAAAAAAAAAAAAA$" + "A".repeat(86);
 
-export const registerSchema = z.object({
+const registerSchema = z.object({
   name: z.string().trim().min(2, "Please enter your name").max(100),
   email: z.string().trim().toLowerCase().email("Please enter a valid email address").max(200),
   phone: z.string().trim().max(20).optional().or(z.literal("").transform(() => undefined)),
@@ -92,7 +92,7 @@ export async function deleteCustomerAccount(db: Db, customerId: string, password
 
 export interface Address { id: string; label: string; recipientName: string; phone: string; city: string; area: string | null; address: string; isDefault: boolean }
 
-export const addressSchema = z.object({
+const addressSchema = z.object({
   label: z.string().trim().min(1).max(30),
   recipientName: z.string().trim().min(2, "Please enter the recipient's name").max(100),
   phone: z.string().trim().min(10, "Please enter a valid Pakistani mobile number.").max(20),

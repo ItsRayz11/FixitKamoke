@@ -18,7 +18,7 @@ import { assertRupees } from "./money";
  *  - "percent": a percentage of this item's share of the order (after any coupon is spread over the items).
  *  - "fixed":   a fixed amount for each unit of this item (never more than the item's share).
  */
-export const advanceRuleSchema = z.object({
+const advanceRuleSchema = z.object({
   kind: z.enum(["product", "category"]),
   id: z.string().uuid(),
   /** Name shown to the owner, saved with the rule so the list still reads well if the item is renamed. */
@@ -45,14 +45,6 @@ export type AdvanceConfig = z.infer<typeof advanceConfigSchema>;
 
 export const defaultAdvanceConfig = (): AdvanceConfig => ({ enabled: false, mode: "percent", bps: 3333, fixed: 500, minOrder: 0, rules: [] });
 
-export const ADVANCE_PRESETS = [
-  { id: "none", label: "No advance (0%)" },
-  { id: "third", label: "One-third (33.33%)" },
-  { id: "half", label: "Half (50%)" },
-  { id: "custom_percent", label: "Custom percentage" },
-  { id: "custom_fixed", label: "Custom fixed amount" },
-] as const;
-
 export interface AdvanceQuote {
   /** Paid up front, 0 when no advance applies. */
   advance: number;
@@ -76,7 +68,7 @@ export const formatBps = (bps: number) => `${(bps / 100).toFixed(2).replace(/\.?
 export interface AdvanceLine { productId: string; categoryId: string | null; lineTotal: number; quantity: number }
 
 /** The rule for one item: a product rule beats a category rule; null means the general rule applies. */
-export function ruleFor(rules: readonly AdvanceRule[], l: Pick<AdvanceLine, "productId" | "categoryId">): AdvanceRule | null {
+function ruleFor(rules: readonly AdvanceRule[], l: Pick<AdvanceLine, "productId" | "categoryId">): AdvanceRule | null {
   return rules.find((r) => r.kind === "product" && r.id === l.productId) ?? (l.categoryId ? rules.find((r) => r.kind === "category" && r.id === l.categoryId) : undefined) ?? null;
 }
 

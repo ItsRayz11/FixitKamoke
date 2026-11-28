@@ -15,7 +15,7 @@ export const ACC = {
   cogs: "5000", writeOff: "5100",
 } as const;
 
-export interface JournalLine { account: string; debit?: number; credit?: number; partyType?: string; partyId?: string }
+interface JournalLine { account: string; debit?: number; credit?: number; partyType?: string; partyId?: string }
 export interface JournalInput {
   /** Unique per business event. Posting the same key twice does nothing, so retries and duplicate webhooks cannot double-post. */
   key: string;

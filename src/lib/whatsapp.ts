@@ -7,7 +7,7 @@ export type WhatsAppContext =
   | { kind: "repair"; reference?: string }
   | { kind: "location" };
 
-export function whatsappMessage(ctx: WhatsAppContext): string {
+function whatsappMessage(ctx: WhatsAppContext): string {
   switch (ctx.kind) {
     case "general":
       return "Hello Fixit, I have a question.";

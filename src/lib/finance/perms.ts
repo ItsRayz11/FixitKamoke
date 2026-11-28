@@ -7,7 +7,7 @@ import { can, permsFor, type FinancePerm } from "./perms-core";
  * Finance permissions. Owner always has all. A manager has only what the owner assigns. Staff get counter sales ("pos") by default and
  * nothing that shows cost, profit or balances unless the owner grants it. Enforced in every server action and page, not just by hiding menus.
  */
-export { FINANCE_PERMS, PERM_LABEL, can, permsFor, type FinancePerm } from "./perms-core";
+export { can, type FinancePerm } from "./perms-core";
 
 export interface FinanceUser extends AdminUser { perms: FinancePerm[] }
 

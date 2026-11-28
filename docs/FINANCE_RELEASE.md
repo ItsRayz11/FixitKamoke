@@ -42,3 +42,14 @@ The migration only adds. To go back, redeploy the previous code; the new tables 
 - **Stock stages** are unchanged: stock is reserved (deducted) when an order is placed and released on cancel/reject. Returned goods after delivery go back through **Returned goods** on the order page. Every movement is ledgered once, by key.
 - **Labour cost on repairs** is report-only (not posted) so it is not double counted with salaries.
 - Purchases and counter sales take up to 20 item lines per form (more can be added as a second document). Excel downloads are real .xlsx files; the older XML format is still available with `format=xls`.
+
+## Repair payments and credit (udhaar)
+
+- **Pay first.** A repair can only be marked Completed (the device handed over) when it is fully paid. Staff see the amount still owed and are refused in plain words otherwise.
+- **Credit is an exception.** Only the owner, or a manager with the "Record purchases, expenses, suppliers, accounts" permission, can use **Hand over on credit** on a repair that is Ready for collection. It needs a pay-by date, today or at most 30 days away (`REPAIR_CREDIT_MAX_DAYS` in `src/lib/finance/repairs.ts`).
+- **Overdue customers and credit limits.** A customer with any credit past its due date, or whose new credit would pass their credit limit, is refused unless the owner ticks the owner approval box. The decision, the amount and any override are in the activity log.
+- **One set of numbers.** A repair on credit appears under Finance → Credit with a link to the repair. A payment recorded on either page updates both, and nobody can pay more than is still owed.
+- **How they paid vs where it landed.** Every repair and credit payment records the method (cash, Raast, IBFT, JazzCash, Easypaisa, SadaPay, NayaPay, Upaisa, Konnect, Zindigi, any major bank, card, crypto) and, separately, which of the shop's own money accounts received it. Add a real account (for example a SadaPay or Meezan account the shop owns) under Finance → Accounts so its balance is tracked.
+- **Card payments** reach the shop only through a card payment gateway or a card machine, which settles into the shop's bank account. Record them as "Debit or credit card" into that bank account.
+- **Crypto**: check the current State Bank of Pakistan and virtual-asset regulator rules, and how to account for it, before accepting it. Record it at its rupee value on the day.
+- **Migration 021** moves any repair completed earlier with money still owed onto the Credit page (no due date), so old unpaid balances are visible and can be collected.

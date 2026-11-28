@@ -6,7 +6,7 @@ import type { FinancePerm } from "./perms-core";
 import { repairProfit } from "./repairs";
 import { accountMovements, cashCollection, closingsReport, inventoryValuation, productProfitability, profitAndLoss, salesReport, stockCover, stockMovementsReport, supplierPurchases } from "./reports";
 
-export interface ReportData { title: string; note?: string; cols: Col[]; rows: Record<string, unknown>[] }
+interface ReportData { title: string; note?: string; cols: Col[]; rows: Record<string, unknown>[] }
 interface Def { label: string; perm: FinancePerm; build: (q: Queryable, from: string, to: string, account: string) => Promise<ReportData> }
 const n = (v: unknown) => Number(v ?? 0);
 

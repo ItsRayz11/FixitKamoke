@@ -1,7 +1,7 @@
 import type { StartPayResult } from "@/app/actions/pay";
 
 /** Remembers an order's private link token in this browser, so the payment result page can take the customer back to their order. */
-export const tokenKey = (orderNumber: string) => `fixit_order_token_${orderNumber}`;
+const tokenKey = (orderNumber: string) => `fixit_order_token_${orderNumber}`;
 export function rememberToken(orderNumber: string, token: string) { try { localStorage.setItem(tokenKey(orderNumber), token); } catch { /* private mode: the result page falls back to Track order */ } }
 export function recallToken(orderNumber: string): string | null { try { return localStorage.getItem(tokenKey(orderNumber)); } catch { return null; } }
 

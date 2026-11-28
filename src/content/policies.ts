@@ -3,7 +3,7 @@
  * (return windows, warranty length, courier names, fees) are NOT written here: they come from the owner-editable
  * "Policy specifics" fields in Store settings, and show "to be confirmed" until filled in.
  */
-export type PolicySlug = "shipping" | "returns" | "warranty" | "privacy" | "terms";
+type PolicySlug = "shipping" | "returns" | "warranty" | "privacy" | "terms";
 
 export interface Policy {
   slug: PolicySlug;

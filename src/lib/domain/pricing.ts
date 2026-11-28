@@ -8,13 +8,13 @@ export interface Coupon {
   maxDiscount: number | null;
 }
 
-export function lineTotal(l: LineInput): number {
+function lineTotal(l: LineInput): number {
   assertRupees(l.unitPrice, "unitPrice");
   if (!Number.isSafeInteger(l.quantity) || l.quantity < 1) throw new RangeError("quantity must be a positive integer");
   return l.unitPrice * l.quantity;
 }
 
-export function subtotal(lines: LineInput[]): number {
+function subtotal(lines: LineInput[]): number {
   return lines.reduce((s, l) => s + lineTotal(l), 0);
 }
 

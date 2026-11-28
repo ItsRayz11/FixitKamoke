@@ -9,7 +9,7 @@ const env = (k: string) => {
 };
 
 /** The shop's real public address. Used on production unless SITE_URL overrides it. */
-export const PRODUCTION_URL = "https://fixitkamoke.xyz";
+const PRODUCTION_URL = "https://fixitkamoke.xyz";
 
 function vercelUrl(): string | null {
   if (process.env.VERCEL_ENV === "production") return PRODUCTION_URL;

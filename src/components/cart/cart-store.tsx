@@ -1,10 +1,10 @@
 "use client";
 
-import { useMemo, useSyncExternalStore, type ReactNode } from "react";
+import { useMemo, useSyncExternalStore } from "react";
 import { track } from "@/lib/track";
 
 /** The browser cart only stores product ids and quantities. Prices and stock are always re-read on the server. */
-export interface CartLine { productId: string; quantity: number }
+interface CartLine { productId: string; quantity: number }
 
 interface CartApi {
   lines: CartLine[];
@@ -94,9 +94,4 @@ export function useCart(): CartApi {
     () => ({ lines: current, count: current.reduce((s, l) => s + l.quantity, 0), ready, lastAdded: toast, ...actions }),
     [current, ready, toast],
   );
-}
-
-/** Kept so the layout can wrap the app without changing call sites; state itself lives in the module store. */
-export function CartProvider({ children }: { children: ReactNode }) {
-  return <>{children}</>;
 }

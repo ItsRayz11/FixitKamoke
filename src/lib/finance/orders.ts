@@ -7,10 +7,10 @@ import { issueStock, receiveStock } from "./stock";
  * Where order money lands by default. Owner can change it with a `finance` row in store_settings; wrong guesses are
  * corrected with a transfer between accounts, never by editing history.
  */
-export interface FinanceDefaults { codAdvance: string; codCash: string; bank_transfer: string; online: string; jazzcash_manual: string; easypaisa_manual: string }
-export const DEFAULT_ACCOUNTS: FinanceDefaults = { codAdvance: ACC.bank, codCash: ACC.cash, bank_transfer: ACC.bank, online: ACC.bank, jazzcash_manual: ACC.jazzcash, easypaisa_manual: ACC.easypaisa };
+interface FinanceDefaults { codAdvance: string; codCash: string; bank_transfer: string; online: string; jazzcash_manual: string; easypaisa_manual: string }
+const DEFAULT_ACCOUNTS: FinanceDefaults = { codAdvance: ACC.bank, codCash: ACC.cash, bank_transfer: ACC.bank, online: ACC.bank, jazzcash_manual: ACC.jazzcash, easypaisa_manual: ACC.easypaisa };
 
-export async function getFinanceDefaults(q: Queryable): Promise<FinanceDefaults> {
+async function getFinanceDefaults(q: Queryable): Promise<FinanceDefaults> {
   const r = await q.query<{ value: Partial<FinanceDefaults> | string }>("select value from store_settings where key = 'finance'");
   const v = r[0]?.value;
   const parsed = typeof v === "string" ? (JSON.parse(v) as Partial<FinanceDefaults>) : v;

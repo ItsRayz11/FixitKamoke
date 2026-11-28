@@ -34,7 +34,7 @@ const TABS = [
   { id: "publishing", label: "Publishing" },
 ] as const;
 type TabId = (typeof TABS)[number]["id"];
-export const isTabId = (t: unknown): t is TabId => TABS.some((x) => x.id === t);
+const isTabId = (t: unknown): t is TabId => TABS.some((x) => x.id === t);
 
 /** When the server refuses a save, jump to the tab that holds the problem so the owner sees it straight away. */
 function tabForError(msg: string): TabId | null {

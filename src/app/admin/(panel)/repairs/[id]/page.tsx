@@ -58,7 +58,7 @@ export default async function RepairAdmin({ params, searchParams }: { params: Pr
       <div className="mt-4"><Card title="Update" id="upd">
         <KeepForm action={updateRepairAction} className="mt-3 grid gap-4">
           <input type="hidden" name="id" value={r.id} />
-          <Field label="Status" id="to">
+          <Field label="Status" id="to" hint={r.status === "ready" ? "Completed means the device was handed over. It needs full payment, recorded under Money below. The owner or a manager can hand it over on credit there instead." : undefined}>
             <select id="to" name="to" defaultValue={r.status} className={inputCls}>
               <option value={r.status}>{REPAIR_LABEL[r.status]} (current)</option>
               {next.map((s) => <option key={s} value={s}>{REPAIR_LABEL[s]}</option>)}

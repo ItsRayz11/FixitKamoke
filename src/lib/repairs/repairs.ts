@@ -1,4 +1,4 @@
-import { recognizeRepair } from "@/lib/finance/repairs";
+import { openRepairCredit, recognizeRepair, repairBalance } from "@/lib/finance/repairs";
 import crypto from "node:crypto";
 import { z } from "zod";
 import type { Db } from "@/lib/db";
@@ -8,7 +8,7 @@ import { normalizePkMobile } from "@/lib/domain/phone";
 import { cleanCustomerUploads, cloudinaryConfig } from "@/lib/cloudinary";
 import { canRepairTransition, type RepairStatus } from "@/lib/domain/repair-state";
 
-export const repairSchema = z.object({
+const repairSchema = z.object({
   customerName: z.string().trim().min(2, "Please enter your name").max(100),
   phone: z.string().trim().min(10, "Please enter a valid Pakistani mobile number.").max(20, "Please enter a valid Pakistani mobile number."),
   email: z.string().trim().email("Please enter a valid email").max(200).optional().or(z.literal("").transform(() => undefined)),
@@ -20,14 +20,12 @@ export const repairSchema = z.object({
   /** Links of pictures the customer uploaded (up to 3). Checked against the shop's own image account before saving. */
   photos: z.array(z.string().max(300)).max(3, "You can attach up to 3 pictures.").optional(),
 });
-export type RepairInput = z.infer<typeof repairSchema>;
 
 export class RepairError extends Error {
   constructor(public code: "invalid_phone" | "not_found" | "bad_transition" | "bad_input", message: string) { super(message); }
 }
 
 const sha = (s: string) => crypto.createHash("sha256").update(s).digest("hex");
-export const hashRepairToken = sha;
 
 export async function createRepairInquiry(db: Db, raw: unknown, opts: { cloudName?: string | null } = {}): Promise<{ reference: string; token: string }> {
   const d = repairSchema.parse(raw);
@@ -118,8 +116,12 @@ export interface RepairUpdate {
   note?: string;
 }
 
-/** Staff update. Status moves are validated; an amount can only be marked "confirmed" together with an amount. */
-export async function updateRepair(db: Db, id: string, u: RepairUpdate, actor: string): Promise<void> {
+/**
+ * Staff update. Status moves are validated; an amount can only be marked "confirmed" together with an amount.
+ * "Completed" means the device was handed over, and that needs full payment. `credit` (owner or manager only, checked by the caller)
+ * hands it over with the rest owed on credit instead, under the rules in openRepairCredit.
+ */
+export async function updateRepair(db: Db, id: string, u: RepairUpdate, actor: string, opts: { credit?: { dueDate: string; override: boolean } } = {}): Promise<void> {
   if (u.estimateAmount !== undefined && u.estimateAmount !== null && (!Number.isSafeInteger(u.estimateAmount) || u.estimateAmount < 0 || u.estimateAmount > 10_000_000)) {
     throw new RepairError("bad_input", "Enter a price in whole rupees.");
   }
@@ -129,6 +131,9 @@ export async function updateRepair(db: Db, id: string, u: RepairUpdate, actor: s
     const r = rows[0];
     if (!r) throw new RepairError("not_found", "Repair request not found.");
     const amount = u.estimateAmount === undefined ? r.estimate_amount : u.estimateAmount;
+    if (r.status === "completed" && amount !== r.estimate_amount) {
+      throw new RepairError("bad_input", "This repair is completed and its income is booked. The price can no longer be changed.");
+    }
     if (u.estimateIsConfirmed && amount === null) throw new RepairError("bad_input", "Enter a price before marking it as confirmed.");
     if (u.to && u.to !== r.status && !canRepairTransition(r.status, u.to)) {
       throw new RepairError("bad_transition", `A request that is “${r.status.replace(/_/g, " ")}” cannot move to “${u.to.replace(/_/g, " ")}”.`);
@@ -151,8 +156,16 @@ export async function updateRepair(db: Db, id: string, u: RepairUpdate, actor: s
          approved_at = $7, approved_amount = $8, approved_by = case when $9::text = '' then null when $9::text is null then approved_by else $9::text end, updated_at = now() where id = $1`,
       [id, amount, amount === null ? false : (u.estimateIsConfirmed ?? false), u.customerMessage ?? null, u.staffNotes ?? null, u.to ?? r.status, approvedAt, approvedAmount, approvedBy === null ? "" : approvedBy ?? null]);
     if (u.to === "completed" && r.status !== "completed") {
+      // Read after the update above, so a price changed in this same save counts. Raw charge minus paid: the row already says
+      // "completed" but its income is not booked yet, so the legacy rule (which zeroes `left`) must not apply here.
+      const b = (await repairBalance(q, id))!;
+      const owed = Math.max(b.charge - b.paid, 0);
+      if (owed > 0 && !opts.credit) {
+        throw new RepairError("bad_input", `The customer still owes Rs. ${owed.toLocaleString("en-PK")}. Record their payment before handing the device over. The owner or a manager can hand it over on credit instead.`);
+      }
       await q.query("update repair_inquiries set completed_at = now() where id = $1", [id]);
       await recognizeRepair(q, id, actor); // income is booked once, at completion
+      if (owed > 0) await openRepairCredit(q, id, owed, opts.credit!, actor);
     }
     if (u.to && u.to !== r.status) {
       await q.query("insert into repair_status_history(repair_id, from_status, to_status, actor, note) values ($1,$2,$3,$4,$5)", [id, r.status, u.to, actor, u.note ?? null]);

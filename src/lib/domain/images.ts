@@ -10,8 +10,3 @@ export function optimizeImageUrl(url: string, width = 800): string {
   const w = Math.max(100, Math.min(2400, Math.round(width)));
   return `${m[1]}f_auto,q_auto,w_${w}/${m[2]}`;
 }
-
-/** True for the https address of an image the owner could have uploaded (used to validate pasted or uploaded links). */
-export function isHttpsUrl(s: string): boolean {
-  try { return new URL(s).protocol === "https:"; } catch { return false; }
-}

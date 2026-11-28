@@ -1,7 +1,7 @@
 const PROVIDER: Record<string, string> = { safepay: "Safepay", jazzcash: "JazzCash", easypaisa: "Easypaisa" };
 
 /** Ways to pay by hand: the customer sends money, staff check it arrived, then mark the order paid. */
-export const MANUAL_METHODS = ["bank_transfer", "jazzcash_manual", "easypaisa_manual"] as const;
+const MANUAL_METHODS = ["bank_transfer", "jazzcash_manual", "easypaisa_manual"] as const;
 export type ManualMethod = (typeof MANUAL_METHODS)[number];
 export const isManualMethod = (m: string): m is ManualMethod => (MANUAL_METHODS as readonly string[]).includes(m);
 

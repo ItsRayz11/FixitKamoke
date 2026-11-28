@@ -3,7 +3,8 @@ import { getDb } from "@/lib/db";
 import { aging, type AgingRow } from "@/lib/finance/credit";
 import { moneyAccounts } from "@/lib/finance/ledger";
 import { can, requireFinance } from "@/lib/finance/perms";
-import { PageHead, rs, selectCls } from "@/components/admin/finance-ui";
+import Link from "next/link";
+import { PageHead, PayMethodSelect, rs, selectCls } from "@/components/admin/finance-ui";
 import { Banner, Card, inputCls, td, th } from "@/components/admin/ui";
 import { creditLimitAction, creditPayAction } from "../actions";
 
@@ -26,8 +27,12 @@ export default async function Credit({ searchParams }: { searchParams: Promise<{
   const db = await getDb();
   const [recv, pay, accounts, items, parties] = await Promise.all([
     aging(db, "receivable"), aging(db, "payable"), moneyAccounts(db),
-    db.query<{ id: string; party: string; direction: string; source_type: string; amount: number; paid: number; due_date: string | null; created_at: string }>(
-      "select i.id, p.name as party, i.direction, i.source_type, i.amount, i.paid, i.due_date::text, i.created_at::text from credit_items i join credit_parties p on p.id = i.party_id where i.status = 'open' order by i.due_date nulls last, i.created_at"),
+    db.query<{ id: string; party: string; direction: string; source_type: string; source_id: string | null; repair_ref: string | null; amount: number; paid: number; due_date: string | null; overdue: boolean; created_at: string }>(
+      `select i.id, p.name as party, i.direction, i.source_type, i.source_id, r.reference as repair_ref, i.amount, i.paid, i.due_date::text,
+         (i.due_date < (now() at time zone 'Asia/Karachi')::date) as overdue, i.created_at::text
+       from credit_items i join credit_parties p on p.id = i.party_id
+       left join repair_inquiries r on i.source_type = 'repair' and r.id::text = i.source_id
+       where i.status = 'open' order by i.due_date nulls last, i.created_at`),
     db.query<{ id: string; name: string; kind: string; credit_limit: number | null }>("select id, name, kind, credit_limit from credit_parties where kind = 'customer' and active order by name"),
   ]);
   const write = can(me, "finance_write");
@@ -42,10 +47,11 @@ export default async function Credit({ searchParams }: { searchParams: Promise<{
         <div className="mt-2 overflow-x-auto"><table className="w-full min-w-[40rem]"><thead className="border-b border-line"><tr><th className={th}>Who</th><th className={th}>Type</th><th className={th}>From</th><th className={th}>Due</th><th className={th}>Left</th><th className={th}>Record payment</th></tr></thead>
           <tbody className="divide-y divide-line">{items.length === 0 && <tr><td className={td} colSpan={6}>No open credit.</td></tr>}
             {items.map((i) => (
-              <tr key={i.id}><td className={`${td} font-semibold`}>{i.party}</td><td className={td}>{i.direction === "receivable" ? "Owes you" : "You owe"}</td><td className={td}>{i.source_type.replace("_", " ")}</td><td className={td}>{i.due_date ?? "—"}</td><td className={`${td} font-semibold`}>{rs(i.amount - i.paid)}</td>
+              <tr key={i.id}><td className={`${td} font-semibold`}>{i.party}</td><td className={td}>{i.direction === "receivable" ? "Owes you" : "You owe"}</td><td className={td}>{i.repair_ref ? <Link href={`/admin/repairs/${i.source_id}`} className="underline">Repair {i.repair_ref}</Link> : i.source_type.replace("_", " ")}</td><td className={`${td} ${i.overdue ? "font-semibold text-danger" : ""}`}>{i.due_date ?? "—"}{i.overdue && " (overdue)"}</td><td className={`${td} font-semibold`}>{rs(i.amount - i.paid)}</td>
                 <td className={td}>{(i.direction === "receivable" || write) && (
                   <form action={creditPayAction} className="flex gap-2"><input type="hidden" name="id" value={i.id} /><input type="hidden" name="key" value={`${key}-${i.id}-${i.paid}`} />
                     <input name="amount" inputMode="numeric" defaultValue={i.amount - i.paid} aria-label="Amount" className={`${inputCls} !mt-0 w-24`} />
+                    {i.direction === "receivable" && <PayMethodSelect className={`${selectCls} !mt-0 w-36`} label={`How ${i.party} paid`} />}
                     <select name="account" aria-label={i.direction === "receivable" ? "Received into" : "Paid from"} className={`${selectCls} !mt-0 w-32`}>{accounts.map((a) => <option key={a.id} value={a.code}>{a.name}</option>)}</select>
                     <button className="min-h-11 rounded-[var(--radius-sm)] bg-accent px-3 text-sm font-semibold text-white">{i.direction === "receivable" ? "Received" : "Paid"}</button></form>)}</td></tr>
             ))}</tbody></table></div>

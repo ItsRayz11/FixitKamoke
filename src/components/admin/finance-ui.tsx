@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { PAY_METHOD_GROUPS } from "@/lib/finance/pay-methods";
 
 /** Rupees, also for negatives (formatPKR rejects them). */
 export const rs = (n: number) => `${n < 0 ? "-" : ""}Rs. ${Math.abs(Math.round(n)).toLocaleString("en-PK")}`;
@@ -64,3 +65,12 @@ export function PageHead({ title, note }: { title: string; note?: string }) {
 
 export const selectCls = "mt-1 h-11 w-full rounded-[var(--radius-sm)] border border-line bg-surface px-2 text-sm";
 export const today = () => new Date(Date.now() + 5 * 3600_000).toISOString().slice(0, 10); // Pakistan date, for form defaults only
+
+/** "Paid by": how the customer paid (any bank, wallet, card...). Where the money landed is chosen separately. */
+export function PayMethodSelect({ id, className = selectCls, label = "Paid by" }: { id?: string; className?: string; label?: string }) {
+  return (
+    <select id={id} name="method" aria-label={id ? undefined : label} defaultValue="cash" className={className}>
+      {PAY_METHOD_GROUPS.map((g) => <optgroup key={g.group} label={g.group}>{g.items.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</optgroup>)}
+    </select>
+  );
+}

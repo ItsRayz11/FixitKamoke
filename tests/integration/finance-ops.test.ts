@@ -199,11 +199,12 @@ describe("repairs", () => {
     const income = await bal(ACC.repairIncome);
     const receivableBefore = await bal(ACC.receivable); // unrelated unpaid credit sale from earlier
     await setRepairFinance(db, repair, { laborCost: 300 }, "owner@test");
+    await expect(updateRepair(db, repair, { to: "completed" }, "staff@test")).rejects.toThrow(/still owes Rs\. 3,000/); // pay first, then hand over
+    await recordRepairPayment(db, repair, 3000, ACC.cash, "staff@test", "rp-2");
     await updateRepair(db, repair, { to: "completed" }, "staff@test");
     expect(await bal(ACC.repairIncome)).toBe(income - 4500);
     expect(await bal(ACC.advances)).toBe(0);
-    await recordRepairPayment(db, repair, 3000, ACC.cash, "staff@test", "rp-2"); // the balance settles the receivable
-    expect(await bal(ACC.receivable)).toBe(receivableBefore); // the repair's own receivable is fully settled
+    expect(await bal(ACC.receivable)).toBe(receivableBefore); // fully paid before hand-over: nothing owed on this repair
     await expect(setRepairFinance(db, repair, { finalCharge: 9999 }, "owner@test")).rejects.toThrow(/completed/i);
 
     const [p] = await repairProfit(db, "2000-01-01", "2100-01-01");

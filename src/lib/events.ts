@@ -2,7 +2,6 @@ import type { Db } from "@/lib/db";
 
 export const CLIENT_EVENTS = ["product_view", "add_to_cart", "checkout_start", "listing_view", "product_click", "cart_view", "checkout_error", "repair_start"] as const;
 export type ClientEvent = (typeof CLIENT_EVENTS)[number];
-export type DeviceClass = "mobile" | "desktop";
 
 /**
  * Stores a count-only event: a name, a path and a coarse device class (phone-width or not).

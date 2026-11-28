@@ -12,6 +12,7 @@ import { CreditLimitError, payCredit, setCreditLimit } from "@/lib/finance/credi
 import { addExpense, runRecurring, saveTemplate, voidExpense } from "@/lib/finance/expenses";
 import { FinanceError } from "@/lib/finance/ledger";
 import { returnOrderGoods } from "@/lib/finance/orders";
+import { isPayMethod } from "@/lib/finance/pay-methods";
 import { assertFinance, type FinancePerm } from "@/lib/finance/perms";
 import { FINANCE_PERMS } from "@/lib/finance/perms-core";
 import { ringUpSale, voidPosSale } from "@/lib/finance/pos";
@@ -27,6 +28,9 @@ const int = (f: FormData, k: string, d = 0) => { const v = n(f, k); return Numbe
 const opt = (f: FormData, k: string) => s(f, k) || undefined;
 const LINE_IDX = Array.from({ length: 20 }, (_, i) => i); // item rows per purchase or counter sale
 const key = (f: FormData) => s(f, "key") || crypto.randomUUID();
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+/** How the customer paid. Every customer payment must say, so a missing or unknown method is refused, not stored as blank. */
+const requiredMethod = (f: FormData) => { const m = s(f, "method"); if (!isPayMethod(m)) throw new FinanceError("Choose how the customer paid."); return m; };
 
 /** Run an action: map expected problems to a message on the page, let real bugs surface. */
 async function run(back: string, perm: FinancePerm, fn: (who: string, f: FormData) => Promise<string | void>, f: FormData): Promise<never> {
@@ -163,9 +167,15 @@ export async function reconcileAction(f: FormData) {
 
 // ---------- credit ----------
 export async function creditPayAction(f: FormData) {
+  await assertFinance("pos"); // nobody without counter access learns anything, even about a forged id
   const db = await getDb();
-  const dir = (await db.query<{ direction: string }>("select direction from credit_items where id = $1", [s(f, "id")]))[0]?.direction;
-  await run("/admin/finance/credit", dir === "payable" ? "finance_write" : "pos", async (who) => { await payCredit(db, s(f, "id"), int(f, "amount"), s(f, "account") || "1000", who, `cp-${key(f)}`); return "Payment recorded."; }, f);
+  const id = s(f, "id");
+  const dir = UUID.test(id) ? (await db.query<{ direction: string }>("select direction from credit_items where id = $1", [id]))[0]?.direction : undefined;
+  await run("/admin/finance/credit", dir === "payable" ? "finance_write" : "pos", async (who) => {
+    if (!dir) throw new FinanceError("Credit entry not found.");
+    await payCredit(db, id, int(f, "amount"), s(f, "account") || "1000", who, `cp-${key(f)}`, dir === "receivable" ? requiredMethod(f) : undefined);
+    return "Payment recorded.";
+  }, f);
 }
 export async function creditLimitAction(f: FormData) {
   await run("/admin/finance/credit", "finance_write", async (who) => { const v = s(f, "limit"); await setCreditLimit(await getDb(), s(f, "id"), v === "" ? null : int(f, "limit"), who); return "Credit limit saved."; }, f);
@@ -236,7 +246,7 @@ export async function removeRepairPartAction(f: FormData) {
 }
 export async function repairPaymentAction(f: FormData) {
   const id = s(f, "repairId");
-  await run(`/admin/repairs/${id}`, "pos", async (who) => { await recordRepairPayment(await getDb(), id, int(f, "amount"), s(f, "account") || "1000", who, `rpay-${key(f)}`); return "Payment recorded."; }, f);
+  await run(`/admin/repairs/${id}`, "pos", async (who) => { await recordRepairPayment(await getDb(), id, int(f, "amount"), s(f, "account") || "1000", who, `rpay-${key(f)}`, requiredMethod(f)); return "Payment recorded."; }, f);
 }
 export async function repairFinanceAction(f: FormData) {
   const id = s(f, "repairId");

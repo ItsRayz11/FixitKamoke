@@ -1,6 +1,7 @@
 import type { Db, Queryable } from "@/lib/db";
 import { audit } from "@/lib/audit";
-import { ACC, FinanceError, post } from "./ledger";
+import { ACC, FinanceError, accountId, post } from "./ledger";
+import { isPayMethod, type PayMethod } from "./pay-methods";
 
 export class CreditLimitError extends FinanceError {}
 
@@ -27,7 +28,7 @@ export async function setCreditLimit(db: Db, partyId: string, limit: number | nu
   });
 }
 
-export async function outstanding(q: Queryable, partyId: string): Promise<number> {
+async function outstanding(q: Queryable, partyId: string): Promise<number> {
   const r = await q.query<{ n: string | number }>("select coalesce(sum(amount - paid),0) as n from credit_items where party_id = $1 and status = 'open'", [partyId]);
   return Number(r[0].n);
 }
@@ -51,16 +52,20 @@ export async function createCreditItem(q: Queryable, i: { partyId: string; direc
 
 /**
  * A (partial) repayment. Receivable: money comes in (Dr money, Cr Receivables). Payable: money goes out (Dr Payables, Cr money).
- * Idempotent by key; over-paying an item is refused.
+ * Idempotent by key; over-paying an item is refused. A repayment of repair credit is also listed on that repair, so both pages agree.
  */
-export async function payCredit(db: Db, itemId: string, amount: number, accountCode: string, actor: string, key: string): Promise<void> {
+export async function payCredit(db: Db, itemId: string, amount: number, accountCode: string, actor: string, key: string, method?: PayMethod): Promise<void> {
   if (!Number.isSafeInteger(amount) || amount <= 0) throw new FinanceError("Enter an amount greater than zero.");
+  if (method !== undefined && !isPayMethod(method)) throw new FinanceError("Choose how the customer paid.");
   await db.tx(async (q) => {
-    const done = await q.query("select 1 from credit_payments where idem_key = $1", [key]);
-    if (done[0]) return;
+    // Lock order shared with recordRepairPayment: for repair credit, the repair row first, then the credit entry (never the reverse).
+    const src = (await q.query<{ source_type: string; source_id: string | null }>("select source_type, source_id from credit_items where id = $1", [itemId]))[0];
+    if (!src) throw new FinanceError("Credit entry not found.");
+    if (src.source_type === "repair" && src.source_id) await q.query("select 1 from repair_inquiries where id = $1 for update", [src.source_id]);
     const it = (await q.query<{ direction: "receivable" | "payable"; amount: number; paid: number; status: string; party_id: string; source_type: string; source_id: string | null }>(
       "select direction, amount, paid, status, party_id, source_type, source_id from credit_items where id = $1 for update", [itemId]))[0];
     if (!it) throw new FinanceError("Credit entry not found.");
+    if ((await q.query("select 1 from credit_payments where idem_key = $1", [key]))[0]) return; // after the lock: a double click is skipped, not an error
     if (it.status !== "open") throw new FinanceError("This credit entry is already settled.");
     if (amount > it.amount - it.paid) throw new FinanceError(`Only Rs. ${(it.amount - it.paid).toLocaleString("en-PK")} is still outstanding.`);
     const party = it.direction === "receivable" ? { partyType: "customer", partyId: it.party_id } : { partyType: "supplier", partyId: it.party_id };
@@ -70,12 +75,17 @@ export async function payCredit(db: Db, itemId: string, amount: number, accountC
         ? [{ account: accountCode, debit: amount }, { account: ACC.receivable, credit: amount, ...party }]
         : [{ account: ACC.payable, debit: amount, ...party }, { account: accountCode, credit: amount }],
     });
-    await q.query("insert into credit_payments(item_id, amount, account_id, journal_id, idem_key, actor) values ($1,$2,(select id from fin_accounts where code = $3 or id::text = $3),$4,$5,$6)",
-      [itemId, amount, accountCode, j?.id ?? null, key, actor]);
+    const accId = await accountId(q, accountCode);
+    await q.query("insert into credit_payments(item_id, amount, account_id, journal_id, idem_key, actor, method) values ($1,$2,$3,$4,$5,$6,$7)",
+      [itemId, amount, accId, j?.id ?? null, key, actor, method ?? null]);
     const paid = it.paid + amount;
     await q.query("update credit_items set paid = $2, status = $3 where id = $1", [itemId, paid, paid >= it.amount ? "settled" : "open"]);
     if (it.source_type === "purchase" && it.source_id) await q.query("update purchases set paid_amount = paid_amount + $2 where id = $1", [it.source_id, amount]);
-    await audit(actor, "credit_payment", "credit_item", itemId, { amount, direction: it.direction }, q);
+    if (it.source_type === "repair" && it.source_id) {
+      await q.query("insert into repair_payments(repair_id, amount, account_id, journal_id, idem_key, actor, method) values ($1,$2,$3,$4,$5,$6,$7)",
+        [it.source_id, amount, accId, j?.id ?? null, `credit-pay:${key}`, actor, method ?? null]);
+    }
+    await audit(actor, "credit_payment", "credit_item", itemId, { amount, direction: it.direction, method: method ?? null }, q);
   });
 }
 

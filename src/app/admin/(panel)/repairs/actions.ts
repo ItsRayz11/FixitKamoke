@@ -7,6 +7,8 @@ import { flash } from "@/lib/admin/flash";
 import { sendQueuedEmailSoon } from "@/lib/email/run";
 import { REPAIR_STATUSES } from "@/lib/domain/repair-state";
 import { RepairError, updateRepair } from "@/lib/repairs/repairs";
+import { FinanceError } from "@/lib/finance/ledger";
+import { assertFinance } from "@/lib/finance/perms";
 
 export async function updateRepairAction(form: FormData) {
   const admin = await assertAdmin("staff");
@@ -27,9 +29,31 @@ export async function updateRepairAction(form: FormData) {
       note: text("note") || undefined,
     }, admin.email);
   } catch (e) {
-    if (e instanceof RepairError) flash(back, { error: e.message });
+    if (e instanceof RepairError || e instanceof FinanceError) flash(back, { error: e.message });
     throw e;
   }
   sendQueuedEmailSoon();
   flash(back, { ok: "Repair request updated." });
+}
+
+/**
+ * Hand a finished device over with the rest owed on credit (udhaar). Only the owner or a manager with finance write access may do this;
+ * only the owner may override the overdue and credit-limit rules. Enforced here, not just by hiding the form.
+ */
+export async function handOverOnCreditAction(form: FormData) {
+  const u = await assertFinance("finance_write");
+  if (u.role !== "owner" && u.role !== "manager") throw new Error("Not authorized"); // the owner chose: owner and managers only, never staff
+  const id = z.string().uuid().safeParse(form.get("id"));
+  if (!id.success) flash("/admin/repairs", { error: "Invalid request." });
+  const back = `/admin/repairs/${id.data}`;
+  const override = u.role === "owner" && form.get("override") === "on";
+  try {
+    await updateRepair(await getDb(), id.data!, { to: "completed", note: String(form.get("note") ?? "").trim().slice(0, 300) || "Handed over on credit" }, u.email,
+      { credit: { dueDate: String(form.get("due") ?? "").trim(), override } });
+  } catch (e) {
+    if (e instanceof RepairError || e instanceof FinanceError) flash(back, { error: e.message });
+    throw e;
+  }
+  sendQueuedEmailSoon();
+  flash(back, { ok: "Handed over on credit. It is listed under Finance → Credit until it is paid." });
 }

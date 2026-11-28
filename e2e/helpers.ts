@@ -1,6 +1,6 @@
 import { expect, type Page } from "@playwright/test";
 
-export const OWNER = { email: "owner@example.test", password: "Owner-pass-12345" };
+const OWNER = { email: "owner@example.test", password: "Owner-pass-12345" };
 
 /** Signs in as the owner, creating the owner account first if this server has none yet. Safe to call repeatedly. */
 export async function ensureOwnerLogin(page: Page) {

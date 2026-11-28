@@ -17,7 +17,6 @@ const posSchema = z.object({
   dueDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
   allowOverLimit: z.boolean().optional(),
 });
-export type PosInput = z.infer<typeof posSchema>;
 
 /**
  * A walk-in sale at the counter. Uses the same products and stock as the web shop. Revenue is recognised immediately (the goods

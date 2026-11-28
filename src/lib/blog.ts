@@ -30,7 +30,7 @@ const map = (r: Row): Post => ({
   updatedAt: iso(r.updated_at)!, coverUrl: r.cover_url, metaDescription: r.meta_description, productSlugs: r.product_slugs ?? [], needsReview: r.needs_review,
 });
 
-export const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 export const postSchema = z.object({
   title: z.string().trim().min(3, "Title is required").max(160),

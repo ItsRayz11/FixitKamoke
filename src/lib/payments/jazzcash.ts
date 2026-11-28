@@ -16,7 +16,7 @@ export function jazzcashConfig(env: NodeJS.ProcessEnv = process.env): JazzcashCo
   return { merchantId, password, salt, env: env.JAZZCASH_ENV?.trim() === "production" ? "production" : "sandbox" };
 }
 
-export const JAZZCASH_HOSTS = { sandbox: "https://sandbox.jazzcash.com.pk", production: "https://payments.jazzcash.com.pk" } as const;
+const JAZZCASH_HOSTS = { sandbox: "https://sandbox.jazzcash.com.pk", production: "https://payments.jazzcash.com.pk" } as const;
 const PATH = "/CustomerPortal/transactionmanagement/merchantform/";
 
 /** HMAC-SHA256, keyed with the salt, over  salt&value1&value2…  where the values are the non-empty pp_ / ppmpf_ fields in alphabetical order of their names. */
@@ -30,7 +30,7 @@ export function jazzcashHash(fields: Record<string, string>, salt: string): stri
 
 const pad = (n: number) => String(n).padStart(2, "0");
 /** JazzCash wants Pakistan time (UTC+5) as yyyyMMddHHmmss. */
-export function jazzcashTime(d: Date): string {
+function jazzcashTime(d: Date): string {
   const p = new Date(d.getTime() + 5 * 3600_000);
   return `${p.getUTCFullYear()}${pad(p.getUTCMonth() + 1)}${pad(p.getUTCDate())}${pad(p.getUTCHours())}${pad(p.getUTCMinutes())}${pad(p.getUTCSeconds())}`;
 }

@@ -35,7 +35,7 @@ export interface Category { id: string; slug: string; name: string; description:
 
 export const effectivePrice = (p: Pick<Product, "price" | "salePrice">) => p.salePrice ?? p.price;
 
-export { availability, type Availability } from "@/lib/domain/availability";
+export { availability,  } from "@/lib/domain/availability";
 
 interface Row {
   id: string; slug: string; name: string; brand: string | null; category_id: string | null;
@@ -78,7 +78,7 @@ export interface ProductFilter {
 }
 
 /** Lowercase and strip spaces/dashes so "i-phone 15", "IPHONE15" and "iphone 15" all match. */
-export const squash = (s: string) => s.toLowerCase().replace(/[\s\-_/]+/g, "");
+const squash = (s: string) => s.toLowerCase().replace(/[\s\-_/]+/g, "");
 
 export async function listProducts(f: ProductFilter = {}): Promise<Product[]> {
   const db = await getDb();
@@ -203,7 +203,7 @@ export async function getVariants(p: Product): Promise<Variant[]> {
   }));
 }
 
-export { displayName } from "@/lib/domain/display";
+;
 
 export interface PopularCategory extends Category { inStock: number; views: number }
 

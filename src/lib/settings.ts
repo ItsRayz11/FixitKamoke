@@ -48,7 +48,7 @@ export const storeSettingsSchema = z.object({
 });
 export type StoreSettings = z.infer<typeof storeSettingsSchema>;
 
-export const defaultSettings = (): StoreSettings => ({
+const defaultSettings = (): StoreSettings => ({
   whatsappNumber: site.whatsappNumber,
   address: site.address,
   mapsUrl: site.mapsUrl,
