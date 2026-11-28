@@ -28,7 +28,7 @@ export default async function Analytics() {
 
   return (
     <div>
-      <h1 className="text-2xl font-extrabold">Funnel and retention</h1>
+      <h1 className="text-2xl font-semibold">Funnel and retention</h1>
       <p className="mt-2 max-w-2xl text-sm text-muted">
         Counts from the last 30 days. Events store only a name, a page path and whether the screen was phone-width: no names, phone numbers,
         IP addresses or cookies. Browsers that send Do Not Track or Global Privacy Control are not counted, so numbers understate real traffic.
@@ -60,9 +60,9 @@ export default async function Analytics() {
       <p className="mt-2 text-xs text-muted">“Order placed” is counted on the server and has no screen size, so it only appears in the all-screens column.</p>
 
       <div className="mt-6 grid gap-3 sm:grid-cols-3">
-        <div className="rounded-[var(--radius-md)] border border-line bg-surface p-4"><p className="text-sm text-muted">Cancellation rate (30 days)</p><p className="mt-1 text-2xl font-extrabold">{s.cancelRate === null ? "Not enough data" : `${(s.cancelRate * 100).toFixed(1)}%`}</p></div>
-        <div className="rounded-[var(--radius-md)] border border-line bg-surface p-4"><p className="text-sm text-muted">Repeat customers</p><p className="mt-1 text-2xl font-extrabold">{s.repeatRate === null ? "Not enough data" : `${(s.repeatRate * 100).toFixed(1)}%`}</p><p className="mt-1 text-xs text-muted">Share of phone numbers with 2 or more orders.</p></div>
-        <div className="rounded-[var(--radius-md)] border border-line bg-surface p-4"><p className="text-sm text-muted">Orders, last 30 days</p><p className="mt-1 text-2xl font-extrabold">{s.orders30}</p></div>
+        <div className="rounded-[var(--radius-md)] border border-line bg-surface p-4"><p className="text-sm text-muted">Cancellation rate (30 days)</p><p className="mt-1 text-2xl font-semibold">{s.cancelRate === null ? "Not enough data" : `${(s.cancelRate * 100).toFixed(1)}%`}</p></div>
+        <div className="rounded-[var(--radius-md)] border border-line bg-surface p-4"><p className="text-sm text-muted">Repeat customers</p><p className="mt-1 text-2xl font-semibold">{s.repeatRate === null ? "Not enough data" : `${(s.repeatRate * 100).toFixed(1)}%`}</p><p className="mt-1 text-xs text-muted">Share of phone numbers with 2 or more orders.</p></div>
+        <div className="rounded-[var(--radius-md)] border border-line bg-surface p-4"><p className="text-sm text-muted">Orders, last 30 days</p><p className="mt-1 text-2xl font-semibold">{s.orders30}</p></div>
       </div>
 
       <section className="mt-6 rounded-[var(--radius-md)] border border-line bg-surface p-4 text-sm" aria-labelledby="exp">

@@ -31,7 +31,7 @@ export function Card({ title, children, id }: { title?: string; children: ReactN
   );
 }
 
-export const th = "px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-muted";
+export const th = "px-3 py-2 text-left text-xs font-semibold text-muted";
 export const td = "px-3 py-2 text-sm";
 
 export const fmtDate = (d: Date | string) => new Date(d).toLocaleString("en-PK", { dateStyle: "medium", timeStyle: "short" });

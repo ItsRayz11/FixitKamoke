@@ -17,7 +17,7 @@ const TONE: Record<Status, string> = {
   Active: "bg-emerald-50 text-ok",
   Off: "bg-slate-100 text-muted",
   "Setup required": "bg-amber-50 text-warn",
-  Testing: "bg-blue-50 text-accent",
+  Testing: "bg-accent-soft text-accent",
   Error: "bg-red-50 text-danger",
   "Not available": "bg-slate-100 text-muted",
 };
@@ -37,7 +37,7 @@ function Card({ id, icon, name, status, line, children, toggle }: {
   return (
     <section aria-labelledby={`${id}-h`} id={id} className="flex min-w-0 flex-col rounded-[var(--radius-md)] border border-line bg-surface p-4" data-testid={`method-${id}`}>
       <div className="flex items-start gap-3">
-        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[var(--radius-sm)] bg-blue-50 text-accent"><Icon name={icon} /></span>
+        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[var(--radius-sm)] bg-accent-soft text-accent"><Icon name={icon} /></span>
         <div className="min-w-0 flex-1">
           <h2 id={`${id}-h`} className="font-bold">{name}</h2>
           <p className="mt-0.5 text-sm text-muted">{line}</p>
@@ -104,13 +104,13 @@ export default async function PaymentsAdmin({ searchParams }: { searchParams: Pr
   return (
     <div className="max-w-5xl space-y-5">
       <div>
-        <h1 className="text-2xl font-extrabold">Payments</h1>
+        <h1 className="text-2xl font-semibold">Payments</h1>
         <p className="mt-1 text-sm text-muted">Choose how customers can pay.</p>
       </div>
       <Banner ok={sp.ok} error={sp.error} />
       {local && <p role="alert" className="rounded-[var(--radius-sm)] bg-amber-50 p-3 text-sm font-semibold text-warn">The site address is {site.baseUrl}. Set SITE_URL on your host so payment links and callbacks work.</p>}
       {(manualWaiting > 0 || advanceWaiting > 0) && (
-        <p className="rounded-[var(--radius-sm)] border border-line bg-blue-50 p-3 text-sm" data-testid="waiting-note">
+        <p className="rounded-[var(--radius-sm)] border border-line bg-accent-soft p-3 text-sm" data-testid="waiting-note">
           <strong>Needs checking:</strong> {manualWaiting > 0 && <>{manualWaiting} transfer{manualWaiting === 1 ? "" : "s"}</>}{manualWaiting > 0 && advanceWaiting > 0 && " and "}{advanceWaiting > 0 && <>{advanceWaiting} COD advance{advanceWaiting === 1 ? "" : "s"}</>} waiting. <Link href="/admin/orders" className="font-semibold text-accent underline">Open orders</Link>
         </p>
       )}

@@ -17,7 +17,7 @@ export default async function UsersAdmin({ searchParams }: { searchParams: Promi
   return (
     <div className="grid gap-8 lg:grid-cols-[1fr_320px]">
       <div>
-        <h1 className="text-2xl font-extrabold">Staff accounts</h1>
+        <h1 className="text-2xl font-semibold">Staff accounts</h1>
         <p className="mt-1 text-sm text-muted">Staff can handle orders and repairs. Managers can also edit products, stock, coupons, delivery and blog posts. Only owners see settings, staff and the audit log.</p>
         <div className="mt-4"><Banner ok={sp.ok} error={sp.error} /></div>
         <div className="overflow-x-auto rounded-[var(--radius-md)] border border-line bg-surface">

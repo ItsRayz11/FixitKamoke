@@ -16,7 +16,7 @@ export default async function CouponsAdmin({ searchParams }: { searchParams: Pro
   return (
     <div className="grid gap-8 lg:grid-cols-[1fr_320px]">
       <div>
-        <h1 className="text-2xl font-extrabold">Discounts and coupons</h1>
+        <h1 className="text-2xl font-semibold">Discounts and coupons</h1>
         <div className="mt-4"><Banner ok={sp.ok} error={sp.error} /></div>
         <div className="overflow-x-auto rounded-[var(--radius-md)] border border-line bg-surface">
           <table className="w-full">

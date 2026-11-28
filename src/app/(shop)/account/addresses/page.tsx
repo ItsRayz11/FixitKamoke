@@ -24,7 +24,7 @@ export default async function AddressesPage({ searchParams }: { searchParams: Pr
           {list.length === 0 && <li className="rounded-[var(--radius-md)] border border-dashed border-line bg-surface p-6 text-center text-sm text-muted">No saved addresses yet.</li>}
           {list.map((a) => (
             <li key={a.id} className="rounded-[var(--radius-md)] border border-line bg-surface p-4 text-sm">
-              <p className="font-bold">{a.label}{a.isDefault && <span className="ml-2 rounded bg-blue-50 px-2 py-0.5 text-xs text-accent">default</span>}</p>
+              <p className="font-bold">{a.label}{a.isDefault && <span className="ml-2 rounded bg-accent-soft px-2 py-0.5 text-xs text-accent">default</span>}</p>
               <p>{a.recipientName} · {a.phone}</p>
               <p className="text-muted">{a.address}{a.area ? `, ${a.area}` : ""}, {a.city}</p>
               <form action={deleteAddressAction} className="mt-2"><input type="hidden" name="id" value={a.id} /><button className="min-h-11 font-semibold text-danger underline">Remove</button></form>

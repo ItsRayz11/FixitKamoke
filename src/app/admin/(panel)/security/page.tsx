@@ -17,7 +17,7 @@ export default async function SecurityPage({ searchParams }: { searchParams: Pro
 
   return (
     <div className="max-w-2xl">
-      <h1 className="text-2xl font-extrabold">Account security</h1>
+      <h1 className="text-2xl font-semibold">Account security</h1>
       <p className="mt-1 text-sm text-muted">Two-step sign-in asks for a code from an authenticator app (Google Authenticator, Microsoft Authenticator, Authy, 1Password and similar) as well as your password. Customer phone numbers and addresses are behind this login, so we recommend it for everyone, especially owners.</p>
       <div className="mt-4"><Banner ok={sp.ok} error={sp.error} /></div>
 

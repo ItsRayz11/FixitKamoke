@@ -45,7 +45,7 @@ export default async function PoliciesAdmin({ searchParams }: { searchParams: Pr
   const used = new Map(usage.map((u) => [u.id, u.n]));
   return (
     <div className="max-w-4xl pb-16">
-      <h1 className="text-2xl font-extrabold">Return and warranty policies</h1>
+      <h1 className="text-2xl font-semibold">Return and warranty policies</h1>
       <p className="mt-1 text-sm text-muted">Write your policies here, then choose which one applies on each product (Inventory tab). Customers see the chosen policy on the product page and on the Returns and Warranty pages.</p>
       <div className="mt-4"><Banner ok={sp.ok} error={sp.error} /></div>
 

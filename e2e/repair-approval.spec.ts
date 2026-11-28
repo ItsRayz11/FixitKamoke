@@ -23,7 +23,7 @@ test("a customer approves a price before work starts, and staff cannot skip that
   const ref = (await page.getByTestId("repair-reference").textContent())!;
   await expect(page.getByText("Do you want us to go ahead?")).toHaveCount(0); // no price yet, nothing to approve
 
-  const staff = await (await browser.newContext({ baseURL: `http://localhost:${process.env.E2E_PORT ?? 3100}` })).newPage();
+  const staff = await (await browser.newContext({ baseURL: `http://localhost:${process.env.E2E_PORT || 3100}` })).newPage();
   await ensureOwnerLogin(staff);
   await openRepair(staff, ref);
   await expect(staff.getByTestId("repair-approval")).toContainText("add a price");

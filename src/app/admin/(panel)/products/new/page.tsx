@@ -10,7 +10,7 @@ export default async function NewProduct() {
   await requireAdmin("manager");
   return (
     <div>
-      <h1 className="mb-4 text-2xl font-extrabold">Add product</h1>
+      <h1 className="mb-4 text-2xl font-semibold">Add product</h1>
       <ProductForm policies={await listPolicies()} v={emptyProduct} categories={await listCategories()} uploads={cloudinaryConfig() !== null} />
     </div>
   );

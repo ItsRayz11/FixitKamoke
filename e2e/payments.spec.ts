@@ -37,7 +37,7 @@ async function checkout(page: Page, method: "Cash on delivery" | "Bank transfer"
 
 test.afterAll(async ({ browser }) => {
   // Leave the shared server the way other specs expect it.
-  const page = await (await browser.newContext({ baseURL: `http://localhost:${process.env.E2E_PORT ?? 3100}` })).newPage();
+  const page = await (await browser.newContext({ baseURL: `http://localhost:${process.env.E2E_PORT || 3100}` })).newPage();
   await setPayments(page, { cod: true, bank: true });
 });
 

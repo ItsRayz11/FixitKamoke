@@ -16,7 +16,7 @@ export default async function SettingsAdmin({ searchParams }: { searchParams: Pr
   );
   return (
     <div className="max-w-3xl">
-      <h1 className="text-2xl font-extrabold">Store settings</h1>
+      <h1 className="text-2xl font-semibold">Store settings</h1>
       <p className="mt-1 text-sm text-muted">Leave a field empty if it is not confirmed yet. The storefront shows “to be confirmed” instead of guessing.</p>
       <div className="mt-4"><Banner ok={sp.ok} error={sp.error} /></div>
       <div className="mb-6">

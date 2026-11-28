@@ -23,7 +23,7 @@ Adopted 2026-11-27. Replaces the V2 "Liquid Glass + Titanium" look. Tokens live 
 One accent, used for the primary action, selection and links. On dark surfaces the primary button is off-white (`.btn-light`) and the secondary is a hairline outline (`.btn-glass`). No hue-to-hue gradients, glows, coloured shadows or backdrop blur.
 
 ## Type
-- Interface: IBM Plex Sans (400/500/600).
+- Interface: IBM Plex Sans (400/500/600, plus 700 for `font-bold` and `<strong>`). No 800/900 weights.
 - Headlines (`h1`–`h3`, `.font-display`): Bricolage Grotesque at 600 with optical sizing.
 - Sentence case everywhere; no uppercase tracked labels. Prices and counts use `.tabular`.
 

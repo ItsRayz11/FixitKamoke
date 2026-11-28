@@ -48,7 +48,7 @@ function Tile({ label, value, tone }: { label: string; value: string | number; t
   return (
     <div className="min-w-0 rounded-[var(--radius-md)] border border-line bg-surface p-4">
       <p className="text-sm text-muted">{label}</p>
-      <p className={`mt-1 inline-block rounded-full px-0 text-xl font-extrabold ${tone ?? ""}`}>{value}</p>
+      <p className={`mt-1 inline-block rounded-full px-0 text-xl font-semibold ${tone ?? ""}`}>{value}</p>
     </div>
   );
 }
@@ -76,7 +76,7 @@ export default async function EmailAdmin({ searchParams }: { searchParams: Promi
   return (
     <div className="max-w-4xl space-y-5">
       <div>
-        <h1 className="text-2xl font-extrabold">Email</h1>
+        <h1 className="text-2xl font-semibold">Email</h1>
         <p className="mt-1 text-sm text-muted">Order and repair messages to customers.</p>
       </div>
       <Banner ok={sp.ok} error={sp.error} />

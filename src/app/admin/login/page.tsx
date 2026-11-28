@@ -20,7 +20,7 @@ export default async function AdminLogin({ searchParams }: { searchParams: Promi
   const none = ((await (await getDb()).query<{ n: number }>("select count(*)::int as n from admin_users"))[0]?.n ?? 0) === 0;
   return (
     <div className="container-x max-w-md py-14">
-      <h1 className="text-2xl font-extrabold">Staff sign in</h1>
+      <h1 className="text-2xl font-semibold">Staff sign in</h1>
       <p className="mt-1 text-sm text-muted">Authorised Fixit staff only.</p>
       {notice && <p role="alert" className="mt-4 rounded-[var(--radius-sm)] bg-amber-50 p-3 text-sm font-semibold text-warn">{notice}</p>}
       <AuthForm action={loginAction} mode="login" />

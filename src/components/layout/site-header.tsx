@@ -69,7 +69,7 @@ export function SiteHeader({ whatsapp, account }: { whatsapp: string | null; acc
             <a href={whatsapp} target="_blank" rel="noopener noreferrer" className="hidden min-h-11 items-center rounded-lg px-3 text-sm text-on-dark-2 transition-colors hover:text-white lg:inline-flex">WhatsApp</a>
           )}
           <Link href={account ? "/account" : "/account/login"} className="hidden min-h-11 items-center rounded-lg px-3 text-sm text-on-dark-2 transition-colors hover:text-white sm:inline-flex">{account ? "Account" : "Sign in"}</Link>
-          <Link href="/cart" className="btn btn-light !min-h-10 !gap-2 !px-3 sm:!px-3.5">
+          <Link href="/cart" className="btn btn-light !min-h-11 !gap-2 !px-3 sm:!px-3.5">
             <Icon d="M6 6h15l-1.5 9h-12zM6 6 5 3H2m6 17a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm10 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2z" size={18} />
             <CartBadge />
             <span className="sr-only"> items in cart</span>

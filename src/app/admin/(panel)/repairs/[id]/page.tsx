@@ -29,7 +29,7 @@ export default async function RepairAdmin({ params, searchParams }: { params: Pr
   return (
     <div className="max-w-3xl">
       <p className="text-sm"><Link href="/admin/repairs" className="text-accent">← All repair requests</Link></p>
-      <h1 className="mt-2 text-2xl font-extrabold">{r.reference} <span className="ml-2 text-base font-semibold text-accent">{REPAIR_LABEL[r.status]}</span></h1>
+      <h1 className="mt-2 text-2xl font-semibold">{r.reference} <span className="ml-2 text-base font-semibold text-accent">{REPAIR_LABEL[r.status]}</span></h1>
       <div className="mt-3"><Banner ok={sp.ok} error={sp.error} /></div>
 
       <Card title="Request" id="req">
@@ -47,7 +47,7 @@ export default async function RepairAdmin({ params, searchParams }: { params: Pr
         <p className="text-sm text-muted">Prefers: {r.preferred_contact}{r.appointment_preference && <> · Visit: {r.appointment_preference}</>} · Received {fmtDate(r.created_at)}</p>
       </Card>
 
-      <p className="mt-4 rounded-[var(--radius-sm)] border border-line bg-blue-50 p-3 text-sm" data-testid="repair-approval">
+      <p className="mt-4 rounded-[var(--radius-sm)] border border-line bg-accent-soft p-3 text-sm" data-testid="repair-approval">
         {r.approved_at && r.approved_amount !== null && r.approved_amount === r.estimate_amount
           ? <><strong>Approved:</strong> Rs. {r.approved_amount.toLocaleString("en-PK")} by {r.approved_by === "customer" ? "the customer" : r.approved_by} on {fmtDate(r.approved_at)}. You can start the repair.</>
           : r.estimate_amount === null

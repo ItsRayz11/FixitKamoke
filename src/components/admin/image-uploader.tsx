@@ -59,7 +59,7 @@ export function ImageUploader({ targetId, kind, enabled, label }: { targetId: st
 
   return (
     <div
-      className={`flex flex-wrap items-center gap-3 rounded-[var(--radius-md)] border-2 border-dashed p-3 transition-colors ${over ? "border-accent bg-blue-50" : "border-line"}`}
+      className={`flex flex-wrap items-center gap-3 rounded-[var(--radius-md)] border-2 border-dashed p-3 transition-colors ${over ? "border-accent bg-accent-soft" : "border-line"}`}
       onDragOver={(e) => { e.preventDefault(); if (!busy) setOver(true); }}
       onDragLeave={() => setOver(false)}
       onDrop={(e) => { e.preventDefault(); setOver(false); const f = [...e.dataTransfer.files]; if (f.length && !busy) void run(f); }}

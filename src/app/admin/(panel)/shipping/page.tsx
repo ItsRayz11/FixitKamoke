@@ -15,9 +15,9 @@ export default async function ShippingAdmin({ searchParams }: { searchParams: Pr
   const rows = zones.length + 3;
   return (
     <div className="max-w-4xl">
-      <h1 className="text-2xl font-extrabold">Delivery settings</h1>
+      <h1 className="text-2xl font-semibold">Delivery settings</h1>
       <p className="mt-1 text-sm text-muted">Fees and delivery times customers see at checkout.</p>
-      {cfg && <p className="mt-2 rounded-[var(--radius-sm)] border border-line bg-blue-50 p-3 text-sm" data-testid="fallback"><strong>Other cities:</strong> {cfg.unlistedCity === "not_serviceable" ? "we do not deliver there." : "we accept the order and agree the delivery fee with the customer first."}</p>}
+      {cfg && <p className="mt-2 rounded-[var(--radius-sm)] border border-line bg-accent-soft p-3 text-sm" data-testid="fallback"><strong>Other cities:</strong> {cfg.unlistedCity === "not_serviceable" ? "we do not deliver there." : "we accept the order and agree the delivery fee with the customer first."}</p>}
       <details className="mt-2 text-sm text-muted"><summary className="cursor-pointer font-semibold text-ink">Help</summary><p className="mt-2">Each city can be in one active zone only. Clear a zone&apos;s name to delete it; its cities then follow the &ldquo;other cities&rdquo; rule. Switching a zone off keeps it saved. No courier system is connected, so staff enter courier and tracking details on each order.</p></details>
       {!cfg && <p role="alert" className="mt-3 rounded-[var(--radius-sm)] bg-amber-50 p-3 text-sm text-warn">No delivery zones are configured, so customers cannot place orders yet.</p>}
       <div className="mt-4"><Banner ok={sp.ok} error={sp.error} /></div>

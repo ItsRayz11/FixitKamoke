@@ -17,7 +17,7 @@ async function walletOff(page: Page) {
 }
 
 test.afterAll(async ({ browser }) => {
-  await walletOff(await (await browser.newContext({ baseURL: `http://localhost:${process.env.E2E_PORT ?? 3100}` })).newPage());
+  await walletOff(await (await browser.newContext({ baseURL: `http://localhost:${process.env.E2E_PORT || 3100}` })).newPage());
 });
 
 test("a wallet cannot be switched on without a number, then works end to end", async ({ page, browser }) => {
@@ -41,7 +41,7 @@ test("a wallet cannot be switched on without a number, then works end to end", a
   await page.getByTestId("method-jazzcash").getByRole("button", { name: "Turn on" }).click();
   await expect(page.getByTestId("status-jazzcash")).toHaveText("Active");
 
-  const customer = await (await browser.newContext({ baseURL: `http://localhost:${process.env.E2E_PORT ?? 3100}` })).newPage();
+  const customer = await (await browser.newContext({ baseURL: `http://localhost:${process.env.E2E_PORT || 3100}` })).newPage();
   await customer.goto("/product/demo-usb-c-cable");
   await customer.getByRole("button", { name: "Add to cart" }).first().click();
   await customer.goto("/checkout");

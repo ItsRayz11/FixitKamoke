@@ -14,20 +14,20 @@ export const escapeHtml = (s: string) =>
 
 function shell(ctx: EmailContext, title: string, bodyHtml: string): string {
   const help = ctx.whatsappNumber
-    ? `Questions? Message us on <a href="https://wa.me/${escapeHtml(ctx.whatsappNumber)}" style="color:#1d5bff">WhatsApp</a>.`
-    : ctx.contactEmail ? `Questions? Email <a href="mailto:${escapeHtml(ctx.contactEmail)}" style="color:#1d5bff">${escapeHtml(ctx.contactEmail)}</a>.` : "";
+    ? `Questions? Message us on <a href="https://wa.me/${escapeHtml(ctx.whatsappNumber)}" style="color:#1d6b52">WhatsApp</a>.`
+    : ctx.contactEmail ? `Questions? Email <a href="mailto:${escapeHtml(ctx.contactEmail)}" style="color:#1d6b52">${escapeHtml(ctx.contactEmail)}</a>.` : "";
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(title)}</title></head>
-<body style="margin:0;background:#f4f6fa;font-family:Arial,Helvetica,sans-serif;color:#0f172a">
+<body style="margin:0;background:#f3f4f0;font-family:Arial,Helvetica,sans-serif;color:#141a18">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:16px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:12px;overflow:hidden">
-<tr><td style="background:#0b1220;color:#ffffff;padding:16px 24px;font-size:20px;font-weight:700">Fix<span style="color:#22d3ee">it</span></td></tr>
+<tr><td style="background:#0d1513;color:#ffffff;padding:16px 24px;font-size:20px;font-weight:600;letter-spacing:-0.02em">Fixit</td></tr>
 <tr><td style="padding:24px;font-size:16px;line-height:1.5">${bodyHtml}
 <p style="margin-top:24px;font-size:14px;color:#475569">${help}</p></td></tr>
 </table></td></tr></table></body></html>`;
 }
 
 const p = (s: string) => `<p style="margin:0 0 12px">${s}</p>`;
-const btn = (href: string, label: string) => `<p style="margin:16px 0"><a href="${escapeHtml(href)}" style="background:#1d5bff;color:#ffffff;text-decoration:none;padding:12px 20px;border-radius:8px;display:inline-block;font-weight:700">${escapeHtml(label)}</a></p>`;
+const btn = (href: string, label: string) => `<p style="margin:16px 0"><a href="${escapeHtml(href)}" style="background:#1d6b52;color:#ffffff;text-decoration:none;padding:12px 20px;border-radius:8px;display:inline-block;font-weight:700">${escapeHtml(label)}</a></p>`;
 
 export interface OrderEmailData {
   orderNumber: string;
@@ -50,8 +50,8 @@ export interface OrderEmailData {
   items: { name: string; quantity: number; lineTotal: number }[];
 }
 
-const orderTable = (d: OrderEmailData) => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-size:15px;border-top:1px solid #dde3ee">
-${d.items.map((i) => `<tr><td style="padding:8px 0;border-bottom:1px solid #dde3ee">${i.quantity} × ${escapeHtml(i.name)}</td><td align="right" style="padding:8px 0;border-bottom:1px solid #dde3ee">${formatPKR(i.lineTotal)}</td></tr>`).join("")}
+const orderTable = (d: OrderEmailData) => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-size:15px;border-top:1px solid #dcdfd8">
+${d.items.map((i) => `<tr><td style="padding:8px 0;border-bottom:1px solid #dcdfd8">${i.quantity} × ${escapeHtml(i.name)}</td><td align="right" style="padding:8px 0;border-bottom:1px solid #dcdfd8">${formatPKR(i.lineTotal)}</td></tr>`).join("")}
 <tr><td style="padding:8px 0">Delivery</td><td align="right">${d.shippingStatus === "needs_confirmation" ? "To be confirmed" : d.shippingFee === 0 ? "Free" : formatPKR(d.shippingFee)}</td></tr>
 ${d.discount > 0 ? `<tr><td style="padding:4px 0">Discount</td><td align="right">−${formatPKR(d.discount)}</td></tr>` : ""}
 <tr><td style="padding:8px 0;font-weight:700">Total</td><td align="right" style="font-weight:700">${formatPKR(d.total)}</td></tr></table>`;

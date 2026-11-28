@@ -9,8 +9,8 @@ export function Stat({ label, value, note, tone, href }: { label: string; value:
   const color = tone === "ok" ? "text-ok" : tone === "danger" ? "text-danger" : tone === "warn" ? "text-warn" : "";
   const inner = (
     <div className="h-full rounded-[var(--radius-md)] border border-line bg-surface p-4 shadow-[var(--shadow-card)]">
-      <p className="text-xs font-semibold uppercase tracking-wide text-muted">{label}</p>
-      <p className={`mt-1 text-2xl font-extrabold ${color}`}>{value}</p>
+      <p className="text-xs font-semibold text-muted">{label}</p>
+      <p className={`mt-1 text-2xl font-semibold ${color}`}>{value}</p>
       {note && <p className="mt-1 text-xs text-muted">{note}</p>}
     </div>
   );
@@ -56,7 +56,7 @@ export function DateRange({ from, to, extra }: { from: string; to: string; extra
 export function PageHead({ title, note }: { title: string; note?: string }) {
   return (
     <div className="mb-4">
-      <h1 className="text-2xl font-extrabold">{title}</h1>
+      <h1 className="text-2xl font-semibold">{title}</h1>
       {note && <p className="mt-1 max-w-3xl text-sm text-muted">{note}</p>}
     </div>
   );

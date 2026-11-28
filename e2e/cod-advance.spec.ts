@@ -20,7 +20,7 @@ async function setRule(page: Page, choice: RegExp, extra?: () => Promise<void>) 
 }
 
 test.afterAll(async ({ browser }) => {
-  const page = await (await browser.newContext({ baseURL: `http://localhost:${process.env.E2E_PORT ?? 3100}` })).newPage();
+  const page = await (await browser.newContext({ baseURL: `http://localhost:${process.env.E2E_PORT || 3100}` })).newPage();
   await setRule(page, /No advance/);
 });
 
@@ -68,7 +68,7 @@ test("one-third advance: checkout, order page and admin verification agree to th
   await expect(page.getByText("Advance received")).toHaveCount(0);
 
   // Staff: the order cannot be confirmed before the advance is verified.
-  const staff = await (await browser.newContext({ baseURL: `http://localhost:${process.env.E2E_PORT ?? 3100}` })).newPage();
+  const staff = await (await browser.newContext({ baseURL: `http://localhost:${process.env.E2E_PORT || 3100}` })).newPage();
   await ensureOwnerLogin(staff);
   await staff.goto("/admin/orders");
   await staff.getByRole("link", { name: number }).first().click();

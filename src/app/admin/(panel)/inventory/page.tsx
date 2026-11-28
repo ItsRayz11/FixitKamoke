@@ -26,7 +26,7 @@ export default async function InventoryAdmin({ searchParams }: { searchParams: P
   const missing = rows.filter((p) => p.unvalued_units > 0 && p.stock > 0);
   return (
     <div>
-      <h1 className="text-2xl font-extrabold">Inventory</h1>
+      <h1 className="text-2xl font-semibold">Inventory</h1>
       <p className="mt-1 text-sm text-muted">Set the exact quantity on the shelf. Customers cannot order more than this. &quot;Days left&quot; is how long it lasts at the last 30 days&apos; selling speed. Full history: Finance → Reports → Stock movements. <a className="font-semibold text-accent" href={sp.low ? "/admin/inventory" : "/admin/inventory?low=1"}>{sp.low ? "Show all" : "Show low stock only"}</a></p>
       <div className="mt-4"><Banner ok={sp.ok} error={sp.error} /></div>
       {value && (

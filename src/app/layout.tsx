@@ -4,7 +4,7 @@ import "./globals.css";
 import { site } from "@/config/site";
 
 // Interface: IBM Plex Sans (exact, workshop-plain). Headlines: Bricolage Grotesque (a shop-sign voice with optical sizes).
-const plex = IBM_Plex_Sans({ variable: "--font-plex", subsets: ["latin"], weight: ["400", "500", "600"], display: "swap" });
+const plex = IBM_Plex_Sans({ variable: "--font-plex", subsets: ["latin"], weight: ["400", "500", "600", "700"], display: "swap" });
 const bricolage = Bricolage_Grotesque({ variable: "--font-bricolage", subsets: ["latin"], axes: ["opsz"], display: "swap" });
 
 // viewport-fit=cover lets pages use the device safe-area insets. Pinch zoom stays enabled (accessibility).

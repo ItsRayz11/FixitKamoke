@@ -17,7 +17,7 @@ export default async function VerifyPage() {
   if (!token || !(await challengeUser(await getDb(), token))) redirect("/admin/login");
   return (
     <div className="container-x max-w-md py-14">
-      <h1 className="text-2xl font-extrabold">Check it&apos;s you</h1>
+      <h1 className="text-2xl font-semibold">Check it&apos;s you</h1>
       <p className="mt-1 text-sm text-muted">Open your authenticator app and type the 6-digit code for Fixit.</p>
       <TwoFactorForm action={verifyTwoFactorAction} />
       <p className="mt-6 text-sm"><Link href="/admin/login" className="font-semibold text-accent underline">Back to password</Link></p>

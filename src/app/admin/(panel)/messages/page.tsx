@@ -23,7 +23,7 @@ export default async function MessagesAdmin({ searchParams }: { searchParams: Pr
     "select id, name, phone, email, message, handled, created_at from contact_messages order by handled, created_at desc limit 200");
   return (
     <div className="max-w-3xl">
-      <h1 className="text-2xl font-extrabold">Contact messages</h1>
+      <h1 className="text-2xl font-semibold">Contact messages</h1>
       <div className="mt-4"><Banner ok={sp.ok} error={sp.error} /></div>
       {rows.length === 0 && <p className="rounded-[var(--radius-md)] border border-dashed border-line bg-surface p-8 text-center text-muted">No messages yet.</p>}
       <ul className="space-y-3">

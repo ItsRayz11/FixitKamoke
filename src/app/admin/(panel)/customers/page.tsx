@@ -17,7 +17,7 @@ export default async function CustomersAdmin() {
   const accounts = (await db.query<{ n: number }>("select count(*)::int as n from customers"))[0]?.n ?? 0;
   return (
     <div>
-      <h1 className="text-2xl font-extrabold">Customers</h1>
+      <h1 className="text-2xl font-semibold">Customers</h1>
       <p className="mt-1 text-sm text-muted">Grouped by phone number from orders. {accounts} registered account{accounts === 1 ? "" : "s"}. Handle this data privately and do not share it.</p>
       <div className="mt-4 overflow-x-auto rounded-[var(--radius-md)] border border-line bg-surface">
         <table className="w-full">

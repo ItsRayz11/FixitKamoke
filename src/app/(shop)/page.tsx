@@ -124,7 +124,7 @@ export default async function HomePage() {
       {categories.length > 0 && (
         <section className="container-x pt-12 sm:pt-16" aria-labelledby="cats">
           <SectionHead id="cats" title="Shop by category" />
-          <ul className={`mt-5 grid grid-cols-2 gap-3 ${categories.length <= 4 ? "sm:grid-cols-4" : "sm:grid-cols-3 lg:grid-cols-6"}`}>
+          <ul className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fit,minmax(11rem,1fr))]">
             {categories.map((c) => (
               <li key={c.id} className="reveal">
                 <Link href={`/category/${c.slug}`} className="flex h-full min-h-24 flex-col justify-between gap-4 rounded-[var(--radius-lg)] border border-line bg-surface p-4 transition-colors hover:border-[#c9cdc5] hover:bg-[#fbfbf9]">

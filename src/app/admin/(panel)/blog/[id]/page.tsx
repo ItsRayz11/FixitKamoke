@@ -15,7 +15,7 @@ export default async function EditPost({ params, searchParams }: { params: Promi
   if (!post) notFound();
   return (
     <div>
-      <h1 className="mb-4 text-2xl font-extrabold">Edit article</h1>
+      <h1 className="mb-4 text-2xl font-semibold">Edit article</h1>
       <Banner ok={sp.ok} error={sp.error} />
       <PostForm post={post} />
     </div>

@@ -10,7 +10,7 @@ export function RepairDetails({ repair, token }: { repair: RepairView; token?: s
     <section className="rounded-[var(--radius-md)] border border-line bg-surface p-5" aria-label={`Repair request ${repair.reference}`}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-lg font-bold" data-testid="repair-reference">{repair.reference}</h2>
-        <span className="rounded-full bg-blue-50 px-3 py-1 text-sm font-semibold text-accent" data-testid="repair-status">{REPAIR_LABEL[repair.status]}</span>
+        <span className="rounded-full bg-accent-soft px-3 py-1 text-sm font-semibold text-accent" data-testid="repair-status">{REPAIR_LABEL[repair.status]}</span>
       </div>
       <div className="mt-4"><RepairSteps status={repair.status} /></div>
       <p className="mt-3 text-sm"><strong>{repair.deviceBrand} {repair.deviceModel}</strong></p>

@@ -19,7 +19,7 @@ export default async function OrdersAdmin({ searchParams }: { searchParams: Prom
      order by created_at desc limit 200`, [status, q]);
   return (
     <div>
-      <h1 className="text-2xl font-extrabold">Orders</h1>
+      <h1 className="text-2xl font-semibold">Orders</h1>
       <form className="mt-4 flex flex-wrap gap-3">
         <label className="sr-only" htmlFor="q">Search orders</label>
         <input id="q" name="q" defaultValue={q} placeholder="Order number, name or phone" className="h-11 w-full rounded-[var(--radius-sm)] border border-line bg-surface px-3 text-sm sm:w-64" />

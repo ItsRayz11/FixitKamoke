@@ -8,7 +8,7 @@ export function OrderDetails({ order, payHint = false }: { order: OrderView; pay
     <section className="rounded-[var(--radius-md)] border border-line bg-surface p-5" aria-label={`Order ${order.orderNumber}`}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-lg font-bold" data-testid="order-number">{order.orderNumber}</h2>
-        <span className="rounded-full bg-blue-50 px-3 py-1 text-sm font-semibold text-accent" data-testid="order-status">{STATUS_LABEL[order.status] ?? order.status}</span>
+        <span className="rounded-full bg-accent-soft px-3 py-1 text-sm font-semibold text-accent" data-testid="order-status">{STATUS_LABEL[order.status] ?? order.status}</span>
       </div>
       <ul className="mt-4 divide-y divide-line text-sm">
         {order.items.map((i) => (
@@ -31,7 +31,7 @@ export function OrderDetails({ order, payHint = false }: { order: OrderView; pay
         <p className="mt-3 text-sm" data-testid="tracking-info"><strong>Courier:</strong> {order.carrier}{order.trackingNumber && <> · <strong>Tracking number:</strong> <span className="break-all font-mono">{order.trackingNumber}</span></>}</p>
       )}
       {payHint && order.paymentMethod === "cod" && order.advanceRequired > order.advancePaid && (
-        <p className="mt-3 rounded-[var(--radius-sm)] border border-line bg-blue-50 p-3 text-sm" data-testid="pay-hint">Your advance has not been confirmed yet. The payment details are on the page you saw right after ordering (open the link from your confirmation). If you cannot find it, message us and we will send them.</p>
+        <p className="mt-3 rounded-[var(--radius-sm)] border border-line bg-accent-soft p-3 text-sm" data-testid="pay-hint">Your advance has not been confirmed yet. The payment details are on the page you saw right after ordering (open the link from your confirmation). If you cannot find it, message us and we will send them.</p>
       )}
       <p className="mt-3 text-sm text-muted">Payment: {paymentLabel(order.paymentMethod, order.paymentProvider)}{order.paymentMethod === "online" ? (order.paymentStatus === "paid" ? ", paid" : ", awaiting payment") : ""} · Deliver to: {order.city}</p>
       <ol className="mt-4 space-y-1 text-sm">

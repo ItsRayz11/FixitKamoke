@@ -140,12 +140,17 @@ test("touch targets: primary controls are at least 44px tall on the product page
   }
 });
 
-test("reduced motion: the product stage stays static and everything remains usable", async ({ browser }) => {
-  const ctx = await browser.newContext({ reducedMotion: "reduce", baseURL: `http://localhost:${process.env.E2E_PORT ?? 3100}` });
+test("reduced motion: the homepage motion is off and everything remains usable", async ({ browser }) => {
+  const ctx = await browser.newContext({ reducedMotion: "reduce", baseURL: `http://localhost:${process.env.E2E_PORT || 3100}` });
   const page = await ctx.newPage();
+  await page.goto("/");
+  // The hero price tag swing, the scroll reveals and the repair stamp must not animate at all.
+  for (const sel of [".tag-swing", ".reveal", ".stamp-in"]) {
+    const names = await page.locator(sel).evaluateAll((els) => els.map((el) => getComputedStyle(el).animationName));
+    expect(names.length, `${sel} is on the homepage`).toBeGreaterThan(0);
+    expect(names.every((n) => n === "none"), `${sel} animates under reduced motion`).toBeTruthy();
+  }
   await page.goto("/product/demo-stand-titanium");
-  const t = await page.locator("main .stage").first().evaluate((el) => getComputedStyle(el).transform);
-  expect(t === "none" || t === "matrix(1, 0, 0, 1, 0, 0)").toBeTruthy();
   await page.getByRole("radio", { name: /Silver/ }).click();
   await page.getByRole("button", { name: "Add to cart" }).first().click();
   await expect(page.getByTestId("cart-count")).toHaveText("1");

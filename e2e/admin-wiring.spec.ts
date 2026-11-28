@@ -7,7 +7,7 @@ import { ensureOwnerLogin } from "./helpers";
  */
 test.describe.configure({ mode: "serial" });
 
-const BASE = `http://localhost:${process.env.E2E_PORT ?? 3100}`;
+const BASE = `http://localhost:${process.env.E2E_PORT || 3100}`;
 let bankOrder = "";
 
 test.beforeAll(async ({ request }) => {

@@ -94,11 +94,11 @@ function Groups({ items, path, tone, compact, closed, toggle, onTip }: {
             {compact ? <div className={`mx-3 border-t ${dark ? "border-white/10" : "border-line"}`} aria-hidden="true" />
               : toggle ? (
                 <button type="button" onClick={() => toggle(g)} aria-expanded={!folded} aria-controls={`grp-${g}`}
-                  className={`flex min-h-9 w-full items-center justify-between rounded-[var(--radius-sm)] px-3 text-[0.6875rem] font-semibold uppercase tracking-[0.14em] ${dark ? "text-slate-400 hover:text-white" : "text-muted hover:text-text"}`}>
+                  className={`flex min-h-9 w-full items-center justify-between rounded-[var(--radius-sm)] px-3 text-xs font-medium ${dark ? "text-on-dark-2 hover:text-white" : "text-muted hover:text-text"}`}>
                   <span>{g}</span>
                   <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" className={`transition-transform duration-200 motion-reduce:transition-none ${folded ? "-rotate-90" : ""}`}><path d="m6 9 6 6 6-6" /></svg>
                 </button>
-              ) : <p className={`px-3 text-[0.6875rem] font-semibold uppercase tracking-[0.14em] ${dark ? "text-slate-400" : "text-muted"}`}>{g}</p>}
+              ) : <p className={`px-3 text-xs font-medium ${dark ? "text-on-dark-2" : "text-muted"}`}>{g}</p>}
             {/* Grid-row animation: height eases between 0 and its natural size without measuring it. */}
             <div id={`grp-${g}`} className={`grid transition-[grid-template-rows] duration-200 ease-out motion-reduce:transition-none ${folded && !hasActive ? "grid-rows-[0fr]" : "grid-rows-[1fr]"}`}>
               <ul className={`min-h-0 space-y-0.5 ${folded && !hasActive ? "invisible overflow-hidden" : "overflow-visible"} ${compact ? "mt-2" : "mt-1"}`}>
@@ -116,7 +116,7 @@ function Groups({ items, path, tone, compact, closed, toggle, onTip }: {
                         onBlur={compact && onTip ? () => onTip(null) : undefined}
                         className={`relative flex min-h-11 items-center gap-3 rounded-[var(--radius-sm)] text-sm font-semibold transition-colors ${compact ? "justify-center px-0" : "px-3"} ${
                           on ? (dark ? "bg-white/12 text-white shadow-[inset_3px_0_0_var(--color-cyan)]" : "bg-accent/10 text-accent shadow-[inset_3px_0_0_var(--color-accent)]")
-                             : dark ? "text-slate-300 hover:bg-white/8 hover:text-white" : "text-text hover:bg-canvas"}`}
+                             : dark ? "text-on-dark-2 hover:bg-white/8 hover:text-white" : "text-text hover:bg-canvas"}`}
                       >
                         <Glyph d={ICON[i.href] ?? ICON["/admin"]} size={20} />
                         {!compact && <span className="min-w-0 truncate">{i.label}</span>}
@@ -154,9 +154,9 @@ export function AdminShell({ items, userLabel, signOut, children }: { items: Nav
     <div className={`min-h-dvh bg-canvas transition-[padding] duration-200 motion-reduce:transition-none ${compact ? "lg:pl-[4.5rem]" : "lg:pl-64"}`}>
       <aside aria-label="Admin sidebar" className={`ti-surface-dark fixed inset-y-0 left-0 z-30 hidden flex-col border-r border-white/10 text-white transition-[width] duration-200 motion-reduce:transition-none lg:flex ${compact ? "w-[4.5rem]" : "w-64"}`}>
         <div className={`flex pb-3 pt-4 ${compact ? "flex-col items-center gap-2 px-2" : "items-center justify-between px-5"}`}>
-          <Link href="/admin" aria-label="Fixit admin home" className="text-xl font-extrabold tracking-tight">{compact ? <>F<span className="text-cyan">x</span></> : <>Fix<span className="text-cyan">it</span> <span className="text-xs font-medium text-slate-400">admin</span></>}</Link>
+          <Link href="/admin" aria-label="Fixit admin home" className="text-xl font-semibold tracking-tight">{compact ? <>F<span className="text-cyan">x</span></> : <>Fix<span className="text-cyan">it</span> <span className="text-xs font-medium text-on-dark-2">admin</span></>}</Link>
           <button type="button" onClick={() => setPrefs({ ...prefs, compact: !compact })} aria-pressed={compact} aria-label={compact ? "Expand sidebar" : "Collapse sidebar to icons"}
-            className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-[var(--radius-sm)] text-slate-300 hover:bg-white/8 hover:text-white">
+            className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-[var(--radius-sm)] text-on-dark-2 hover:bg-white/8 hover:text-white">
             <Glyph d={compact ? "m9 6 6 6-6 6" : "m15 6-6 6 6 6"} size={18} />
           </button>
         </div>
@@ -164,7 +164,7 @@ export function AdminShell({ items, userLabel, signOut, children }: { items: Nav
           <Groups items={items} path={path} tone="dark" compact={compact} closed={prefs.closed} toggle={toggleGroup} onTip={setTip} />
         </nav>
         <div className={`border-t border-white/10 text-sm ${compact ? "p-2" : "p-4"}`}>
-          {!compact && <p className="truncate text-slate-300">{userLabel}</p>}
+          {!compact && <p className="truncate text-on-dark-2">{userLabel}</p>}
           <div className={`mt-2 flex items-center ${compact ? "flex-col gap-1" : "justify-between"}`}>
             <Link href="/" className="inline-flex min-h-11 items-center font-semibold hover:text-cyan" title="View store">{compact ? <Glyph d="M3 11l9-8 9 8M5 10v10h14V10" size={20} /> : "View store"}{compact && <span className="sr-only">View store</span>}</Link>
             <span className="[&_button]:min-h-11 [&_button]:font-semibold [&_button:hover]:text-cyan">{signOut}</span>
@@ -179,13 +179,13 @@ export function AdminShell({ items, userLabel, signOut, children }: { items: Nav
           <button type="button" onClick={() => setOpenOn(path)} aria-label="Open admin menu" className="-ml-2 inline-flex min-h-11 min-w-11 items-center justify-center rounded-full hover:bg-white/10">
             <Glyph d="M4 7h16M4 12h16M4 17h16" />
           </button>
-          <Link href="/admin" className="text-lg font-extrabold tracking-tight">Fix<span className="text-cyan">it</span> <span className="text-xs font-medium text-slate-300">admin</span></Link>
+          <Link href="/admin" className="text-lg font-semibold tracking-tight">Fix<span className="text-cyan">it</span> <span className="text-xs font-medium text-on-dark-2">admin</span></Link>
           <Link href="/" className="btn btn-glass ml-auto !min-h-10 !px-3.5 text-sm">View store</Link>
         </div>
       </header>
 
       <Sheet side="left" open={menu} onOpenChange={(o) => setOpenOn(o ? path : null)} title="Admin menu" hideTitle>
-        <p className="text-xl font-extrabold">Fix<span className="text-accent">it</span> <span className="text-xs font-medium text-muted">admin</span></p>
+        <p className="text-xl font-semibold">Fix<span className="text-accent">it</span> <span className="text-xs font-medium text-muted">admin</span></p>
         <p className="mt-1 truncate text-xs text-muted">{userLabel}</p>
         <nav aria-label="Admin menu" className="mt-4"><Groups items={items} path={path} tone="light" closed={prefs.closed} toggle={toggleGroup} /></nav>
         <div className="mt-5 flex items-center justify-between border-t border-line pt-3 text-sm">
@@ -202,7 +202,7 @@ export function AdminShell({ items, userLabel, signOut, children }: { items: Nav
             const on = isActive(path, t.href);
             return (
               <li key={t.href}>
-                <Link href={t.href} aria-current={on ? "page" : undefined} className={`relative flex min-h-14 flex-col items-center justify-center gap-0.5 text-[0.6875rem] font-semibold ${on ? "text-cyan" : "text-slate-300"}`}>
+                <Link href={t.href} aria-current={on ? "page" : undefined} className={`relative flex min-h-14 flex-col items-center justify-center gap-0.5 text-xs font-medium ${on ? "text-cyan" : "text-on-dark-2"}`}>
                   <Glyph d={ICON[t.href] ?? ICON["/admin"]} />
                   {t.label}
                   {t.badge ? <span className="absolute right-[calc(50%-1.5rem)] top-1.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-accent px-1 text-[0.625rem] font-bold text-white" aria-label={`${t.badge} waiting`}>{t.badge > 99 ? "99+" : t.badge}</span> : null}
@@ -211,7 +211,7 @@ export function AdminShell({ items, userLabel, signOut, children }: { items: Nav
             );
           })}
           <li>
-            <button type="button" onClick={() => setOpenOn(path)} className="flex min-h-14 w-full flex-col items-center justify-center gap-0.5 text-[0.6875rem] font-semibold text-slate-300">
+            <button type="button" onClick={() => setOpenOn(path)} className="flex min-h-14 w-full flex-col items-center justify-center gap-0.5 text-xs font-medium text-on-dark-2">
               <Glyph d="M5 12h.01M12 12h.01M19 12h.01" />
               More
             </button>

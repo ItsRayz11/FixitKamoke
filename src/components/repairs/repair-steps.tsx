@@ -24,7 +24,7 @@ export function RepairSteps({ status }: { status?: RepairStatus }) {
         return (
           <li key={label} className="min-w-0" aria-current={state === "current" ? "step" : undefined}>
             <div className={`flex items-center gap-2 text-sm font-semibold ${state === "todo" ? "text-muted" : state === "current" ? "text-accent" : "text-ok"}`}>
-              <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-full border text-xs ${state === "done" ? "border-ok bg-emerald-50" : state === "current" ? "border-accent bg-blue-50" : "border-line bg-surface"}`}>
+              <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-full border text-xs ${state === "done" ? "border-ok bg-emerald-50" : state === "current" ? "border-accent bg-accent-soft" : "border-line bg-surface"}`}>
                 {state === "done" ? <span aria-hidden="true">✓</span> : i + 1}
                 {state === "done" && <span className="sr-only">Done</span>}
               </span>

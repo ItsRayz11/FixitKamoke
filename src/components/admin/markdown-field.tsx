@@ -17,7 +17,7 @@ export function MarkdownField({ id, name, label, rows = 6, defaultValue = "", ma
       <div className="mt-1 grid gap-3 md:grid-cols-2 [&>*]:min-w-0">
         <textarea id={id} name={name} rows={rows} value={text} maxLength={maxLength} required={required} onChange={(e) => setText(e.target.value)} className={`${area} !mt-0 font-mono`} />
         <div className="rounded-[var(--radius-sm)] border border-dashed border-line bg-canvas p-3 text-sm" aria-live="polite" data-testid={`${id}-preview`}>
-          <p className="text-xs font-semibold uppercase tracking-wide text-muted">How customers will see it</p>
+          <p className="text-xs font-semibold text-muted">How customers will see it</p>
           {text.trim() ? <div className="[&>*:first-child]:mt-1">{renderMarkdown(text)}</div> : <p className="mt-1 text-muted">Nothing written yet.</p>}
         </div>
       </div>

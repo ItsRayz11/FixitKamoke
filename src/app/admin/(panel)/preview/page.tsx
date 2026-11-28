@@ -21,7 +21,7 @@ export default async function Preview() {
   ];
   return (
     <div>
-      <h1 className="text-2xl font-extrabold">Phone preview</h1>
+      <h1 className="text-2xl font-semibold">Phone preview</h1>
       <p className="mt-1 max-w-2xl text-sm text-muted">See the storefront inside a phone-shaped frame at common widths. The frame scrolls independently, shows the status bar and bottom safe area, and the purchase bar and drawers behave as they do on a phone.</p>
       <div className="mt-4"><PhonePreview pages={pages} /></div>
     </div>

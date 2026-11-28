@@ -45,7 +45,8 @@ test("every storefront link works and no page logs a console error", async ({ pa
 
 test("every admin link works for the owner, with no errors", async ({ page }) => {
   await ensureOwnerLogin(page);
-  const { seen, problems, consoleErrors } = await crawl(page, ["/admin"], /^\/(?!admin)|\/admin\/subscribers\/export|\/admin\/(logout)/);
+  // Export routes (subscribers CSV, finance .xlsx reports) start a file download, which page.goto cannot follow.
+  const { seen, problems, consoleErrors } = await crawl(page, ["/admin"], /^\/(?!admin)|\/admin\/.*\/export(\?|$)|\/admin\/(logout)/);
   console.log(`admin pages crawled: ${seen.size}`);
   expect(seen.size).toBeGreaterThan(15);
   expect(problems).toEqual([]);

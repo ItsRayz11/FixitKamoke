@@ -12,7 +12,7 @@ function Stat({ label, value, href, note }: { label: string; value: string | num
   const inner = (
     <div className="h-full rounded-[var(--radius-md)] border border-line bg-surface p-4 shadow-[var(--shadow-card)]">
       <p className="text-sm text-muted">{label}</p>
-      <p className={`mt-1 font-extrabold ${typeof value === "string" && value.length > 10 && !value.startsWith("Rs") ? "text-base text-muted" : "text-2xl"}`}>{value}</p>
+      <p className={`mt-1 font-semibold ${typeof value === "string" && value.length > 10 && !value.startsWith("Rs") ? "text-base text-muted" : "text-2xl"}`}>{value}</p>
       {note && <p className="mt-1 text-xs text-muted">{note}</p>}
     </div>
   );
@@ -28,7 +28,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   const f = s.funnel;
   return (
     <div>
-      <h1 className="text-2xl font-extrabold">Dashboard</h1>
+      <h1 className="text-2xl font-semibold">Dashboard</h1>
       {sp.denied && <p role="alert" className="mt-3 rounded-[var(--radius-sm)] bg-amber-50 p-3 text-sm text-warn">Your role does not have access to that page.</p>}
       <nav aria-label="Quick actions" className="mt-4 flex flex-wrap gap-2">
         {([["/admin/products/new", "Add product", manager], ["/admin/orders?status=pending_confirmation", "View pending orders", true], ["/admin/coupons", "Create discount", manager], ["/admin/shipping", "Update shipping", manager], ["/admin/payments", "Review payments", owner]] as const).filter(([, , show]) => show).map(([href, label]) => (
@@ -36,7 +36,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
         ))}
       </nav>
 
-      <h2 className="mt-6 text-sm font-bold uppercase tracking-wide text-muted">Needs attention</h2>
+      <h2 className="mt-6 text-sm font-bold text-muted">Needs attention</h2>
       <div className="mt-2 grid grid-cols-2 gap-3 lg:grid-cols-4" data-testid="kpis">
         <Stat label="Today's orders" value={s.todayOrders} href="/admin/orders" />
         <Stat label="Pending orders" value={s.pendingOrders} href="/admin/orders?status=pending_confirmation" note="Waiting for you to confirm" />
@@ -48,7 +48,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
         <Stat label="Unread messages" value={s.openMessages} href="/admin/messages" />
       </div>
 
-      <h2 className="mt-6 text-sm font-bold uppercase tracking-wide text-muted">Last 30 days</h2>
+      <h2 className="mt-6 text-sm font-bold text-muted">Last 30 days</h2>
       <div className="mt-2 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat label="Orders" value={s.orders30} />
         <Stat label="Total sales" value={formatPKR(s.revenue30)} note="Excludes cancelled, rejected and returned" />

@@ -13,7 +13,7 @@ export default async function AdminSetup() {
   if (count > 0) notFound();
   return (
     <div className="container-x max-w-md py-14">
-      <h1 className="text-2xl font-extrabold">Create the owner account</h1>
+      <h1 className="text-2xl font-semibold">Create the owner account</h1>
       <p className="mt-1 text-sm text-muted">One-time setup. You need the ADMIN_SETUP_TOKEN value from the server settings.</p>
       <AuthForm action={setupOwnerAction} mode="setup" />
     </div>

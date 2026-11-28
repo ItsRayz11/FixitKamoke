@@ -13,7 +13,7 @@ export default async function ReviewsAdmin({ searchParams }: { searchParams: Pro
     "select r.id, r.author_name, r.rating, r.body, r.status, r.created_at, p.name as product, p.variant_label from reviews r join products p on p.id = r.product_id order by (r.status = 'pending') desc, r.created_at desc limit 200");
   return (
     <div className="max-w-3xl">
-      <h1 className="text-2xl font-extrabold">Review moderation</h1>
+      <h1 className="text-2xl font-semibold">Review moderation</h1>
       <p className="mt-1 text-sm text-muted">Only reviews from customers with a delivered order for that product can be submitted. Approve genuine reviews only; nothing here is shown publicly until approved.</p>
       <div className="mt-4"><Banner ok={sp.ok} error={sp.error} /></div>
       {rows.length === 0 && <p className="rounded-[var(--radius-md)] border border-dashed border-line bg-surface p-8 text-center text-muted">No reviews yet.</p>}

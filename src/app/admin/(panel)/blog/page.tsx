@@ -14,7 +14,7 @@ export default async function BlogAdmin({ searchParams }: { searchParams: Promis
   return (
     <div>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-extrabold">Blog and buying guides</h1>
+        <h1 className="text-2xl font-semibold">Blog and buying guides</h1>
         <div className="flex gap-3">
           <form action={importStarterAction}><Submit>Add starter guides</Submit></form>
           <Link href="/admin/blog/new" className="inline-flex min-h-11 items-center rounded-[var(--radius-sm)] border border-line bg-surface px-5 text-sm font-semibold">New article</Link>

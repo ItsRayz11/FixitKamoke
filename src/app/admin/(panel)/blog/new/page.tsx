@@ -9,7 +9,7 @@ export default async function NewPost({ searchParams }: { searchParams: Promise<
   const sp = await searchParams;
   return (
     <div>
-      <h1 className="mb-4 text-2xl font-extrabold">New article</h1>
+      <h1 className="mb-4 text-2xl font-semibold">New article</h1>
       <Banner error={sp.error} />
       <PostForm post={null} />
     </div>

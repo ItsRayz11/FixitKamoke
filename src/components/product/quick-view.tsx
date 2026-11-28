@@ -24,7 +24,7 @@ export function QuickView({ p, iconOnly = false }: { p: QuickViewProduct; iconOn
         ? <><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" /><circle cx="12" cy="12" r="2.75" /></svg><span className="sr-only">Quick view: {p.name}</span></>
         : <>Quick view<span className="sr-only">: {p.name}</span></>}
       triggerClassName={iconOnly
-        ? "inline-flex h-10 w-10 items-center justify-center rounded-[var(--radius-sm)] border border-line bg-surface/95 text-text-2 shadow-[var(--shadow-card)] transition-colors hover:text-text hover:border-[#c9cdc5]"
+        ? "inline-flex h-11 w-11 items-center justify-center rounded-[var(--radius-sm)] border border-line bg-surface/95 text-text-2 shadow-[var(--shadow-card)] transition-colors hover:text-text hover:border-[#c9cdc5]"
         : "inline-flex min-h-11 items-center rounded-[var(--radius-sm)] px-2 text-sm font-medium text-accent underline-offset-4 hover:underline"}
     >
       <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">

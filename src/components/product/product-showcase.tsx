@@ -206,7 +206,7 @@ export function ProductShowcase({ base, variants, required, specsSlot, afterBuyS
                     onClick={() => choose(v.id)} onKeyDown={(e) => onRadioKey(e, i)}
                     className="swatch"
                   >
-                    <span className="swatch-dot" style={{ background: v.hex ?? "#cbd2dd" }} aria-hidden="true" />
+                    <span className="swatch-dot" style={{ background: v.hex ?? "#c9cdc5" }} aria-hidden="true" />
                     <span>{v.label}{v.stock <= 0 && <span className="ml-1 text-sm font-normal text-muted">(sold out)</span>}</span>
                   </button>
                 );

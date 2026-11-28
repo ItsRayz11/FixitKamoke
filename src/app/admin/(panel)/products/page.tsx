@@ -16,7 +16,7 @@ export default async function ProductsAdmin({ searchParams }: { searchParams: Pr
   return (
     <div>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-extrabold">Products</h1>
+        <h1 className="text-2xl font-semibold">Products</h1>
         <Link href="/admin/products/new" className="inline-flex min-h-11 items-center rounded-[var(--radius-sm)] bg-accent px-5 text-sm font-semibold text-white">Add product</Link>
       </div>
       <form className="mt-4"><label htmlFor="q" className="sr-only">Search products</label><input id="q" name="q" defaultValue={q} placeholder="Search name or SKU" className="h-11 w-full max-w-sm rounded-[var(--radius-sm)] border border-line bg-surface px-3 text-sm" /></form>

@@ -54,9 +54,9 @@ export default async function OrderAdmin({ params, searchParams }: { params: Pro
   return (
     <div className="max-w-4xl">
       <p className="text-sm"><Link href="/admin/orders" className="text-accent">← All orders</Link></p>
-      <h1 className="mt-2 text-2xl font-extrabold">{o.order_number} <span className="ml-2 text-base font-semibold text-accent">{STATUS_LABEL[o.status]}</span></h1>
+      <h1 className="mt-2 text-2xl font-semibold">{o.order_number} <span className="ml-2 text-base font-semibold text-accent">{STATUS_LABEL[o.status]}</span></h1>
       <div className="mt-3"><Banner ok={sp.ok} error={sp.error} /></div>
-      {nextAction && <p className="mb-4 rounded-[var(--radius-sm)] border border-line bg-blue-50 p-3 text-sm" data-testid="next-action"><strong>Next step:</strong> {nextAction}</p>}
+      {nextAction && <p className="mb-4 rounded-[var(--radius-sm)] border border-line bg-accent-soft p-3 text-sm" data-testid="next-action"><strong>Next step:</strong> {nextAction}</p>}
       <div className="grid gap-4 md:grid-cols-2">
         <Card title="Customer" id="cust">
           <p className="mt-2 text-sm">{o.customer_name}</p>

@@ -45,7 +45,7 @@ export default async function EditProduct({ params, searchParams }: { params: Pr
   const spin = await db.query<{ url: string }>("select url from product_images where product_id = $1 and kind = 'spin' order by sort_order", [id]);
   return (
     <div>
-      <h1 className="mb-4 text-2xl font-extrabold">Edit product</h1>
+      <h1 className="mb-4 text-2xl font-semibold">Edit product</h1>
       <Banner ok={sp.ok} error={sp.error} />
       <ProductForm
         categories={await listCategories()}

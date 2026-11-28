@@ -35,7 +35,7 @@ export function ProductCard({ product: p }: { product: Product }) {
         {many && (
           <ul className="mt-2 flex items-center gap-1.5" aria-label={`${finishes.length} finishes: ${finishes.map((f) => f.label).join(", ")}`}>
             {finishes.slice(0, 5).map((f) => (
-              <li key={f.label} className="swatch-dot !h-4 !w-4 !rounded-full" style={{ background: f.hex ?? "#cbd2dd", opacity: f.inStock ? 1 : 0.45 }} title={f.label} />
+              <li key={f.label} className="swatch-dot !h-4 !w-4 !rounded-full" style={{ background: f.hex ?? "#c9cdc5", opacity: f.inStock ? 1 : 0.45 }} title={f.label} />
             ))}
             {finishes.length > 5 && <li className="text-sm text-muted">+{finishes.length - 5}</li>}
           </ul>

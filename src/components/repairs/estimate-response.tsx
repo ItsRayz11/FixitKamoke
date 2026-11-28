@@ -17,7 +17,7 @@ export function EstimateResponse({ reference, token, amount, isConfirmed }: { re
       router.refresh();
     });
   return (
-    <section aria-labelledby="approve-h" className="mt-4 rounded-[var(--radius-md)] border border-accent bg-blue-50 p-4">
+    <section aria-labelledby="approve-h" className="mt-4 rounded-[var(--radius-md)] border border-accent bg-accent-soft p-4">
       <h3 id="approve-h" className="font-bold">Do you want us to go ahead?</h3>
       <p className="mt-1 text-sm">
         {isConfirmed ? "Price" : "Estimate"}: <strong data-testid="approve-amount">{formatPKR(amount)}</strong>.

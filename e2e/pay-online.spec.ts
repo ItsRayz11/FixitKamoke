@@ -5,7 +5,7 @@ import { jazzcashHash } from "../src/lib/payments/jazzcash";
 test.describe.configure({ mode: "serial" });
 
 const SALT = "e2e-integrity-salt-123456"; // matches playwright.config.ts
-const BASE = `http://localhost:${process.env.E2E_PORT ?? 3100}`;
+const BASE = `http://localhost:${process.env.E2E_PORT || 3100}`;
 let reference = "";
 let orderNumber = "";
 let paisa = "";

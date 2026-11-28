@@ -19,6 +19,8 @@ test.beforeEach(async ({ page, request }) => {
 
 for (const width of [320, 360, 393, 414]) {
   test(`every admin page fits a ${width}px phone`, async ({ page }) => {
+    // Visits every admin page in one test; on a cold dev server that can outrun the default 2-minute budget.
+    test.slow();
     await page.setViewportSize({ width, height: 800 });
     for (const path of PAGES) {
       await page.goto(path);
