@@ -5,6 +5,7 @@ import { Price } from "@/components/ui/price";
 import { AddToCartButton } from "@/components/cart/add-to-cart";
 import { TrackedLink } from "@/components/analytics/tracked-link";
 import { QuickView } from "@/components/product/quick-view";
+import { NoPhoto } from "@/components/product/no-photo";
 
 export function ProductCard({ product: p }: { product: Product }) {
   const finishes = p.finishes ?? [];
@@ -19,12 +20,12 @@ export function ProductCard({ product: p }: { product: Product }) {
               // eslint-disable-next-line @next/next/no-img-element -- remote owner-supplied URLs; sized by aspect box to avoid layout shift
               <img src={optimizeImageUrl(p.image.url, 500)} alt={p.image.alt} width={400} height={400} loading="lazy" decoding="async" className="h-full w-full object-contain p-3 transition-transform duration-300 ease-[var(--ease-out)] group-hover:scale-[1.02] motion-reduce:transition-none motion-reduce:group-hover:scale-100" />
             ) : (
-              <div className="flex h-full items-center justify-center p-4 text-center text-sm text-muted">Photo coming soon</div>
+              <NoPhoto categoryName={p.categoryName} categorySlug={p.categorySlug} />
             )}
           </div>
         </TrackedLink>
         <div className="absolute right-2 top-2">
-          <QuickView iconOnly p={{ id: p.id, slug: p.slug, name: p.variantLabel && !many ? `${p.name} — ${p.variantLabel}` : p.name, brand: p.brand, description: p.description, price: p.price, salePrice: p.salePrice, saleMsLeft: p.saleMsLeft, stock: p.stock, image: p.image, hasFinishes: many }} />
+          <QuickView iconOnly p={{ id: p.id, slug: p.slug, name: p.variantLabel && !many ? `${p.name} — ${p.variantLabel}` : p.name, brand: p.brand, description: p.description, price: p.price, salePrice: p.salePrice, saleMsLeft: p.saleMsLeft, stock: p.stock, image: p.image, hasFinishes: many, categoryName: p.categoryName, categorySlug: p.categorySlug }} />
         </div>
       </div>
       <div className="flex flex-1 flex-col p-3 sm:p-4">

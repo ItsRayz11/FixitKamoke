@@ -50,7 +50,7 @@ export async function SiteFooter() {
           </nav>
           <div className="col-span-2 sm:col-span-1">
             <p className="font-medium text-white">Visit</p>
-            <p className="mt-3 leading-relaxed text-on-dark-2">{store.address ?? "Shop address to be confirmed."}</p>
+            <p className="mt-3 leading-relaxed text-on-dark-2">{store.address ?? site.area}</p>
             {store.openingHours && <p className="mt-2 text-on-dark-2">{store.openingHours}</p>}
             {socials.length > 0 && (
               <ul className="mt-4 flex flex-wrap gap-x-4 gap-y-1">

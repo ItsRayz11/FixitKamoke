@@ -12,6 +12,7 @@ import { StockAlertForm } from "@/components/product/stock-alert-form";
 import { displayName } from "@/lib/domain/display";
 import { formatPKR } from "@/lib/domain/money";
 import { markdownToText } from "@/lib/markdown";
+import { NoPhoto } from "@/components/product/no-photo";
 
 export interface ShowcaseVariant {
   id: string; slug: string; label: string; hex: string | null; price: number; salePrice: number | null; saleMsLeft: number | null; stock: number;
@@ -20,6 +21,7 @@ export interface ShowcaseVariant {
 export interface ShowcaseBase {
   id: string; slug: string; name: string; brand: string | null; description: string; price: number; salePrice: number | null; saleMsLeft: number | null; stock: number;
   images: { url: string; alt: string }[]; spin: string[];
+  categoryName?: string | null; categorySlug?: string | null;
 }
 
 const eff = (v: { price: number; salePrice: number | null }) => v.salePrice ?? v.price;
@@ -131,8 +133,8 @@ export function ProductShowcase({ base, variants, required, specsSlot, afterBuyS
         {spinOn && canSpin ? (
           <SpinViewer key={view.id} frames={frames} name={displayName(base.name, label)} />
         ) : images.length === 0 ? (
-          <div className="stage flex aspect-[4/5] items-center justify-center rounded-[var(--radius-xl)] p-6 text-center text-sm text-muted sm:aspect-square">
-            {selected ? `A photo of the ${selected.label} finish is coming soon.` : "Photo coming soon"}
+          <div className="stage aspect-[4/5] rounded-[var(--radius-xl)] sm:aspect-square">
+            <NoPhoto categoryName={base.categoryName} categorySlug={base.categorySlug} label={selected ? `No photo of the ${selected.label} finish yet` : "No photo yet"} caption={selected ? `No photo of the ${selected.label} finish yet` : undefined} />
           </div>
         ) : (
           <div className="rounded-[var(--radius-xl)]">

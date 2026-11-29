@@ -12,6 +12,7 @@ import { listPublishedPosts } from "@/lib/blog";
 import { getShippingConfig } from "@/lib/orders/create-order";
 import { formatPKR } from "@/lib/domain/money";
 import { CategoryIcon } from "@/components/home/category-icon";
+import { businessJsonLd } from "@/lib/business-jsonld";
 
 export const dynamic = "force-dynamic";
 
@@ -22,7 +23,7 @@ const STEPS = [
 ] as const;
 
 const WHY = [
-  ["Clear PKR prices", "Every price is shown up front. Delivery is shown at checkout before you order."],
+  ["Clear PKR prices", "Every price is shown up front, and the delivery fee is agreed before your order is confirmed."],
   ["Real stock", "Availability on each product is the real count, checked again when you order."],
   ["Repairs you approve", "We share a price and wait for your go-ahead before any repair work starts."],
   ["Track by reference", "Follow any order or repair with its reference number."],
@@ -78,6 +79,7 @@ export default async function HomePage() {
 
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(businessJsonLd(store)).replace(/</g, "\\u003c") }} />
       {/* Hero: what the shop does, two actions, and one real product hanging on the bench with its price tag */}
       <section className="relative overflow-hidden bg-ink text-on-dark">
         <div className="container-x grid gap-10 pb-12 pt-10 sm:pb-16 sm:pt-14 lg:min-h-[min(640px,calc(100svh-4rem))] lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:gap-16 lg:py-20">
@@ -149,7 +151,8 @@ export default async function HomePage() {
           </p>
         ) : (
           <ul className="mt-5 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
-            {featured.map((p) => <li key={p.id}><ProductCard product={p} /></li>)}
+            {/* Six on phones (three rows), eight from tablet up. */}
+            {featured.map((p, i) => <li key={p.id} className={i >= 6 ? "max-sm:hidden" : undefined}><ProductCard product={p} /></li>)}
           </ul>
         )}
       </section>
@@ -223,9 +226,9 @@ export default async function HomePage() {
                 ))}
               </ul>
             ) : (
-              <p className="mt-3 text-text-2">Delivery fees and times are shown at checkout before you place an order.</p>
+              <p className="mt-3 text-text-2">Enter your city at checkout. We confirm the delivery fee with you before your order is confirmed, and you can still cancel then.</p>
             )}
-            <p className="mt-4 text-sm text-muted">If we cannot confirm a rate for your city automatically, we tell you before the order is confirmed.</p>
+            {zones.length > 0 && <p className="mt-4 text-sm text-muted">If we cannot confirm a rate for your city automatically, we tell you before the order is confirmed.</p>}
           </div>
           <div className="flex flex-col rounded-[var(--radius-xl)] border border-line bg-surface p-5 sm:p-6">
             <h2 className="text-xl">Support</h2>

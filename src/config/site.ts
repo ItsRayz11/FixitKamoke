@@ -20,6 +20,8 @@ function vercelUrl(): string | null {
 export const site = {
   name: "Fixit",
   tagline: "Mobile repair and accessories in Kamoki",
+  /** Shown where the street address is not set yet. Only the town and province, which the shop name already states. */
+  area: "Kamoki, Punjab",
   founder: "Ali Hassan",
   currency: "PKR",
   // SITE_URL is read at run time; NEXT_PUBLIC_SITE_URL is baked in at build time. Prefer SITE_URL.

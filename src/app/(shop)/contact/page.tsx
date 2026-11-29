@@ -1,3 +1,4 @@
+import { site } from "@/config/site";
 import type { Metadata } from "next";
 import { getStore } from "@/lib/settings";
 import { whatsappLink } from "@/lib/whatsapp";
@@ -31,20 +32,17 @@ export default async function ContactPage() {
         <section aria-labelledby="find" className="space-y-5">
           <h2 id="find" className="text-xl font-bold">Find us</h2>
           <dl className="space-y-3 text-sm">
-            <div><dt className="font-semibold">Shop address</dt><dd className="text-muted">{store.address ?? "To be confirmed."}</dd></div>
-            <div><dt className="font-semibold">Opening hours</dt><dd className="text-muted">{store.openingHours ?? "To be confirmed."}</dd></div>
+            <div><dt className="font-semibold">Shop address</dt><dd className="text-muted">{store.address ?? `${site.area}. Message us for directions.`}</dd></div>
+            {store.openingHours && <div><dt className="font-semibold">Opening hours</dt><dd className="text-muted">{store.openingHours}</dd></div>}
             {store.contactEmail && <div><dt className="font-semibold">Email</dt><dd><a className="text-accent underline" href={`mailto:${store.contactEmail}`}>{store.contactEmail}</a></dd></div>}
           </dl>
           <div className="flex flex-wrap gap-3">
-            {wa ? <a href={wa} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 items-center rounded-[var(--radius-sm)] bg-accent px-5 font-semibold text-white hover:bg-accent-strong">Chat on WhatsApp</a>
-              : <p className="text-sm text-muted">WhatsApp number to be confirmed.</p>}
+            {wa && <a href={wa} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 items-center rounded-[var(--radius-sm)] bg-accent px-5 font-semibold text-white hover:bg-accent-strong">Chat on WhatsApp</a>}
             {waLoc && <a href={waLoc} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 items-center rounded-[var(--radius-sm)] border border-line px-5 font-semibold hover:border-accent">Ask about location and hours</a>}
             {store.mapsUrl && <a href={store.mapsUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 items-center rounded-[var(--radius-sm)] border border-line px-5 font-semibold hover:border-accent">Get directions</a>}
           </div>
-          {embed ? (
+          {embed && (
             <iframe title="Fixit shop location on Google Maps" src={embed} loading="lazy" referrerPolicy="no-referrer-when-downgrade" className="aspect-[4/3] w-full rounded-[var(--radius-md)] border border-line" />
-          ) : (
-            <p className="rounded-[var(--radius-md)] border border-dashed border-line bg-surface p-6 text-center text-sm text-muted">The map will appear here once the shop location is confirmed.</p>
           )}
         </section>
       </div>

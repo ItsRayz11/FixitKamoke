@@ -9,9 +9,9 @@ const SHAPES: { test: RegExp; d: string }[] = [
 ];
 const FALLBACK = "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z";
 
-export function CategoryIcon({ name, slug }: { name: string; slug: string }) {
+export function CategoryIcon({ name, slug, size = 24, className = "text-text-2" }: { name: string; slug: string; size?: number; className?: string }) {
   const d = SHAPES.find((s) => s.test.test(`${name} ${slug}`))?.d ?? FALLBACK;
   return (
-    <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="text-text-2"><path d={d} /></svg>
+    <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={size > 32 ? 1 : 1.5} strokeLinecap="round" strokeLinejoin="round" className={className}><path d={d} /></svg>
   );
 }

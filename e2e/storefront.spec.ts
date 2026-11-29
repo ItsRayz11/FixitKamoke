@@ -13,7 +13,9 @@ test("the homepage says what Fixit sells in a line, offers two clear actions and
   // Offers come from genuinely discounted products (the demo cable is Rs. 600 reduced to Rs. 450).
   await expect(page.getByRole("heading", { name: "Special offers" })).toBeVisible();
   const offers = page.getByRole("region", { name: "Special offers" });
-  await expect(offers.getByTestId("percent-off").filter({ hasText: "25%" })).toHaveCount(1); // 600 -> 450, calculated, not typed in
+  // Scoped to the cable's own card: other specs create sale products too (e.g. admin-wiring's 2,000 -> 1,500, also 25%).
+  const cable = offers.getByRole("article").filter({ has: page.getByRole("link", { name: "DEMO USB-C Cable 1m" }) });
+  await expect(cable.getByTestId("percent-off").filter({ hasText: "25%" })).toHaveCount(1); // 600 -> 450, calculated, not typed in
 
   // "Why" only states things the shop really does. No invented guarantees or reviews.
   const why = page.getByRole("region", { name: "Why shop with Fixit" });

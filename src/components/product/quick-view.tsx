@@ -7,10 +7,12 @@ import { StockBadge } from "@/components/product/stock-badge";
 import { AddToCartButton } from "@/components/cart/add-to-cart";
 import { optimizeImageUrl } from "@/lib/domain/images";
 import { markdownToText } from "@/lib/markdown";
+import { NoPhoto } from "@/components/product/no-photo";
 
 export interface QuickViewProduct {
   id: string; slug: string; name: string; brand: string | null; description: string; price: number; salePrice: number | null; saleMsLeft: number | null; stock: number;
   image: { url: string; alt: string } | null; hasFinishes: boolean;
+  categoryName?: string | null; categorySlug?: string | null;
 }
 
 /** A fast look at a product without leaving the list: photo, real price, real stock, and the buy button. Finishes go to the full page. */
@@ -32,7 +34,7 @@ export function QuickView({ p, iconOnly = false }: { p: QuickViewProduct; iconOn
           {p.image
             // eslint-disable-next-line @next/next/no-img-element -- owner-supplied remote URL; the box reserves the size
             ? <img src={optimizeImageUrl(p.image.url, 600)} alt={p.image.alt} width={480} height={480} loading="lazy" decoding="async" className="h-full w-full object-contain p-2" />
-            : <div className="flex h-full items-center justify-center p-4 text-center text-sm text-muted">Photo coming soon</div>}
+            : <NoPhoto categoryName={p.categoryName} categorySlug={p.categorySlug} />}
         </div>
         <div className="min-w-0 space-y-3">
           <Price price={p.price} salePrice={p.salePrice} saleMsLeft={p.saleMsLeft} size="lg" />

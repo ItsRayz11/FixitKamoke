@@ -53,3 +53,6 @@ next-env.d.ts
 
 .vercel
 .env*
+
+# browser-tool screenshots and logs
+/.playwright-mcp

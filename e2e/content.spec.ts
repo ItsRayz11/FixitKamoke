@@ -33,10 +33,12 @@ test("about page is brand-first and never shows the founder until the owner enab
   await expect(page.getByText("A message from Ali Hassan")).toHaveCount(0);
 });
 
-test("contact page: honest placeholders, validation, and a stored message", async ({ page }) => {
+test("contact page: no unfinished placeholders, validation, and a stored message", async ({ page }) => {
   await page.goto("/contact");
-  await expect(page.getByText("The map will appear here once the shop location is confirmed.")).toBeVisible();
-  await expect(page.getByText("To be confirmed.").first()).toBeVisible();
+  // Unset details are left out (no empty map box, no "to be confirmed"); the town is shown in place of a street address.
+  await expect(page.getByTitle("Fixit shop location on Google Maps")).toHaveCount(0);
+  await expect(page.getByText(/to be confirmed/i)).toHaveCount(0);
+  await expect(page.getByText("Kamoki, Punjab. Message us for directions.")).toBeVisible();
   await page.getByRole("button", { name: "Send message" }).click();
   await expect(page.getByText("Please check the highlighted fields.")).toBeVisible();
   await page.getByLabel("Your name").fill("Contact Person");

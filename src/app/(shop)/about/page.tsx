@@ -41,7 +41,7 @@ export default async function AboutPage() {
 
       <section aria-labelledby="visit" className="mt-10">
         <h2 id="visit" className="text-xl font-bold">Visit or contact us</h2>
-        <p className="mt-2 text-muted">{store.address ?? "Shop address to be confirmed."}{store.openingHours ? ` · ${store.openingHours}` : ""}</p>
+        <p className="mt-2 text-muted">{store.address ?? site.area}{store.openingHours ? ` · ${store.openingHours}` : ""}</p>
         <p className="mt-3"><Link href="/contact" className="font-semibold text-accent underline">Contact us</Link> · <Link href="/repairs" className="font-semibold text-accent underline">Request a repair</Link> · <Link href="/shop" className="font-semibold text-accent underline">Shop accessories</Link></p>
       </section>
     </div>

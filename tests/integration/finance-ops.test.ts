@@ -21,7 +21,8 @@ let n = 0;
 const k = (p = "k") => `${p}-${++n}-${"x".repeat(8)}`;
 const bal = (code: string) => balanceOf(db, code);
 let phone = "";
-const TODAY = new Date().toISOString().slice(0, 10);
+// The shop's day is Pakistan time (the app uses Asia/Karachi). A UTC date made these tests fail every day from 19:00 to 24:00 UTC.
+const TODAY = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Karachi" }).format(new Date());
 
 const mk = async (slug: string, price: number, stock: number) => {
   const id = (await db.query<{ id: string }>("insert into products(slug,name,price,stock,published,sku) values ($1,$1,$2,$3,true,$1) returning id", [slug, price, stock]))[0].id;

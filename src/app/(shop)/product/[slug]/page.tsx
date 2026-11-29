@@ -142,9 +142,9 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
               ))}
             </ul>
           ) : (
-            <p className="mt-1 text-muted">Delivery fee and time are shown at checkout before you confirm your order.</p>
+            <p className="mt-1 text-muted">We confirm the delivery fee for your city with you before your order is confirmed.</p>
           )}
-          <p className="mt-1 text-xs text-muted">The exact fee for your city is always shown before you place the order.</p>
+          {zones.length > 0 && <p className="mt-1 text-xs text-muted">The exact fee for your city is always shown before you place the order.</p>}
         </div>
         <div className="p-3.5">
           <h2 className="font-bold">Returns</h2>
@@ -200,7 +200,7 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
       </nav>
 
       <ProductShowcase
-        base={{ id: p.id, slug: p.slug, name: p.name, brand: p.brand, description: p.description, price: p.price, salePrice: p.salePrice, saleMsLeft: p.saleMsLeft, stock: p.stock, images, spin: spinMap[p.id] ?? [] }}
+        base={{ id: p.id, slug: p.slug, name: p.name, brand: p.brand, description: p.description, price: p.price, salePrice: p.salePrice, saleMsLeft: p.saleMsLeft, stock: p.stock, images, spin: spinMap[p.id] ?? [], categoryName: p.categoryName, categorySlug: p.categorySlug }}
         variants={variants.map((v) => ({ id: v.id, slug: v.slug, label: v.label, hex: v.hex, price: v.price, salePrice: v.salePrice, saleMsLeft: v.saleMsLeft, stock: v.stock, images: v.images, spin: spinMap[v.id] ?? [] }))}
         required={p.variantRequired}
         specsSlot={specsSlot}

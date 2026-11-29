@@ -1,3 +1,4 @@
+import { site } from "@/config/site";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getStore } from "@/lib/settings";
@@ -50,7 +51,7 @@ export default async function RepairsPage() {
               <li>We confirm the price before work starts.</li>
             </ol></section>
           <section aria-labelledby="visit"><h2 id="visit" className="text-lg">Visit the shop</h2>
-            <p className="mt-2 text-sm text-muted">{store.address ?? "Shop address to be confirmed."}</p>
+            <p className="mt-2 text-sm text-muted">{store.address ?? site.area}</p>
             {store.openingHours && <p className="text-sm text-muted">{store.openingHours}</p>}
           </section>
         </aside>
