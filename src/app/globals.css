@@ -319,6 +319,11 @@ body {
   from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: translateY(0); }
 }
+/* Add-to-cart confirmation. The exit always runs (reduced motion makes it instant) so the panel is removed on animationend. */
+@keyframes cart-toast-in { from { opacity: 0; transform: translateY(16px) scale(0.97); } to { opacity: 1; transform: none; } }
+@keyframes cart-toast-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(10px) scale(0.98); } }
+.cart-toast-in { animation: cart-toast-in 280ms var(--ease-out); }
+.cart-toast-out { animation: cart-toast-out 180ms ease-in forwards; pointer-events: none; }
 
 /* ---------- Liquid Glass Reveal: overlays, drawers and dialogs (transform + opacity only) ---------- */
 @keyframes overlay-in { from { opacity: 0; } to { opacity: 1; } }
@@ -410,3 +415,28 @@ fieldset, legend, label, .hint { overflow-wrap: anywhere; }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .zoom-box:hover .zoom-img { transform: scale(1.8); }
 }
+
+/* Customer sign-in pages. One orchestrated moment: the paper customer card settles onto the mat once. Everything else answers
+   what the person does: rules tick off, notes slide in, the button shows it is working. Transform only, never text opacity. */
+.auth-tick {
+  display: inline-flex; width: 16px; height: 16px; flex: none; align-items: center; justify-content: center;
+  border-radius: 999px; border: 1.5px solid currentColor; color: inherit;
+}
+.auth-tick svg { opacity: 0; transform: scale(0.4); transition: opacity var(--dur-fast) var(--ease-out), transform var(--dur-base) var(--ease-out); }
+.auth-tick.is-on { background: var(--color-ok); border-color: var(--color-ok); color: #fff; }
+.auth-tick.is-on svg { opacity: 1; transform: scale(1); }
+
+.auth-spinner { display: none; width: 16px; height: 16px; border-radius: 999px; border: 2px solid rgb(255 255 255 / 0.35); border-top-color: #fff; }
+form[aria-busy="true"] .auth-submit { pointer-events: none; }
+form[aria-busy="true"] .auth-submit .auth-spinner { display: inline-block; animation: auth-spin 700ms linear infinite; }
+@keyframes auth-spin { to { transform: rotate(360deg); } }
+
+.auth-card { transform: rotate(-2deg); transform-origin: 30% 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .auth-card { animation: auth-settle 620ms var(--ease-out) 120ms both; }
+  .auth-stamp { animation: auth-stamp 420ms var(--ease-out) 620ms both; }
+  .auth-note { animation: auth-note 260ms var(--ease-out); }
+}
+@keyframes auth-settle { from { transform: translateY(-22px) rotate(-7deg); } to { transform: translateY(0) rotate(-2deg); } }
+@keyframes auth-stamp { from { scale: 1.5; opacity: 0; } 70% { scale: 0.96; opacity: 1; } to { scale: 1; opacity: 1; } }
+@keyframes auth-note { from { transform: translateY(-6px); } to { transform: translateY(0); } }

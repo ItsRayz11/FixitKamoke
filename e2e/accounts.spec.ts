@@ -16,14 +16,14 @@ async function register(page: Page, u: { name: string; email: string; password: 
   await page.getByLabel("Full name").fill(u.name);
   await page.getByLabel("Email").fill(u.email);
   if (u.phone) await page.getByLabel("Mobile number (optional)").fill(u.phone);
-  await page.getByLabel("Password").fill(u.password);
+  await page.getByLabel("Password", { exact: true }).fill(u.password);
   await page.getByRole("button", { name: "Create account" }).click();
 }
 
 async function signIn(page: Page, u: { email: string; password: string }) {
   await page.goto("/account/login");
   await page.getByLabel("Email").fill(u.email);
-  await page.getByLabel("Password").fill(u.password);
+  await page.getByLabel("Password", { exact: true }).fill(u.password);
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page.getByRole("heading", { name: "Your orders" })).toBeVisible();
 }
@@ -46,7 +46,7 @@ test("registration validates, then signs the customer in", async ({ page }) => {
   await register(page, { ...A, password: "short" });
   await expect(page.getByText("Use at least 10 characters.")).toBeVisible();
   await expect(page.getByLabel("Email")).toHaveValue(A.email); // typed values survive the error
-  await page.getByLabel("Password").fill(A.password);
+  await page.getByLabel("Password", { exact: true }).fill(A.password);
   await page.getByRole("button", { name: "Create account" }).click();
   await expect(page.getByRole("heading", { name: "Your orders" })).toBeVisible();
   await expect(page.getByText("No orders on this account yet.")).toBeVisible();
@@ -56,10 +56,10 @@ test("registration validates, then signs the customer in", async ({ page }) => {
 test("sign out, bad password, sign in again; private pages bounce guests", async ({ page }) => {
   await page.goto("/account/login");
   await page.getByLabel("Email").fill(A.email);
-  await page.getByLabel("Password").fill("wrong-password-99");
+  await page.getByLabel("Password", { exact: true }).fill("wrong-password-99");
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page.getByText("Incorrect email or password.")).toBeVisible();
-  await page.getByLabel("Password").fill(A.password);
+  await page.getByLabel("Password", { exact: true }).fill(A.password);
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page.getByRole("heading", { name: "Your orders" })).toBeVisible();
   await page.getByRole("button", { name: "Sign out" }).click();
@@ -74,7 +74,7 @@ test("sign out, bad password, sign in again; private pages bounce guests", async
 test("saved address is used to prefill checkout, and the order appears on the account", async ({ page }) => {
   await page.goto("/account/login?next=/account/addresses");
   await page.getByLabel("Email").fill(A.email);
-  await page.getByLabel("Password").fill(A.password);
+  await page.getByLabel("Password", { exact: true }).fill(A.password);
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page.getByRole("heading", { name: "Saved addresses" })).toBeVisible(); // redirected to the safe next URL
   await page.getByLabel("City").fill("Kamoki");
@@ -130,7 +130,7 @@ test("open redirects are refused after login", async ({ page }) => {
   await page.context().clearCookies();
   await page.goto("/account/login?next=https://evil.example/");
   await page.getByLabel("Email").fill(B.email);
-  await page.getByLabel("Password").fill(B.password);
+  await page.getByLabel("Password", { exact: true }).fill(B.password);
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page.getByRole("heading", { name: "Your orders" })).toBeVisible();
   expect(new URL(page.url()).origin).toBe(new URL((await page.evaluate(() => location.origin))).origin);
@@ -175,10 +175,10 @@ test("password reset: a link is queued, works once, signs out the old password",
 
   await page.goto("/account/login");
   await page.getByLabel("Email").fill(B.email);
-  await page.getByLabel("Password").fill(B.password);
+  await page.getByLabel("Password", { exact: true }).fill(B.password);
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page.getByText("Incorrect email or password.")).toBeVisible();
-  await page.getByLabel("Password").fill("Totally-new-pass-9");
+  await page.getByLabel("Password", { exact: true }).fill("Totally-new-pass-9");
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page.getByRole("heading", { name: "Your orders" })).toBeVisible();
 });
@@ -188,7 +188,7 @@ test("verified-purchase review: only after delivery, hidden until approved", asy
   await page.context().clearCookies();
   await page.goto("/account/login");
   await page.getByLabel("Email").fill(A.email);
-  await page.getByLabel("Password").fill(A.password);
+  await page.getByLabel("Password", { exact: true }).fill(A.password);
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page.getByRole("heading", { name: "Your orders" })).toBeVisible();
   await page.goto("/product/demo-clear-case");
@@ -243,7 +243,7 @@ test("account deletion needs the password and the word DELETE, and keeps the ord
   await page.waitForURL("**/?deleted=1");
   await page.goto("/account/login");
   await page.getByLabel("Email").fill(A.email);
-  await page.getByLabel("Password").fill(A.password);
+  await page.getByLabel("Password", { exact: true }).fill(A.password);
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page.getByText("Incorrect email or password.")).toBeVisible();
 });

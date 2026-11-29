@@ -96,7 +96,7 @@ async function signInNew(page: Page) {
   await page.goto("/account/register");
   await page.getByLabel("Full name").fill("Reorder Person");
   await page.getByLabel("Email").fill("reorder.person@example.com");
-  await page.getByLabel("Password").fill("Reorder-pass-123");
+  await page.getByLabel("Password", { exact: true }).fill("Reorder-pass-123");
   await page.getByRole("button", { name: "Create account" }).click();
   await expect(page.getByRole("heading", { name: "Your orders" })).toBeVisible();
 }
