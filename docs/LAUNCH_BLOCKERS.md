@@ -56,7 +56,8 @@ Orders cannot be placed without configured delivery zones. Gateways never appear
 ## Added in the final upgrade pass
 | # | Item | Notes |
 |---|---|---|
-| 21 | Remove the demo products, DEMO10 coupon and demo delivery zones from the live database (owner decided 2026-11-29: remove completely) | `DATABASE_URL=<Neon URL> node scripts/remove-demo-data.mjs` (dry run + backup), then again with `--confirm`. Demo zones are replaced by "confirm the fee by hand", so checkout keeps working; then enter the real zones in Admin > Shipping. Background: FINAL_AUDIT.md section 3. |
+| 21 | ~~Remove the demo products, DEMO10 coupon and demo delivery zones from the live database~~ | **Done 2026-11-30.** 12 demo products (and their 10 opening-stock entries), DEMO10 and the empty `cases-protection` category removed; delivery zones now empty with "confirm the fee by hand". Neon backup branch taken first: `backup-before-demo-cleanup-2026-11-30`. **Owner: enter the real zones in Admin > Shipping.** |
+| 21b | Apply migration `021_repair_credit.sql` to production | **Pending.** The deployed code (repair credit, payment methods) expects it; production has migrations up to 020. Additive and checked against live data (no repairs yet, nothing to backfill). `DATABASE_URL=<unpooled Neon URL> npm run db:migrate`. |
 | 22 | Back up Neon, then run migrations 011 to 016 | docs/MIGRATION_REVIEW_011_016.md |
 | 23 | `SITE_URL`, `ADMIN_SETUP_TOKEN`, `TWO_FACTOR_KEY` in Vercel Production | Then redeploy and create the owner at /admin/setup. |
 | 24 | Resend setup and a successful "Send test email" | Admin > Email shows "Connected" only after one succeeds. |

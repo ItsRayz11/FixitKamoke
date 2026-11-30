@@ -440,3 +440,8 @@ form[aria-busy="true"] .auth-submit .auth-spinner { display: inline-block; anima
 @keyframes auth-settle { from { transform: translateY(-22px) rotate(-7deg); } to { transform: translateY(0) rotate(-2deg); } }
 @keyframes auth-stamp { from { scale: 1.5; opacity: 0; } 70% { scale: 0.96; opacity: 1; } to { scale: 1; opacity: 1; } }
 @keyframes auth-note { from { transform: translateY(-6px); } to { transform: translateY(0); } }
+/* Staff sign-in card rises into place once (transform only). */
+@media (prefers-reduced-motion: no-preference) {
+  .auth-rise { animation: auth-rise 420ms var(--ease-out) both; }
+}
+@keyframes auth-rise { from { transform: translateY(12px); } to { transform: translateY(0); } }

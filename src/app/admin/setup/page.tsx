@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getDb } from "@/lib/db";
 import { AuthForm } from "@/components/admin/auth-form";
+import { StaffShell } from "@/components/admin/staff-shell";
 import { setupOwnerAction } from "../actions";
 
 export const dynamic = "force-dynamic";
@@ -12,10 +13,8 @@ export default async function AdminSetup() {
   const count = (await (await getDb()).query<{ n: number }>("select count(*)::int as n from admin_users"))[0]?.n ?? 0;
   if (count > 0) notFound();
   return (
-    <div className="container-x max-w-md py-14">
-      <h1 className="text-2xl font-semibold">Create the owner account</h1>
-      <p className="mt-1 text-sm text-muted">One-time setup. You need the ADMIN_SETUP_TOKEN value from the server settings.</p>
+    <StaffShell title="Create the owner account" intro="One-time setup. You need the ADMIN_SETUP_TOKEN value from the server settings.">
       <AuthForm action={setupOwnerAction} mode="setup" />
-    </div>
+    </StaffShell>
   );
 }

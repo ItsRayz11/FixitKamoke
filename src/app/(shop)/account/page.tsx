@@ -20,18 +20,27 @@ export default async function AccountPage() {
   return (
     <>
       <AccountNav name={me.name} current="/account" />
-      <h1 className="text-2xl font-semibold">Your orders</h1>
+      <h1 className="text-[1.75rem] font-semibold leading-tight">Your orders</h1>
       {orders.length === 0 ? (
-        <p className="mt-4 rounded-[var(--radius-md)] border border-dashed border-line bg-surface p-8 text-center text-muted">No orders on this account yet. Orders placed while signed in appear here. <Link href="/shop" className="font-semibold text-accent underline">Start shopping</Link></p>
+        <div className="mt-5 rounded-[var(--radius-lg)] border border-dashed border-line bg-surface p-8 text-center">
+          <p className="text-text-2">No orders on this account yet. Orders placed while signed in appear here.</p>
+          <Link href="/shop" className="btn btn-primary mt-5">Start shopping</Link>
+        </div>
       ) : (
-        <ul className="mt-4 divide-y divide-line rounded-[var(--radius-md)] border border-line bg-surface">
+        <ul className="mt-5 divide-y divide-line overflow-hidden rounded-[var(--radius-lg)] border border-line bg-surface">
           {orders.map((o) => (
-            <li key={o.order_number} className="flex flex-wrap items-center justify-between gap-2 p-4 text-sm">
-              <div><p className="font-bold"><Link href={`/account/orders/${o.order_number}`} className="text-accent underline">{o.order_number}</Link></p><p className="text-muted">{fmtDate(o.created_at)} · {o.items} item{o.items === 1 ? "" : "s"}</p></div>
-              <div className="text-right"><p className="font-bold">{formatPKR(o.total)}</p><p className="text-accent">{STATUS_LABEL[o.status] ?? o.status}</p></div>
-              <div className="flex w-full items-center gap-4 text-xs font-semibold sm:w-auto">
-                <form action={reorderAction}><input type="hidden" name="order" value={o.order_number} /><button className="min-h-11 text-accent underline">Order again</button></form>
-                <Link href={`/account/orders/${o.order_number}`} className="text-accent underline">View details</Link>
+            <li key={o.order_number} className="grid gap-3 p-4 sm:grid-cols-[1fr_auto_auto] sm:items-center sm:gap-6 sm:p-5">
+              <div className="min-w-0">
+                <Link href={`/account/orders/${o.order_number}`} className="tabular font-semibold hover:text-accent">{o.order_number}</Link>
+                <p className="mt-0.5 text-sm text-muted">{fmtDate(o.created_at)}, {o.items} item{o.items === 1 ? "" : "s"}</p>
+              </div>
+              <div className="flex items-center justify-between gap-4 sm:block sm:text-right">
+                <p className="tabular font-semibold">{formatPKR(o.total)}</p>
+                <p className="mt-0.5 inline-flex rounded-full bg-accent-soft px-2.5 py-0.5 text-sm font-medium text-accent">{STATUS_LABEL[o.status] ?? o.status}</p>
+              </div>
+              <div className="flex gap-2">
+                <form action={reorderAction}><input type="hidden" name="order" value={o.order_number} /><button className="btn btn-ti">Order again</button></form>
+                <Link href={`/account/orders/${o.order_number}`} className="btn btn-ti">View details</Link>
               </div>
             </li>
           ))}

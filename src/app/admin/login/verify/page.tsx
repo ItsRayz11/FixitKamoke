@@ -5,6 +5,7 @@ import { getAdmin, getChallengeCookie } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
 import { challengeUser } from "@/lib/auth/two-factor";
 import { TwoFactorForm } from "@/components/admin/two-factor-form";
+import { StaffShell } from "@/components/admin/staff-shell";
 import { verifyTwoFactorAction } from "../../actions";
 
 export const dynamic = "force-dynamic";
@@ -16,11 +17,12 @@ export default async function VerifyPage() {
   // No live challenge means the password step has not been done (or took too long): start again.
   if (!token || !(await challengeUser(await getDb(), token))) redirect("/admin/login");
   return (
-    <div className="container-x max-w-md py-14">
-      <h1 className="text-2xl font-semibold">Check it&apos;s you</h1>
-      <p className="mt-1 text-sm text-muted">Open your authenticator app and type the 6-digit code for Fixit.</p>
+    <StaffShell
+      title="Check it's you"
+      intro="Open your authenticator app and type the 6-digit code for Fixit."
+      footer={<p><Link href="/admin/login" className="font-medium text-accent underline underline-offset-4">Back to password</Link></p>}
+    >
       <TwoFactorForm action={verifyTwoFactorAction} />
-      <p className="mt-6 text-sm"><Link href="/admin/login" className="font-semibold text-accent underline">Back to password</Link></p>
-    </div>
+    </StaffShell>
   );
 }

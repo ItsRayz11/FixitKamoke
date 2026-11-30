@@ -3,7 +3,7 @@
 import { useActionState } from "react";
 import type { FormState } from "@/app/admin/actions";
 
-const field = "mt-1 h-12 w-full rounded-[var(--radius-sm)] border border-line bg-surface px-3 text-base";
+import { accField as field } from "@/components/account/auth-fields";
 
 export function AuthForm({ action, mode }: { action: (s: FormState, f: FormData) => Promise<FormState>; mode: "login" | "setup" }) {
   const [state, run, pending] = useActionState(action, {});
@@ -19,8 +19,8 @@ export function AuthForm({ action, mode }: { action: (s: FormState, f: FormData)
       )}
       <div><label htmlFor="email" className="font-semibold">Email</label><input id="email" name="email" type="email" required defaultValue={v.email} autoComplete="username" className={field} /></div>
       <div><label htmlFor="password" className="font-semibold">Password</label><input id="password" name="password" type="password" required autoComplete={mode === "login" ? "current-password" : "new-password"} className={field} /></div>
-      {state.error && <p role="alert" className="rounded-[var(--radius-sm)] bg-red-50 p-3 text-sm font-semibold text-danger">{state.error}</p>}
-      <button disabled={pending} className="min-h-12 w-full rounded-[var(--radius-sm)] bg-accent font-semibold text-white hover:bg-accent-strong disabled:bg-slate-300">
+      {state.error && <p role="alert" className="auth-note rounded-[var(--radius-sm)] border border-red-200 bg-red-50 p-3 text-sm font-semibold text-danger">{state.error}</p>}
+      <button disabled={pending} className="btn btn-primary min-h-12 w-full font-semibold">
         {pending ? "Please wait…" : mode === "login" ? "Sign in" : "Create owner account"}
       </button>
     </form>
