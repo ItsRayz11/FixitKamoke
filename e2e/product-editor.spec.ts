@@ -49,6 +49,8 @@ test("the product editor groups fields in tabs, previews the discount and jumps 
   await page.goto(`/shop?q=${encodeURIComponent(NAME)}`);
   await page.getByRole("link", { name: new RegExp(NAME) }).first().click();
   await expect(page).toHaveTitle(/Editor SEO title/);
+  // After a client-side navigation the previous page's description can linger for a moment; wait for exactly one.
+  await expect(page.locator('meta[name="description"]')).toHaveCount(1);
   await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", "Editor SEO description for search results.");
   await expect(page.getByTestId("percent-off").first()).toContainText("10%");
 });

@@ -8,15 +8,32 @@ export const dynamic = "force-dynamic";
 const pct = (v: number | null) => (v === null ? "Not enough data" : `${(v * 100).toFixed(1)}%`);
 const rate = (a?: number, b?: number) => (b ? `${(((a ?? 0) / b) * 100).toFixed(1)}%` : "Not enough data");
 
-function Stat({ label, value, href, note }: { label: string; value: string | number; href?: string; note?: string }) {
+/** A to-do count. Anything above zero is marked so it stands out from the counts that need nothing. */
+function Attention({ label, value, href, note }: { label: string; value: number; href?: string; note?: string }) {
+  const due = value > 0;
   const inner = (
-    <div className="h-full rounded-[var(--radius-md)] border border-line bg-surface p-4 shadow-[var(--shadow-card)]">
-      <p className="text-sm text-muted">{label}</p>
-      <p className={`mt-1 font-semibold ${typeof value === "string" && value.length > 10 && !value.startsWith("Rs") ? "text-base text-muted" : "text-2xl"}`}>{value}</p>
-      {note && <p className="mt-1 text-xs text-muted">{note}</p>}
+    <div className={`h-full rounded-[var(--radius-lg)] border bg-surface p-4 transition-[border-color,box-shadow] duration-[var(--dur-fast)] ${due ? "border-accent shadow-[inset_3px_0_0_var(--color-accent)]" : "border-line"} ${href ? "group-hover:shadow-[var(--shadow-card)]" : ""}`}>
+      <div className="flex items-baseline justify-between gap-3">
+        <p className={`text-sm ${due ? "font-medium text-text" : "text-muted"}`}>{label}</p>
+        <p className={`tabular text-2xl font-semibold leading-none ${due ? "text-accent" : "text-muted"}`}>{value}</p>
+      </div>
+      {note && <p className="mt-2 text-xs text-muted">{note}</p>}
     </div>
   );
-  return href ? <Link href={href} className="block h-full transition-transform active:scale-[0.98] hover:opacity-90">{inner}</Link> : inner;
+  return href ? <Link href={href} className="group block h-full rounded-[var(--radius-lg)]">{inner}</Link> : inner;
+}
+
+/** One figure in the 30-day strip. Words such as "Not enough data" are shown smaller and quieter than numbers. */
+function Figure({ label, value, href, note }: { label: string; value: string | number; href?: string; note?: string }) {
+  const quiet = typeof value === "string" && /[a-z]{3}/i.test(value) && !value.startsWith("Rs");
+  const body = (
+    <>
+      <p className="text-sm text-muted">{label}</p>
+      <p className={`tabular mt-1 font-semibold ${quiet ? "text-base text-muted" : "text-xl"}`}>{value}</p>
+      {note && <p className="mt-1 text-xs text-muted">{note}</p>}
+    </>
+  );
+  return <div className="border-line p-4">{href ? <Link href={href} className="block hover:text-accent">{body}</Link> : body}</div>;
 }
 
 export default async function Dashboard({ searchParams }: { searchParams: Promise<{ denied?: string }> }) {
@@ -32,39 +49,39 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
       {sp.denied && <p role="alert" className="mt-3 rounded-[var(--radius-sm)] bg-amber-50 p-3 text-sm text-warn">Your role does not have access to that page.</p>}
       <nav aria-label="Quick actions" className="mt-4 flex flex-wrap gap-2">
         {([["/admin/products/new", "Add product", manager], ["/admin/orders?status=pending_confirmation", "View pending orders", true], ["/admin/coupons", "Create discount", manager], ["/admin/shipping", "Update shipping", manager], ["/admin/payments", "Review payments", owner]] as const).filter(([, , show]) => show).map(([href, label]) => (
-          <Link key={href} href={href} className="inline-flex min-h-11 items-center rounded-full border border-line bg-surface px-4 text-sm font-semibold text-accent transition-colors hover:bg-canvas">{label}</Link>
+          <Link key={href} href={href} className="btn btn-ti">{label}</Link>
         ))}
       </nav>
 
-      <h2 className="mt-6 text-sm font-bold text-muted">Needs attention</h2>
-      <div className="mt-2 grid grid-cols-2 gap-3 lg:grid-cols-4" data-testid="kpis">
-        <Stat label="Today's orders" value={s.todayOrders} href="/admin/orders" />
-        <Stat label="Pending orders" value={s.pendingOrders} href="/admin/orders?status=pending_confirmation" note="Waiting for you to confirm" />
-        <Stat label="Awaiting advance" value={s.awaitingAdvance} href="/admin/orders" note="COD advances not verified" />
-        <Stat label="Awaiting payment" value={s.awaitingPayment} href={owner ? "/admin/payments" : "/admin/orders"} note="Transfers and online orders" />
-        <Stat label="Ready to ship" value={s.readyToShip} href="/admin/orders" note="Confirmed or being prepared" />
-        <Stat label="Low stock items" value={s.lowStock.length} href={manager ? "/admin/inventory" : undefined} note="3 or fewer left" />
-        <Stat label="Pending repairs" value={s.newRepairs} href="/admin/repairs?status=new" />
-        <Stat label="Unread messages" value={s.openMessages} href="/admin/messages" />
+      <h2 className="mt-8 text-lg">Needs attention</h2>
+      <div className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-4" data-testid="kpis">
+        <Attention label="Today's orders" value={s.todayOrders} href="/admin/orders" />
+        <Attention label="Pending orders" value={s.pendingOrders} href="/admin/orders?status=pending_confirmation" note="Waiting for you to confirm" />
+        <Attention label="Awaiting advance" value={s.awaitingAdvance} href="/admin/orders" note="COD advances not verified" />
+        <Attention label="Awaiting payment" value={s.awaitingPayment} href={owner ? "/admin/payments" : "/admin/orders"} note="Transfers and online orders" />
+        <Attention label="Ready to ship" value={s.readyToShip} href="/admin/orders" note="Confirmed or being prepared" />
+        <Attention label="Low stock items" value={s.lowStock.length} href={manager ? "/admin/inventory" : undefined} note="3 or fewer left" />
+        <Attention label="Pending repairs" value={s.newRepairs} href="/admin/repairs?status=new" />
+        <Attention label="Unread messages" value={s.openMessages} href="/admin/messages" />
       </div>
 
-      <h2 className="mt-6 text-sm font-bold text-muted">Last 30 days</h2>
-      <div className="mt-2 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Stat label="Orders" value={s.orders30} />
-        <Stat label="Total sales" value={formatPKR(s.revenue30)} note="Excludes cancelled, rejected and returned" />
-        <Stat label="Average order" value={s.aov30 ? formatPKR(s.aov30) : "—"} />
-        <Stat label="Cancellation rate" value={pct(s.cancelRate)} />
-        <Stat label="Repeat customers" value={pct(s.repeatRate)} note="Phone numbers with 2+ orders" />
-        <Stat label="Emails waiting" value={s.outboxPending} href={owner ? "/admin/email" : undefined} />
+      <h2 className="mt-8 text-lg">Last 30 days</h2>
+      <div className="dash-strip mt-3 grid grid-cols-2 overflow-hidden rounded-[var(--radius-lg)] border border-line bg-surface sm:grid-cols-3 lg:grid-cols-6">
+        <Figure label="Orders" value={s.orders30} />
+        <Figure label="Total sales" value={formatPKR(s.revenue30)} note="Excludes cancelled, rejected and returned" />
+        <Figure label="Average order" value={s.aov30 ? formatPKR(s.aov30) : "—"} />
+        <Figure label="Cancellation rate" value={pct(s.cancelRate)} />
+        <Figure label="Repeat customers" value={pct(s.repeatRate)} note="Phone numbers with 2+ orders" />
+        <Figure label="Emails waiting" value={s.outboxPending} href={owner ? "/admin/email" : undefined} />
       </div>
 
-      <section className="mt-6 rounded-[var(--radius-md)] border border-line bg-surface p-4" aria-labelledby="chart-h">
+      <section className="mt-8 rounded-[var(--radius-lg)] border border-line bg-surface p-4 sm:p-5" aria-labelledby="chart-h">
         <h2 id="chart-h" className="font-bold">Orders, last 14 days</h2>
         <OrdersChart days={s.ordersByDay} />
       </section>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
-        <section className="rounded-[var(--radius-md)] border border-line bg-surface p-4" aria-labelledby="low">
+        <section className="rounded-[var(--radius-lg)] border border-line bg-surface p-4 sm:p-5" aria-labelledby="low">
           <h2 id="low" className="font-bold">Low or no stock</h2>
           {s.lowStock.length === 0 ? <p className="mt-2 text-sm text-muted">Nothing is running low.</p> : (
             <ul className="mt-2 divide-y divide-line text-sm">
@@ -72,7 +89,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
             </ul>
           )}
         </section>
-        <section className="rounded-[var(--radius-md)] border border-line bg-surface p-4" aria-labelledby="funnel">
+        <section className="rounded-[var(--radius-lg)] border border-line bg-surface p-4 sm:p-5" aria-labelledby="funnel">
           <h2 id="funnel" className="font-bold">Shopping funnel (30 days)</h2>
           <dl className="mt-2 space-y-1 text-sm">
             <div className="flex justify-between"><dt>Product views</dt><dd>{f.product_view ?? 0}</dd></div>

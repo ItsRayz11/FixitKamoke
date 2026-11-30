@@ -445,3 +445,17 @@ form[aria-busy="true"] .auth-submit .auth-spinner { display: inline-block; anima
   .auth-rise { animation: auth-rise 420ms var(--ease-out) both; }
 }
 @keyframes auth-rise { from { transform: translateY(12px); } to { transform: translateY(0); } }
+
+/* Admin dashboard 30-day strip: hairlines between figures for 2, 3 and 6 columns. */
+.dash-strip > * { border-color: var(--color-line); }
+.dash-strip > *:nth-child(odd) { border-right-width: 1px; }
+.dash-strip > *:nth-child(-n+4) { border-bottom-width: 1px; }
+@media (min-width: 40rem) {
+  .dash-strip > * { border-right-width: 0; border-bottom-width: 0; }
+  .dash-strip > *:not(:nth-child(3n)) { border-right-width: 1px; }
+  .dash-strip > *:nth-child(-n+3) { border-bottom-width: 1px; }
+}
+@media (min-width: 64rem) {
+  .dash-strip > * { border-right-width: 0; border-bottom-width: 0; }
+  .dash-strip > *:not(:last-child) { border-right-width: 1px; }
+}

@@ -1,5 +1,6 @@
 "use client";
 
+import { Logo } from "@/components/layout/logo";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useState, useSyncExternalStore, type ReactNode } from "react";
@@ -154,7 +155,7 @@ export function AdminShell({ items, userLabel, signOut, children }: { items: Nav
     <div className={`min-h-dvh bg-canvas transition-[padding] duration-200 motion-reduce:transition-none ${compact ? "lg:pl-[4.5rem]" : "lg:pl-64"}`}>
       <aside aria-label="Admin sidebar" className={`ti-surface-dark fixed inset-y-0 left-0 z-30 hidden flex-col border-r border-white/10 text-white transition-[width] duration-200 motion-reduce:transition-none lg:flex ${compact ? "w-[4.5rem]" : "w-64"}`}>
         <div className={`flex pb-3 pt-4 ${compact ? "flex-col items-center gap-2 px-2" : "items-center justify-between px-5"}`}>
-          <Link href="/admin" aria-label="Fixit admin home" className="text-xl font-semibold tracking-tight">{compact ? <>F<span className="text-cyan">x</span></> : <>Fix<span className="text-cyan">it</span> <span className="text-xs font-medium text-on-dark-2">admin</span></>}</Link>
+          <Link href="/admin" aria-label={compact ? "Fixit admin home" : undefined} className="inline-flex min-h-10 items-center gap-2 text-white">{compact ? <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5" fill="none" stroke="currentColor" strokeWidth="1.5" /><path d="M12 6.5v11M6.5 12h11" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" /></svg> : <><Logo /><span className="text-sm text-on-dark-2">Staff</span></>}</Link>
           <button type="button" onClick={() => setPrefs({ ...prefs, compact: !compact })} aria-pressed={compact} aria-label={compact ? "Expand sidebar" : "Collapse sidebar to icons"}
             className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-[var(--radius-sm)] text-on-dark-2 hover:bg-white/8 hover:text-white">
             <Glyph d={compact ? "m9 6 6 6-6 6" : "m15 6-6 6 6 6"} size={18} />
@@ -179,13 +180,13 @@ export function AdminShell({ items, userLabel, signOut, children }: { items: Nav
           <button type="button" onClick={() => setOpenOn(path)} aria-label="Open admin menu" className="-ml-2 inline-flex min-h-11 min-w-11 items-center justify-center rounded-full hover:bg-white/10">
             <Glyph d="M4 7h16M4 12h16M4 17h16" />
           </button>
-          <Link href="/admin" className="text-lg font-semibold tracking-tight">Fix<span className="text-cyan">it</span> <span className="text-xs font-medium text-on-dark-2">admin</span></Link>
+          <Link href="/admin" className="inline-flex items-center gap-2"><Logo /><span className="text-sm text-on-dark-2">Staff</span></Link>
           <Link href="/" className="btn btn-glass ml-auto !min-h-10 !px-3.5 text-sm">View store</Link>
         </div>
       </header>
 
       <Sheet side="left" open={menu} onOpenChange={(o) => setOpenOn(o ? path : null)} title="Admin menu" hideTitle>
-        <p className="text-xl font-semibold">Fix<span className="text-accent">it</span> <span className="text-xs font-medium text-muted">admin</span></p>
+        <p className="flex items-center gap-2"><Logo /><span className="text-sm text-muted">Staff</span></p>
         <p className="mt-1 truncate text-xs text-muted">{userLabel}</p>
         <nav aria-label="Admin menu" className="mt-4"><Groups items={items} path={path} tone="light" closed={prefs.closed} toggle={toggleGroup} /></nav>
         <div className="mt-5 flex items-center justify-between border-t border-line pt-3 text-sm">

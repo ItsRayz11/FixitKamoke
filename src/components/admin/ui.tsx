@@ -33,5 +33,19 @@ export function Card({ title, children, id }: { title?: string; children: ReactN
 
 export const th = "px-3 py-2 text-left text-xs font-semibold text-muted";
 export const td = "px-3 py-2 text-sm";
+/** Money and counts: right-aligned with even-width digits so columns line up. */
+export const thNum = "px-3 py-2 text-right text-xs font-semibold text-muted";
+export const tdNum = "tabular px-3 py-2 text-right text-sm";
+
+const PILL: Record<"ok" | "muted" | "warn" | "danger", string> = {
+  ok: "bg-accent-soft text-accent",
+  muted: "bg-raised text-text-2",
+  warn: "bg-amber-50 text-warn",
+  danger: "bg-red-50 text-danger",
+};
+/** A short status word in a soft pill (Active, Draft, Archived and the like). */
+export function Pill({ tone = "muted", children }: { tone?: keyof typeof PILL; children: ReactNode }) {
+  return <span className={`inline-flex whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-medium ${PILL[tone]}`}>{children}</span>;
+}
 
 export const fmtDate = (d: Date | string) => new Date(d).toLocaleString("en-PK", { dateStyle: "medium", timeStyle: "short" });
