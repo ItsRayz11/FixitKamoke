@@ -4,7 +4,7 @@ import { requireCustomer } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
 import { AccountNav } from "@/components/account/account-nav";
 import { formatPKR } from "@/lib/domain/money";
-import { STATUS_LABEL } from "@/lib/orders/lookup";
+import { STATUS_LABEL, statusPillClass } from "@/lib/orders/lookup";
 import { fmtDate } from "@/components/admin/ui";
 import { reorderAction } from "./actions";
 
@@ -36,7 +36,7 @@ export default async function AccountPage() {
               </div>
               <div className="flex items-center justify-between gap-4 sm:block sm:text-right">
                 <p className="tabular font-semibold">{formatPKR(o.total)}</p>
-                <p className="mt-0.5 inline-flex rounded-full bg-accent-soft px-2.5 py-0.5 text-sm font-medium text-accent">{STATUS_LABEL[o.status] ?? o.status}</p>
+                <p className={`mt-0.5 inline-flex rounded-full px-2.5 py-0.5 text-sm font-medium ${statusPillClass(o.status)}`}>{STATUS_LABEL[o.status] ?? o.status}</p>
               </div>
               <div className="flex gap-2">
                 <form action={reorderAction}><input type="hidden" name="order" value={o.order_number} /><button className="btn btn-ti">Order again</button></form>

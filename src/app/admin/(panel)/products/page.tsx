@@ -5,6 +5,7 @@ import { getDb } from "@/lib/db";
 import { Banner, Pill, td, tdNum, th, thNum } from "@/components/admin/ui";
 import { optimizeImageUrl } from "@/lib/domain/images";
 import { formatPKR } from "@/lib/domain/money";
+import { saleNowSql } from "@/lib/domain/sale";
 
 export const dynamic = "force-dynamic";
 
@@ -13,7 +14,8 @@ export default async function ProductsAdmin({ searchParams }: { searchParams: Pr
   const sp = await searchParams;
   const q = (sp.q ?? "").trim().slice(0, 80);
   const rows = await (await getDb()).query<{ id: string; name: string; price: number; sale_price: number | null; stock: number; published: boolean; archived: boolean; sku: string | null; variant_label: string | null; image_url: string | null }>(
-    `select id, name, price, sale_price, stock, published, archived, sku, variant_label,
+    // Only a sale price that is in force now; a scheduled or ended sale is not the price customers pay.
+    `select id, name, price, ${saleNowSql("")} as sale_price, stock, published, archived, sku, variant_label,
        (select url from product_images i where i.product_id = products.id and i.kind = 'photo' order by sort_order limit 1) as image_url
      from products where ($1 = '' or name ilike '%' || $1 || '%' or variant_label ilike '%' || $1 || '%' or sku ilike '%' || $1 || '%') order by created_at desc limit 200`, [q]);
   return (

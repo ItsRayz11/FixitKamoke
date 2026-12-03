@@ -1,6 +1,6 @@
 import { paymentLabel } from "@/lib/domain/payment-label";
 import { formatPKR } from "@/lib/domain/money";
-import { STATUS_LABEL, type OrderView } from "@/lib/orders/lookup";
+import { STATUS_LABEL, statusPillClass, type OrderView } from "@/lib/orders/lookup";
 
 /** `payHint`: shown on pages reached without the private confirmation link, where the payment instructions are not displayed. */
 export function OrderDetails({ order, payHint = false }: { order: OrderView; payHint?: boolean }) {
@@ -8,7 +8,7 @@ export function OrderDetails({ order, payHint = false }: { order: OrderView; pay
     <section className="rounded-[var(--radius-md)] border border-line bg-surface p-5" aria-label={`Order ${order.orderNumber}`}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-lg font-bold" data-testid="order-number">{order.orderNumber}</h2>
-        <span className="rounded-full bg-accent-soft px-3 py-1 text-sm font-semibold text-accent" data-testid="order-status">{STATUS_LABEL[order.status] ?? order.status}</span>
+        <span className={`rounded-full px-3 py-1 text-sm font-semibold ${statusPillClass(order.status)}`} data-testid="order-status">{STATUS_LABEL[order.status] ?? order.status}</span>
       </div>
       <ul className="mt-4 divide-y divide-line text-sm">
         {order.items.map((i) => (

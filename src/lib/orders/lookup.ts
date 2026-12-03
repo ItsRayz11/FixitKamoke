@@ -84,3 +84,11 @@ export const STATUS_LABEL: Record<string, string> = {
   return_requested: "Return requested",
   returned: "Returned",
 };
+
+/** Pill colours for a status: green while the order is moving, amber when it needs a look, red when it ended badly. */
+export function statusPillClass(status: string): string {
+  if (status === "cancelled" || status === "rejected") return "bg-red-50 text-danger";
+  if (status === "failed_delivery" || status === "return_requested") return "bg-amber-50 text-warn";
+  if (status === "returned") return "bg-raised text-text-2";
+  return "bg-accent-soft text-accent";
+}
