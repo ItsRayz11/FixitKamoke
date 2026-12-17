@@ -19,7 +19,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
       mode="signin"
       title="Sign in"
       intro="An account is optional. You can always check out as a guest."
-      footer={<p><Link href="/account/forgot" className="font-medium text-accent underline underline-offset-4">Forgot your password?</Link></p>}
+      footer={<p><Link href="/account/forgot" className="font-medium underline underline-offset-4">Forgot your password?</Link></p>}
     >
       <Msg ok={sp.ok} error={sp.error} />
       <KeepForm action={loginAction} className="space-y-5">

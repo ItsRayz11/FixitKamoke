@@ -32,3 +32,14 @@ export const REPAIR_LABEL: Record<RepairStatus, string> = {
   declined: "We could not take this repair",
   cancelled: "Cancelled",
 };
+
+/**
+ * The status light for a repair: amber while someone must act, green once it is booked or moving, red when it ended
+ * without a repair, off when nothing is asked of the viewer. A new request asks nothing of the customer but needs staff.
+ */
+export function repairLamp(status: RepairStatus, viewer: "customer" | "staff" = "customer"): "ok" | "off" | "bad" | undefined {
+  if (status === "estimate_sent" || status === "awaiting_customer") return undefined;
+  if (status === "booked" || status === "in_repair" || status === "ready" || status === "completed") return "ok";
+  if (status === "new" || status === "reviewing") return viewer === "staff" ? undefined : "off";
+  return "bad";
+}

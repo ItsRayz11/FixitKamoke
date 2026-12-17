@@ -63,7 +63,7 @@ export function SpinViewer({ frames, name }: { frames: string[]; name: string })
         aria-valuenow={i + 1}
         aria-valuetext={`View ${i + 1} of ${n}`}
         onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onKeyDown={key}
-        className="stage relative aspect-[4/5] cursor-grab select-none overflow-hidden rounded-[var(--radius-xl)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent active:cursor-grabbing sm:aspect-square"
+        className="stage relative aspect-[4/5] cursor-grab select-none overflow-hidden focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent active:cursor-grabbing sm:aspect-square"
         style={{ touchAction: "pan-y" }}
         data-testid="spin-stage"
       >

@@ -24,7 +24,7 @@ export default async function AddressesPage({ searchParams }: { searchParams: Pr
         <ul className="space-y-3">
           {list.length === 0 && <li className="rounded-[var(--radius-lg)] border border-dashed border-line bg-surface p-6 text-center text-text-2">No saved addresses yet. Add one with the form.</li>}
           {list.map((a) => (
-            <li key={a.id} className={`rounded-[var(--radius-lg)] border bg-surface p-4 sm:p-5 ${a.isDefault ? "border-accent" : "border-line"}`}>
+            <li key={a.id} className={`rounded-[var(--radius-lg)] border bg-surface p-4 sm:p-5 ${a.isDefault ? "border-ink" : "border-line"}`}>
               <div className="flex items-start justify-between gap-3">
                 <p className="font-semibold">{a.label}</p>
                 {a.isDefault && <span className="rounded-full bg-accent-soft px-2.5 py-0.5 text-sm font-medium text-accent">Default</span>}

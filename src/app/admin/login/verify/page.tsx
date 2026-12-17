@@ -20,7 +20,7 @@ export default async function VerifyPage() {
     <StaffShell
       title="Check it's you"
       intro="Open your authenticator app and type the 6-digit code for Fixit."
-      footer={<p><Link href="/admin/login" className="font-medium text-accent underline underline-offset-4">Back to password</Link></p>}
+      footer={<p><Link href="/admin/login" className="font-medium underline underline-offset-4">Back to password</Link></p>}
     >
       <TwoFactorForm action={verifyTwoFactorAction} />
     </StaffShell>

@@ -13,7 +13,7 @@ export function ContactForm() {
 
   if (done) {
     return (
-      <div role="status" className="rounded-[var(--radius-md)] border border-line bg-emerald-50 p-5 text-ok">
+      <div role="status" className="rounded-[var(--radius-md)] border border-line bg-green-pale p-5 text-ok">
         <p className="font-semibold">Thank you, your message has been received.</p>
         <p className="mt-1 text-sm">We will reply using the phone number or email you gave us.</p>
       </div>
@@ -32,7 +32,7 @@ export function ContactForm() {
         else setError({ message: r.message, fields: r.fieldErrors });
       });
     }}>
-      {error && <p role="alert" className="rounded-[var(--radius-sm)] bg-red-50 p-3 text-sm font-semibold text-danger">{error.message}</p>}
+      {error && <p role="alert" className="rounded-[var(--radius-sm)] bg-[#fbe9e5] p-3 text-sm font-semibold text-danger">{error.message}</p>}
       <div><label htmlFor="name" className="font-semibold">Your name</label><input id="name" name="name" required autoComplete="name" className={field} />{err("name")}</div>
       <div className="grid gap-4 sm:grid-cols-2">
         <div><label htmlFor="phone" className="font-semibold">Mobile number</label><input id="phone" name="phone" type="tel" inputMode="tel" autoComplete="tel" className={field} />{err("phone")}</div>
@@ -41,7 +41,7 @@ export function ContactForm() {
       <div><label htmlFor="message" className="font-semibold">Message</label><textarea id="message" name="message" required rows={5} className={`${field} h-auto py-2`} />{err("message")}</div>
       {/* Honeypot, hidden from people and assistive technology */}
       <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden"><label>Website<input name="website" tabIndex={-1} autoComplete="off" /></label></div>
-      <button disabled={pending} className="min-h-12 rounded-[var(--radius-sm)] bg-accent px-6 font-semibold text-white hover:bg-accent-strong disabled:bg-slate-300">{pending ? "Sending…" : "Send message"}</button>
+      <button disabled={pending} className="min-h-12 rounded-[var(--radius-sm)] bg-ink px-6 font-semibold text-white hover:bg-[#2a2e2a] disabled:bg-slate-300">{pending ? "Sending…" : "Send message"}</button>
     </form>
   );
 }

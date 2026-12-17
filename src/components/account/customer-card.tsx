@@ -41,7 +41,7 @@ export function CustomerCard({ mode, nameInputId }: { mode: "signin" | "register
           ))}
         </dl>
       </div>
-      <span className="auth-stamp absolute -bottom-3 right-5 rotate-[-6deg] rounded-md border-2 border-accent bg-[var(--tag-paper)] px-2.5 py-0.5 text-sm font-semibold text-accent">
+      <span className="auth-stamp absolute -bottom-3 right-5 rotate-[-6deg] rounded-md border-2 border-ink bg-[var(--tag-paper)] px-2.5 py-0.5 text-sm font-semibold text-accent">
         Optional
       </span>
     </div>

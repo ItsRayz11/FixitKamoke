@@ -3,7 +3,8 @@ import { site } from "@/config/site";
 import { getDb } from "@/lib/db";
 import { POLICIES } from "@/content/policies";
 
-export const dynamic = "force-dynamic";
+// Cached for an hour: crawlers fetch the sitemap often and it changes rarely.
+export const revalidate = 3600;
 
 /** Only public, published pages. Private pages (cart, checkout, orders, tracking, admin, accounts) are never listed. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {

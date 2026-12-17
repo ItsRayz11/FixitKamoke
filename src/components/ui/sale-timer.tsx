@@ -19,23 +19,21 @@ function spoken(ms: number): string {
 }
 
 /**
- * Countdown to the end of a sale. It is given the time LEFT (counted by the server when the page was built), not an end
- * time, so a phone with a wrong clock still shows the right amount. When it reaches zero it refreshes the page, and the
- * server (which decides the price) then shows the regular price.
+ * Countdown to the end of a sale. It is given the END time, not the time left: pages are cached, so "time left" would
+ * be wrong by the age of the cached copy. When it reaches zero it refreshes the page, and the server (which decides the
+ * price at checkout either way) then shows the regular price.
  */
-export function SaleTimer({ msLeft, className = "" }: { msLeft: number; className?: string }) {
+export function SaleTimer({ endsAt, className = "" }: { endsAt: number; className?: string }) {
   const router = useRouter();
-  const start = useRef<number | null>(null);
   const refreshed = useRef(false);
   const [left, setLeft] = useState<number | null>(null);
 
   useEffect(() => {
-    start.current = performance.now();
-    const tick = () => setLeft(Math.max(0, msLeft - (performance.now() - (start.current ?? 0))));
+    const tick = () => setLeft(Math.max(0, endsAt - Date.now()));
     tick();
     const t = setInterval(tick, 1000);
     return () => clearInterval(t);
-  }, [msLeft]);
+  }, [endsAt]);
 
   useEffect(() => {
     if (left === 0 && !refreshed.current) {
@@ -44,12 +42,12 @@ export function SaleTimer({ msLeft, className = "" }: { msLeft: number; classNam
     }
   }, [left, router]);
 
-  const base = `inline-flex min-h-6 items-center gap-1.5 rounded-full bg-red-50 px-2.5 py-0.5 text-xs font-bold text-danger ${className}`;
+  const base = `inline-flex min-h-6 items-center gap-2 rounded-[6px] bg-amber-pale px-2 py-0.5 font-mono text-xs font-medium text-accent-strong ${className}`;
   if (left === null) return <span className={base} aria-hidden="true">Sale ends soon</span>;
   if (left === 0) return <span className={base} role="status">Sale ended</span>;
   return (
     <span className={base} data-testid="sale-timer">
-      <span aria-hidden="true">⏱ Ends in <span className="tabular-nums">{formatCountdown(left)}</span></span>
+      <span aria-hidden="true" className="inline-flex items-center gap-2"><span className="lamp !h-[5px] !w-4 !shadow-none" />Ends in <span className="tabular-nums">{formatCountdown(left)}</span></span>
       <span className="sr-only" role="timer">Sale ends in {spoken(left)}</span>
     </span>
   );

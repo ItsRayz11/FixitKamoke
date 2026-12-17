@@ -26,7 +26,7 @@ export default async function Reports({ searchParams }: { searchParams: Promise<
     <div>
       <PageHead title="Reports" note="Pick a report and a date range. Sales reports and cash collection reports are separate on purpose: a credit sale is a sale but not cash." />
       <nav aria-label="Reports" className="mb-4 flex flex-wrap gap-2">
-        {allowed.map(([k, d]) => <Link key={k} href={q(k)} aria-current={k === key ? "page" : undefined} className={`min-h-11 rounded-full border px-4 py-2.5 text-sm font-semibold ${k === key ? "border-accent bg-accent text-white" : "border-line bg-surface"}`}>{d.label}</Link>)}
+        {allowed.map(([k, d]) => <Link key={k} href={q(k)} aria-current={k === key ? "page" : undefined} className={`min-h-11 rounded-full border px-4 py-2.5 text-sm font-semibold ${k === key ? "border-ink bg-ink text-white" : "border-line bg-surface"}`}>{d.label}</Link>)}
       </nav>
       {data && key && (
         <>
@@ -39,7 +39,7 @@ export default async function Reports({ searchParams }: { searchParams: Promise<
           </div>
           <h2 className="font-bold">{data.title}</h2>
           {data.note && <p className="mt-1 text-xs text-muted">{data.note}</p>}
-          <div className="mt-3 overflow-x-auto rounded-[var(--radius-md)] border border-line bg-surface">
+          <div className="mt-3 overflow-x-auto border border-line bg-surface">
             <table className="w-full min-w-[34rem]"><thead className="border-b border-line"><tr>{data.cols.map((c) => <th key={c.key} className={th}>{c.label}</th>)}</tr></thead>
               <tbody className="divide-y divide-line">{data.rows.length === 0 && <tr><td className={td} colSpan={data.cols.length}>Nothing in this range.</td></tr>}
                 {data.rows.map((r, i) => <tr key={i}>{data.cols.map((c) => <td key={c.key} className={td}>{fmt(r[c.key])}</td>)}</tr>)}</tbody></table>

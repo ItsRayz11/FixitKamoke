@@ -16,9 +16,9 @@ export default async function CouponsAdmin({ searchParams }: { searchParams: Pro
   return (
     <div className="grid gap-8 lg:grid-cols-[1fr_320px]">
       <div>
-        <h1 className="text-2xl font-semibold">Discounts and coupons</h1>
+        <h1 className="text-[1.75rem] font-semibold sm:text-[2rem]">Discounts and coupons</h1>
         <div className="mt-4"><Banner ok={sp.ok} error={sp.error} /></div>
-        <div className="overflow-x-auto rounded-[var(--radius-md)] border border-line bg-surface">
+        <div className="overflow-x-auto border border-line bg-surface">
           <table className="w-full">
             <thead className="border-b border-line"><tr><th className={th}>Code</th><th className={th}>Discount</th><th className={th}>Rules</th><th className={th}>Used</th><th className={th}>Dates</th><th className={th}>Status</th></tr></thead>
             <tbody className="divide-y divide-line">
@@ -37,7 +37,7 @@ export default async function CouponsAdmin({ searchParams }: { searchParams: Pro
           </table>
         </div>
       </div>
-      <KeepForm action={saveCouponAction} className="h-fit space-y-3 rounded-[var(--radius-md)] border border-line bg-surface p-4">
+      <KeepForm action={saveCouponAction} className="h-fit space-y-3 border border-line bg-surface p-4">
         <h2 className="font-bold">New coupon</h2>
         <Field label="Code" id="k-code"><input id="k-code" name="code" required className={`${inputCls} uppercase`} /></Field>
         <Field label="Type" id="k-type"><select id="k-type" name="type" className={inputCls}><option value="percent">Percent off</option><option value="fixed">Fixed Rs. off</option><option value="freeship">Free delivery</option></select></Field>

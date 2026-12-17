@@ -1,5 +1,6 @@
 "use server";
 
+import { refreshStorefront } from "@/lib/storefront-cache";
 import { z } from "zod";
 import { getDb } from "@/lib/db";
 import { assertAdmin } from "@/lib/auth/session";
@@ -23,6 +24,7 @@ export async function changeStatusAction(form: FormData) {
     throw e;
   }
   sendQueuedEmailSoon();
+  refreshStorefront(); // cancelling puts stock back
   flash(back, { ok: "Status updated." });
 }
 

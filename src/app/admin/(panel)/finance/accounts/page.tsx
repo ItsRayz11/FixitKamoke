@@ -27,7 +27,7 @@ export default async function Accounts({ searchParams }: { searchParams: Promise
       <div>
         <PageHead title="Accounts" note="Every balance here is the sum of recorded movements. To change a balance, record what happened (a deposit, withdrawal, transfer or reconciliation); balances are never typed in." />
         <Banner ok={sp.ok} error={sp.error} />
-        <div className="overflow-x-auto rounded-[var(--radius-md)] border border-line bg-surface"><table className="w-full">
+        <div className="overflow-x-auto border border-line bg-surface"><table className="w-full">
           <thead className="border-b border-line"><tr><th className={th}>Account</th><th className={th}>Type</th><th className={th}>Balance</th><th className={th}></th></tr></thead>
           <tbody className="divide-y divide-line">
             {money.map((a) => (
@@ -48,7 +48,7 @@ export default async function Accounts({ searchParams }: { searchParams: Promise
       </div>
       <div className="space-y-6">
         {write && (
-          <KeepForm action={transferAction} className="space-y-3 rounded-[var(--radius-md)] border border-line bg-surface p-4">
+          <KeepForm action={transferAction} className="space-y-3 border border-line bg-surface p-4">
             <h2 className="font-bold">Transfer between accounts</h2><input type="hidden" name="key" value={key} />
             <Field label="From" id="t-f"><select id="t-f" name="from" className={selectCls}>{accounts.map((a) => <option key={a.id} value={a.code}>{a.name}</option>)}</select></Field>
             <Field label="To" id="t-t"><select id="t-t" name="to" defaultValue={accounts[1]?.code} className={selectCls}>{accounts.map((a) => <option key={a.id} value={a.code}>{a.name}</option>)}</select></Field>
@@ -59,7 +59,7 @@ export default async function Accounts({ searchParams }: { searchParams: Promise
         )}
         {owner && (
           <>
-            <KeepForm action={openingBalanceAction} className="space-y-3 rounded-[var(--radius-md)] border border-line bg-surface p-4">
+            <KeepForm action={openingBalanceAction} className="space-y-3 border border-line bg-surface p-4">
               <h2 className="font-bold">Opening balance</h2>
               <p className="text-xs text-muted">Once per account: the amount it held when you started using this system. Accounts without one: {money.filter((m) => !hasOpening.has(m.id)).map((m) => m.name).join(", ") || "none"}.</p>
               <Field label="Account" id="o-a"><select id="o-a" name="account" className={selectCls}>{accounts.filter((a) => !hasOpening.has(a.id)).map((a) => <option key={a.id} value={a.code}>{a.name}</option>)}</select></Field>
@@ -67,7 +67,7 @@ export default async function Accounts({ searchParams }: { searchParams: Promise
               <Field label="As of" id="o-d"><input id="o-d" name="date" type="date" defaultValue={today()} className={inputCls} /></Field>
               <Submit>Save opening balance</Submit>
             </KeepForm>
-            <KeepForm action={ownerMovementAction} className="space-y-3 rounded-[var(--radius-md)] border border-line bg-surface p-4">
+            <KeepForm action={ownerMovementAction} className="space-y-3 border border-line bg-surface p-4">
               <h2 className="font-bold">Owner puts in / takes out</h2><input type="hidden" name="key" value={`${key}-o`} />
               <Field label="Account" id="w-a"><select id="w-a" name="account" className={selectCls}>{accounts.map((a) => <option key={a.id} value={a.code}>{a.name}</option>)}</select></Field>
               <Field label="Direction" id="w-d"><select id="w-d" name="direction" className={selectCls}><option value="in">Owner puts money in</option><option value="out">Owner takes money out</option></select></Field>
@@ -75,7 +75,7 @@ export default async function Accounts({ searchParams }: { searchParams: Promise
               <Field label="Note" id="w-n"><input id="w-n" name="note" className={inputCls} /></Field>
               <Submit>Record</Submit>
             </KeepForm>
-            <KeepForm action={reconcileAction} className="space-y-3 rounded-[var(--radius-md)] border border-line bg-surface p-4">
+            <KeepForm action={reconcileAction} className="space-y-3 border border-line bg-surface p-4">
               <h2 className="font-bold">Reconcile with the real balance</h2><input type="hidden" name="key" value={`${key}-r`} />
               <p className="text-xs text-muted">Counted the drawer or checked the bank and it differs? Enter the real balance. The difference is recorded openly with your reason.</p>
               <Field label="Account" id="r-a"><select id="r-a" name="account" className={selectCls}>{accounts.map((a) => <option key={a.id} value={a.code}>{a.name}</option>)}</select></Field>
@@ -83,7 +83,7 @@ export default async function Accounts({ searchParams }: { searchParams: Promise
               <Field label="Reason" id="r-r"><input id="r-r" name="reason" required className={inputCls} /></Field>
               <Submit>Reconcile</Submit>
             </KeepForm>
-            <KeepForm action={createAccountAction} className="space-y-3 rounded-[var(--radius-md)] border border-line bg-surface p-4">
+            <KeepForm action={createAccountAction} className="space-y-3 border border-line bg-surface p-4">
               <h2 className="font-bold">Add an account</h2>
               <Field label="Name" id="n-n"><input id="n-n" name="name" required placeholder="Meezan Bank" className={inputCls} /></Field>
               <Field label="Type" id="n-k"><select id="n-k" name="kind" className={selectCls}><option value="bank">Bank</option><option value="wallet">Wallet</option><option value="cash">Cash</option></select></Field>

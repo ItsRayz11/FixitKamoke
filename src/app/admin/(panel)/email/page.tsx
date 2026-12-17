@@ -38,15 +38,15 @@ async function sendTest(form: FormData) {
 }
 
 const CONN: Record<EmailConnection, { label: string; tone: string; line: string }> = {
-  connected: { label: "Connected", tone: "bg-emerald-50 text-ok", line: "A test message was accepted by the email provider." },
-  untested: { label: "Not tested", tone: "bg-amber-50 text-warn", line: "Settings are on the server. Send a test to prove it works." },
-  error: { label: "Error", tone: "bg-red-50 text-danger", line: "The last test failed. See details below." },
-  setup_required: { label: "Setup required", tone: "bg-amber-50 text-warn", line: "Emails wait in the queue until this is set up." },
+  connected: { label: "Connected", tone: "bg-green-pale text-ok", line: "A test message was accepted by the email provider." },
+  untested: { label: "Not tested", tone: "bg-amber-pale text-warn", line: "Settings are on the server. Send a test to prove it works." },
+  error: { label: "Error", tone: "bg-[#fbe9e5] text-danger", line: "The last test failed. See details below." },
+  setup_required: { label: "Setup required", tone: "bg-amber-pale text-warn", line: "Emails wait in the queue until this is set up." },
 };
 
 function Tile({ label, value, tone }: { label: string; value: string | number; tone?: string }) {
   return (
-    <div className="min-w-0 rounded-[var(--radius-md)] border border-line bg-surface p-4">
+    <div className="min-w-0 border border-line bg-surface p-4">
       <p className="text-sm text-muted">{label}</p>
       <p className={`mt-1 inline-block rounded-full px-0 text-xl font-semibold ${tone ?? ""}`}>{value}</p>
     </div>
@@ -76,13 +76,13 @@ export default async function EmailAdmin({ searchParams }: { searchParams: Promi
   return (
     <div className="max-w-4xl space-y-5">
       <div>
-        <h1 className="text-2xl font-semibold">Email</h1>
+        <h1 className="text-[1.75rem] font-semibold sm:text-[2rem]">Email</h1>
         <p className="mt-1 text-sm text-muted">Order and repair messages to customers.</p>
       </div>
       <Banner ok={sp.ok} error={sp.error} />
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4" data-testid="email-overview">
-        <div className="min-w-0 rounded-[var(--radius-md)] border border-line bg-surface p-4">
+        <div className="min-w-0 border border-line bg-surface p-4">
           <p className="text-sm text-muted">Connection</p>
           <p className={`mt-1 inline-block rounded-full px-3 py-1 text-sm font-bold ${CONN[conn].tone}`} data-testid="email-connection">{CONN[conn].label}</p>
         </div>
@@ -93,17 +93,17 @@ export default async function EmailAdmin({ searchParams }: { searchParams: Promi
       </div>
       <p className="text-sm text-muted">{CONN[conn].line}</p>
 
-      <div className="flex flex-wrap items-end gap-3 rounded-[var(--radius-md)] border border-line bg-surface p-4">
+      <div className="flex flex-wrap items-end gap-3 border border-line bg-surface p-4">
         <form action={sendTest} className="flex min-w-0 flex-wrap items-end gap-2">
           <div className="min-w-0"><label htmlFor="to" className="text-sm font-semibold">Send a test email to</label><input id="to" name="to" type="email" required defaultValue={admin.email} className={`${inputCls} w-64 max-w-full`} /></div>
           <Submit>Send test email</Submit>
         </form>
         <form action={sendNow}><button className="min-h-11 rounded-[var(--radius-sm)] border border-line bg-surface px-5 text-sm font-semibold">Send waiting emails</button></form>
         <form action={retryFailed}><button className="min-h-11 rounded-[var(--radius-sm)] border border-line bg-surface px-5 text-sm font-semibold">Retry failed</button></form>
-        <a href="#queue" className="inline-flex min-h-11 items-center px-2 text-sm font-semibold text-accent underline">View queue</a>
+        <a href="#queue" className="inline-flex min-h-11 items-center px-2 text-sm font-semibold underline underline-offset-4">View queue</a>
       </div>
 
-      <section aria-labelledby="setup-h" className="rounded-[var(--radius-md)] border border-line bg-surface p-4">
+      <section aria-labelledby="setup-h" className="border border-line bg-surface p-4">
         <h2 id="setup-h" className="font-bold">Setup checklist</h2>
         <ul className="mt-2 space-y-1 text-sm">
           {steps.map((s) => <li key={s.text} className={s.done ? "text-ok" : "text-muted"}><span aria-hidden="true">{s.done ? "✓" : "○"}</span> <span className="sr-only">{s.done ? "Done: " : "Not done: "}</span>{s.text}</li>)}
@@ -125,7 +125,7 @@ export default async function EmailAdmin({ searchParams }: { searchParams: Promi
 
       <section id="queue" aria-labelledby="queue-h">
         <h2 id="queue-h" className="mb-2 font-bold">Queue and log</h2>
-        <div className="overflow-x-auto rounded-[var(--radius-md)] border border-line bg-surface">
+        <div className="overflow-x-auto border border-line bg-surface">
           <table className="w-full">
             <thead className="border-b border-line"><tr><th className={th}>When</th><th className={th}>Type</th><th className={th}>To</th><th className={th}>Status</th><th className={th}>Tries</th><th className={th}>Note</th></tr></thead>
             <tbody className="divide-y divide-line">

@@ -50,7 +50,7 @@ const isActive = (path: string, href: string) => (href === "/admin" || href === 
 
 function Badge({ n, compact }: { n?: number; compact?: boolean }) {
   if (!n) return null;
-  return <span className={`inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1.5 text-xs font-bold text-white ${compact ? "absolute right-1 top-1" : "ml-auto"}`} aria-label={`${n} waiting`}>{n > 99 ? "99+" : n}</span>;
+  return <span className={`inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-amber px-1.5 font-mono text-[0.6875rem] font-medium text-ink ${compact ? "absolute right-1 top-1" : "ml-auto"}`} aria-label={`${n} waiting`}>{n > 99 ? "99+" : n}</span>;
 }
 
 /* A tiny persisted preference store (sidebar compact mode and which groups are folded). Server and first client render both use the
@@ -78,12 +78,11 @@ function usePrefs(): [Prefs, (next: Prefs) => void] {
   return [prefs, set];
 }
 
-function Groups({ items, path, tone, compact, closed, toggle, onTip }: {
-  items: NavItem[]; path: string; tone: "dark" | "light"; compact?: boolean; closed?: string[]; toggle?: (g: string) => void;
+function Groups({ items, path, compact, closed, toggle, onTip }: {
+  items: NavItem[]; path: string; compact?: boolean; closed?: string[]; toggle?: (g: string) => void;
   onTip?: (tip: { label: string; top: number } | null) => void;
 }) {
   const groups = [...new Set(items.map((i) => i.group))];
-  const dark = tone === "dark";
   return (
     <div className={compact ? "space-y-3" : "space-y-4"}>
       {groups.map((g) => {
@@ -92,14 +91,14 @@ function Groups({ items, path, tone, compact, closed, toggle, onTip }: {
         const hasActive = list.some((i) => isActive(path, i.href));
         return (
           <div key={g}>
-            {compact ? <div className={`mx-3 border-t ${dark ? "border-white/10" : "border-line"}`} aria-hidden="true" />
+            {compact ? <div className="mx-3 border-t border-line" aria-hidden="true" />
               : toggle ? (
                 <button type="button" onClick={() => toggle(g)} aria-expanded={!folded} aria-controls={`grp-${g}`}
-                  className={`flex min-h-9 w-full items-center justify-between rounded-[var(--radius-sm)] px-3 text-xs font-medium ${dark ? "text-on-dark-2 hover:text-white" : "text-muted hover:text-text"}`}>
+                  className="flex min-h-9 w-full items-center justify-between rounded-[var(--radius-sm)] px-3 font-mono text-[0.6875rem] uppercase tracking-[0.08em] text-muted hover:text-text">
                   <span>{g}</span>
                   <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" className={`transition-transform duration-200 motion-reduce:transition-none ${folded ? "-rotate-90" : ""}`}><path d="m6 9 6 6 6-6" /></svg>
                 </button>
-              ) : <p className={`px-3 text-xs font-medium ${dark ? "text-on-dark-2" : "text-muted"}`}>{g}</p>}
+              ) : <p className="px-3 font-mono text-[0.6875rem] uppercase tracking-[0.08em] text-muted">{g}</p>}
             {/* Grid-row animation: height eases between 0 and its natural size without measuring it. */}
             <div id={`grp-${g}`} className={`grid transition-[grid-template-rows] duration-200 ease-out motion-reduce:transition-none ${folded && !hasActive ? "grid-rows-[0fr]" : "grid-rows-[1fr]"}`}>
               <ul className={`min-h-0 space-y-0.5 ${folded && !hasActive ? "invisible overflow-hidden" : "overflow-visible"} ${compact ? "mt-2" : "mt-1"}`}>
@@ -115,9 +114,8 @@ function Groups({ items, path, tone, compact, closed, toggle, onTip }: {
                         onFocus={compact && onTip ? (e) => { const r = e.currentTarget.getBoundingClientRect(); onTip({ label: i.label, top: r.top + r.height / 2 }); } : undefined}
                         onMouseLeave={compact && onTip ? () => onTip(null) : undefined}
                         onBlur={compact && onTip ? () => onTip(null) : undefined}
-                        className={`relative flex min-h-11 items-center gap-3 rounded-[var(--radius-sm)] text-sm font-semibold transition-colors ${compact ? "justify-center px-0" : "px-3"} ${
-                          on ? (dark ? "bg-white/12 text-white shadow-[inset_3px_0_0_var(--color-cyan)]" : "bg-accent/10 text-accent shadow-[inset_3px_0_0_var(--color-accent)]")
-                             : dark ? "text-on-dark-2 hover:bg-white/8 hover:text-white" : "text-text hover:bg-canvas"}`}
+                        className={`relative flex min-h-11 items-center gap-3 rounded-[var(--radius-sm)] text-sm transition-colors ${compact ? "justify-center px-0" : "px-3"} ${
+                          on ? "bg-raised font-semibold text-text shadow-[inset_2px_0_0_var(--color-ink)]" : "font-medium text-text-2 hover:bg-raised/60 hover:text-text"}`}
                       >
                         <Glyph d={ICON[i.href] ?? ICON["/admin"]} size={20} />
                         {!compact && <span className="min-w-0 truncate">{i.label}</span>}
@@ -136,8 +134,8 @@ function Groups({ items, path, tone, compact, closed, toggle, onTip }: {
 }
 
 /**
- * Admin chrome. Desktop (1024px+): a fixed titanium-dark sidebar that can fold groups and shrink to an icon rail. Phones and
- * tablets: a glass top bar, a thumb-reach bottom tab bar for the four queues staff open most, and a full menu drawer.
+ * Admin chrome. Desktop (1024px+): a fixed light sidebar that can fold groups and shrink to an icon rail. Phones and
+ * tablets: a top bar like the store's, a thumb-reach bottom tab bar for the four queues staff open most, and a full menu drawer.
  */
 export function AdminShell({ items, userLabel, signOut, children }: { items: NavItem[]; userLabel: string; signOut: ReactNode; children: ReactNode }) {
   const path = usePathname();
@@ -153,66 +151,66 @@ export function AdminShell({ items, userLabel, signOut, children }: { items: Nav
 
   return (
     <div className={`min-h-dvh bg-canvas transition-[padding] duration-200 motion-reduce:transition-none ${compact ? "lg:pl-[4.5rem]" : "lg:pl-64"}`}>
-      <aside aria-label="Admin sidebar" className={`ti-surface-dark fixed inset-y-0 left-0 z-30 hidden flex-col border-r border-white/10 text-white transition-[width] duration-200 motion-reduce:transition-none lg:flex ${compact ? "w-[4.5rem]" : "w-64"}`}>
+      <aside aria-label="Admin sidebar" className={`fixed inset-y-0 left-0 z-30 hidden flex-col border-r border-line bg-surface text-text transition-[width] duration-200 motion-reduce:transition-none lg:flex ${compact ? "w-[4.5rem]" : "w-64"}`}>
         <div className={`flex pb-3 pt-4 ${compact ? "flex-col items-center gap-2 px-2" : "items-center justify-between px-5"}`}>
-          <Link href="/admin" aria-label={compact ? "Fixit admin home" : undefined} className="inline-flex min-h-10 items-center gap-2 text-white">{compact ? <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5" fill="none" stroke="currentColor" strokeWidth="1.5" /><path d="M12 6.5v11M6.5 12h11" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" /></svg> : <><Logo /><span className="text-sm text-on-dark-2">Staff</span></>}</Link>
+          <Link href="/admin" aria-label={compact ? "Fixit admin home" : undefined} className="inline-flex min-h-10 items-center gap-2">{compact ? <Logo className="!text-[1rem]" /> : <><Logo /><span className="font-mono text-[0.6875rem] uppercase tracking-[0.08em] text-muted">Staff</span></>}</Link>
           <button type="button" onClick={() => setPrefs({ ...prefs, compact: !compact })} aria-pressed={compact} aria-label={compact ? "Expand sidebar" : "Collapse sidebar to icons"}
-            className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-[var(--radius-sm)] text-on-dark-2 hover:bg-white/8 hover:text-white">
+            className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-[var(--radius-sm)] text-muted hover:bg-raised hover:text-text">
             <Glyph d={compact ? "m9 6 6 6-6 6" : "m15 6-6 6 6 6"} size={18} />
           </button>
         </div>
         <nav aria-label="Admin" className={`min-h-0 flex-1 overflow-y-auto pb-4 ${compact ? "px-2" : "px-3"}`} onScroll={() => setTip(null)}>
-          <Groups items={items} path={path} tone="dark" compact={compact} closed={prefs.closed} toggle={toggleGroup} onTip={setTip} />
+          <Groups items={items} path={path} compact={compact} closed={prefs.closed} toggle={toggleGroup} onTip={setTip} />
         </nav>
-        <div className={`border-t border-white/10 text-sm ${compact ? "p-2" : "p-4"}`}>
-          {!compact && <p className="truncate text-on-dark-2">{userLabel}</p>}
+        <div className={`border-t border-line text-sm ${compact ? "p-2" : "p-4"}`}>
+          {!compact && <p className="truncate text-muted">{userLabel}</p>}
           <div className={`mt-2 flex items-center ${compact ? "flex-col gap-1" : "justify-between"}`}>
-            <Link href="/" className="inline-flex min-h-11 items-center font-semibold hover:text-cyan" title="View store">{compact ? <Glyph d="M3 11l9-8 9 8M5 10v10h14V10" size={20} /> : "View store"}{compact && <span className="sr-only">View store</span>}</Link>
-            <span className="[&_button]:min-h-11 [&_button]:font-semibold [&_button:hover]:text-cyan">{signOut}</span>
+            <Link href="/" className="inline-flex min-h-11 items-center font-semibold underline-offset-4 hover:underline" title="View store">{compact ? <Glyph d="M3 11l9-8 9 8M5 10v10h14V10" size={20} /> : "View store"}{compact && <span className="sr-only">View store</span>}</Link>
+            <span className="[&_button]:min-h-11 [&_button]:font-semibold [&_button]:text-muted [&_button:hover]:text-text">{signOut}</span>
           </div>
         </div>
       </aside>
 
       {compact && tip && <span role="tooltip" className="pointer-events-none fixed left-[4.75rem] z-50 hidden -translate-y-1/2 whitespace-nowrap rounded-[var(--radius-sm)] bg-ink px-2.5 py-1.5 text-xs font-semibold text-white shadow-lg lg:block" style={{ top: tip.top }}>{tip.label}</span>}
 
-      <header className="glass-nav sticky top-0 z-30 bg-ink/95 text-white lg:hidden" style={{ paddingTop: "var(--safe-top)" }}>
+      <header className="site-bar sticky top-0 z-30 lg:hidden" style={{ paddingTop: "var(--safe-top)" }}>
         <div className="container-x flex h-14 items-center gap-2">
-          <button type="button" onClick={() => setOpenOn(path)} aria-label="Open admin menu" className="-ml-2 inline-flex min-h-11 min-w-11 items-center justify-center rounded-full hover:bg-white/10">
+          <button type="button" onClick={() => setOpenOn(path)} aria-label="Open admin menu" className="-ml-2 inline-flex min-h-11 min-w-11 items-center justify-center rounded-[var(--radius-sm)] hover:bg-raised">
             <Glyph d="M4 7h16M4 12h16M4 17h16" />
           </button>
-          <Link href="/admin" className="inline-flex items-center gap-2"><Logo /><span className="text-sm text-on-dark-2">Staff</span></Link>
-          <Link href="/" className="btn btn-glass ml-auto !min-h-10 !px-3.5 text-sm">View store</Link>
+          <Link href="/admin" className="inline-flex items-center gap-2"><Logo /><span className="font-mono text-[0.6875rem] uppercase tracking-[0.08em] text-muted">Staff</span></Link>
+          <Link href="/" className="btn btn-ti ml-auto !min-h-10 !px-3.5 text-sm">View store</Link>
         </div>
       </header>
 
       <Sheet side="left" open={menu} onOpenChange={(o) => setOpenOn(o ? path : null)} title="Admin menu" hideTitle>
-        <p className="flex items-center gap-2"><Logo /><span className="text-sm text-muted">Staff</span></p>
+        <p className="flex items-center gap-2"><Logo /><span className="font-mono text-[0.6875rem] uppercase tracking-[0.08em] text-muted">Staff</span></p>
         <p className="mt-1 truncate text-xs text-muted">{userLabel}</p>
-        <nav aria-label="Admin menu" className="mt-4"><Groups items={items} path={path} tone="light" closed={prefs.closed} toggle={toggleGroup} /></nav>
+        <nav aria-label="Admin menu" className="mt-4"><Groups items={items} path={path} closed={prefs.closed} toggle={toggleGroup} /></nav>
         <div className="mt-5 flex items-center justify-between border-t border-line pt-3 text-sm">
-          <Link href="/" className="inline-flex min-h-11 items-center font-semibold text-accent">View store</Link>
+          <Link href="/" className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">View store</Link>
           <span className="[&_button]:min-h-11 [&_button]:font-semibold">{signOut}</span>
         </div>
       </Sheet>
 
       <main id="admin-main" className="container-x py-5 pb-[calc(5.5rem+var(--safe-bottom))] sm:py-6 lg:pb-10">{children}</main>
 
-      <nav aria-label="Admin quick tabs" className="glass-nav fixed inset-x-0 bottom-0 z-30 bg-ink/95 text-white lg:hidden" style={{ paddingBottom: "var(--safe-bottom)" }}>
+      <nav aria-label="Admin quick tabs" className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface lg:hidden" style={{ paddingBottom: "var(--safe-bottom)" }}>
         <ul className="mx-auto grid max-w-xl grid-cols-5">
           {tabs.map((t) => {
             const on = isActive(path, t.href);
             return (
               <li key={t.href}>
-                <Link href={t.href} aria-current={on ? "page" : undefined} className={`relative flex min-h-14 flex-col items-center justify-center gap-0.5 text-xs font-medium ${on ? "text-cyan" : "text-on-dark-2"}`}>
+                <Link href={t.href} aria-current={on ? "page" : undefined} className={`relative flex min-h-14 flex-col items-center justify-center gap-0.5 text-xs ${on ? "font-semibold text-text shadow-[inset_0_2px_0_var(--color-ink)]" : "font-medium text-muted"}`}>
                   <Glyph d={ICON[t.href] ?? ICON["/admin"]} />
                   {t.label}
-                  {t.badge ? <span className="absolute right-[calc(50%-1.5rem)] top-1.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-accent px-1 text-[0.625rem] font-bold text-white" aria-label={`${t.badge} waiting`}>{t.badge > 99 ? "99+" : t.badge}</span> : null}
+                  {t.badge ? <span className="absolute right-[calc(50%-1.5rem)] top-1.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-amber px-1 font-mono text-[0.625rem] font-medium text-ink" aria-label={`${t.badge} waiting`}>{t.badge > 99 ? "99+" : t.badge}</span> : null}
                 </Link>
               </li>
             );
           })}
           <li>
-            <button type="button" onClick={() => setOpenOn(path)} className="flex min-h-14 w-full flex-col items-center justify-center gap-0.5 text-xs font-medium text-on-dark-2">
+            <button type="button" onClick={() => setOpenOn(path)} className="flex min-h-14 w-full flex-col items-center justify-center gap-0.5 text-xs font-medium text-muted">
               <Glyph d="M5 12h.01M12 12h.01M19 12h.01" />
               More
             </button>

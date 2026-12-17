@@ -10,7 +10,7 @@ export function MoreLines({ children, initial = 4, label = "Add another item" }:
     <>
       {rows.map((r, i) => <div key={i} className={i >= shown ? "hidden" : "contents"}>{r}</div>)}
       {shown < rows.length && (
-        <button type="button" onClick={() => setShown((s) => Math.min(rows.length, s + 1))} className="min-h-11 rounded-[var(--radius-sm)] border border-dashed border-line px-4 text-sm font-semibold text-accent">
+        <button type="button" onClick={() => setShown((s) => Math.min(rows.length, s + 1))} className="min-h-11 rounded-[var(--radius-sm)] border border-dashed border-line-strong px-4 text-sm font-semibold text-text hover:border-ink">
           + {label} ({rows.length - shown} more allowed)
         </button>
       )}

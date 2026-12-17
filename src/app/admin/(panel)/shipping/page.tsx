@@ -15,18 +15,18 @@ export default async function ShippingAdmin({ searchParams }: { searchParams: Pr
   const rows = zones.length + 3;
   return (
     <div className="max-w-4xl">
-      <h1 className="text-2xl font-semibold">Delivery settings</h1>
+      <h1 className="text-[1.75rem] font-semibold sm:text-[2rem]">Delivery settings</h1>
       <p className="mt-1 text-sm text-muted">Fees and delivery times customers see at checkout.</p>
-      {cfg && <p className="mt-2 rounded-[var(--radius-sm)] border border-line bg-accent-soft p-3 text-sm" data-testid="fallback"><strong>Other cities:</strong> {cfg.unlistedCity === "not_serviceable" ? "we do not deliver there." : "we accept the order and agree the delivery fee with the customer first."}</p>}
+      {cfg && <p className="mt-2 rounded-[var(--radius-sm)] border border-line bg-raised p-3 text-sm" data-testid="fallback"><strong>Other cities:</strong> {cfg.unlistedCity === "not_serviceable" ? "we do not deliver there." : "we accept the order and agree the delivery fee with the customer first."}</p>}
       <details className="mt-2 text-sm text-muted"><summary className="cursor-pointer font-semibold text-ink">Help</summary><p className="mt-2">Each city can be in one active zone only. Clear a zone&apos;s name to delete it; its cities then follow the &ldquo;other cities&rdquo; rule. Switching a zone off keeps it saved. No courier system is connected, so staff enter courier and tracking details on each order.</p></details>
-      {!cfg && <p role="alert" className="mt-3 rounded-[var(--radius-sm)] bg-amber-50 p-3 text-sm text-warn">No delivery zones are configured, so customers cannot place orders yet.</p>}
+      {!cfg && <p role="alert" className="mt-3 rounded-[var(--radius-sm)] bg-amber-pale p-3 text-sm text-[var(--tag-ink)]">No delivery zones are configured, so customers cannot place orders yet.</p>}
       <div className="mt-4"><Banner ok={sp.ok} error={sp.error} /></div>
       <KeepForm action={saveShippingAction} className="space-y-4">
         <input type="hidden" name="rows" value={rows} />
         {Array.from({ length: rows }, (_, i) => {
           const z = zones[i];
           return (
-            <fieldset key={i} className={`grid gap-3 rounded-[var(--radius-md)] border border-line bg-surface p-4 sm:grid-cols-2 ${z?.active === false ? "opacity-70" : ""}`}>
+            <fieldset key={i} className={`grid gap-3 border border-line bg-surface p-4 sm:grid-cols-2 ${z?.active === false ? "opacity-70" : ""}`}>
               <legend className="px-1 text-sm font-bold">{z ? `Zone ${i + 1}` : "New zone (optional)"}</legend>
               <input type="hidden" name={`z${i}_id`} value={z?.id ?? ""} />
               <div><label htmlFor={`z${i}_label`} className="text-sm font-semibold">Zone name</label><input id={`z${i}_label`} name={`z${i}_label`} defaultValue={z?.label ?? ""} className={inputCls} /></div>
@@ -45,7 +45,7 @@ export default async function ShippingAdmin({ searchParams }: { searchParams: Pr
             </fieldset>
           );
         })}
-        <fieldset className="rounded-[var(--radius-md)] border border-line bg-surface p-4">
+        <fieldset className="border border-line bg-surface p-4">
           <legend className="px-1 text-sm font-bold">Cities not listed above</legend>
           <label className="flex min-h-11 items-center gap-3 text-sm"><input type="radio" name="unlistedCity" value="manual_confirmation" defaultChecked={(cfg?.unlistedCity ?? "manual_confirmation") === "manual_confirmation"} className="h-5 w-5" /> Accept the order and confirm the delivery fee with the customer first</label>
           <label className="flex min-h-11 items-center gap-3 text-sm"><input type="radio" name="unlistedCity" value="not_serviceable" defaultChecked={cfg?.unlistedCity === "not_serviceable"} className="h-5 w-5" /> Do not deliver there</label>

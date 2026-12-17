@@ -140,9 +140,9 @@ export default function CheckoutPage() {
   return (
     <div className="container-x has-purchase-bar py-6 sm:py-8 lg:pb-8">
       <title>Checkout | Fixit</title>
-      <h1 className="text-2xl font-semibold">Checkout</h1>
+      <h1 className="page-title">Checkout</h1>
       <Steps current={2} />
-      {error && <p role="alert" className="mt-4 rounded-[var(--radius-sm)] bg-red-50 p-3 text-sm font-semibold text-danger">{error.message}</p>}
+      {error && <p role="alert" className="mt-4 rounded-[var(--radius-sm)] bg-[#fbe9e5] p-3 text-sm font-semibold text-danger">{error.message}</p>}
 
       <form onSubmit={onSubmit} className="group/form mt-6 grid gap-8 lg:grid-cols-[1fr_360px]" noValidate>
         <div className="space-y-4">

@@ -45,7 +45,7 @@ export default async function PoliciesAdmin({ searchParams }: { searchParams: Pr
   const used = new Map(usage.map((u) => [u.id, u.n]));
   return (
     <div className="max-w-4xl pb-16">
-      <h1 className="text-2xl font-semibold">Return and warranty policies</h1>
+      <h1 className="text-[1.75rem] font-semibold sm:text-[2rem]">Return and warranty policies</h1>
       <p className="mt-1 text-sm text-muted">Write your policies here, then choose which one applies on each product (Inventory tab). Customers see the chosen policy on the product page and on the Returns and Warranty pages.</p>
       <div className="mt-4"><Banner ok={sp.ok} error={sp.error} /></div>
 
@@ -56,12 +56,12 @@ export default async function PoliciesAdmin({ searchParams }: { searchParams: Pr
             <h2 id={`h-${kind}`} className="text-xl font-bold">{COPY[kind].title}</h2>
             <p className="mt-1 text-sm text-muted">{COPY[kind].help}</p>
             <div className="mt-3 space-y-3">
-              {list.length === 0 && <p className="rounded-[var(--radius-md)] border border-line bg-surface p-4 text-sm text-muted">No {COPY[kind].one} yet. Add your first one below.</p>}
+              {list.length === 0 && <p className="border border-line bg-surface p-4 text-sm text-muted">No {COPY[kind].one} yet. Add your first one below.</p>}
               {list.map((p) => (
-                <details key={p.id} className="rounded-[var(--radius-md)] border border-line bg-surface">
+                <details key={p.id} className="border border-line bg-surface">
                   <summary className="flex min-h-12 cursor-pointer flex-wrap items-center gap-2 px-4 py-2 font-semibold">
                     {p.name}
-                    {p.isDefault && <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-bold text-ok">Default</span>}
+                    {p.isDefault && <span className="rounded-full bg-green-pale px-2 py-0.5 text-xs font-bold text-ok">Default</span>}
                     <span className="text-xs font-normal text-muted">{used.get(p.id) ?? 0} product(s)</span>
                   </summary>
                   <div className="space-y-3 border-t border-line p-4">
@@ -71,7 +71,7 @@ export default async function PoliciesAdmin({ searchParams }: { searchParams: Pr
                 </details>
               ))}
             </div>
-            <div className="mt-4 rounded-[var(--radius-md)] border border-line bg-surface p-4">
+            <div className="mt-4 border border-line bg-surface p-4">
               <h3 className="font-bold">Add a {COPY[kind].one}</h3>
               <div className="mt-3"><PolicyForm kind={kind} /></div>
             </div>

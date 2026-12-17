@@ -19,7 +19,7 @@ export default async function AccountOrderPage({ params }: { params: Promise<{ n
   return (
     <>
       <AccountNav name={me.name} current="/account" />
-      <p className="mb-3 text-sm"><Link href="/account" className="font-semibold text-accent underline">← All orders</Link></p>
+      <p className="mb-3 text-sm"><Link href="/account" className="font-semibold underline underline-offset-4">← All orders</Link></p>
       <OrderDetails order={order} payHint />
     </>
   );

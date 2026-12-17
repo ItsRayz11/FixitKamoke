@@ -25,12 +25,12 @@ export default function ComparePage() {
   return (
     <div className="container-x py-6 sm:py-8">
       <title>Compare products | Fixit</title>
-      <h1 className="text-2xl font-semibold">Compare products</h1>
+      <h1 className="page-title">Compare products</h1>
       {shown === null && <div className="skeleton mt-6 h-40" aria-busy="true" />}
       {shown && shown.length === 0 && (
         <p className="mt-6 rounded-[var(--radius-md)] border border-dashed border-line bg-surface p-8 text-center text-muted">
           Nothing to compare yet. Open a product and choose “Compare with other products”.{" "}
-          <Link href="/shop" className="font-semibold text-accent underline">Browse the shop</Link>
+          <Link href="/shop" className="font-semibold underline underline-offset-4">Browse the shop</Link>
         </p>
       )}
       {shown && shown.length > 0 && (

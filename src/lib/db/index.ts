@@ -66,6 +66,14 @@ export function getDb(): Promise<Db> {
     const url = process.env.DATABASE_URL;
     if (url) return createPostgresDb(url);
     if (process.env.NODE_ENV === "production") {
+      // Public pages are prerendered during `next build`. A build with no database (a local check of the build) renders them
+      // from an empty throwaway database; they refill from the real one on their first timed refresh (at most an hour, see the shop layout). Never at run time.
+      if (process.env.NEXT_PHASE === "phase-production-build") {
+        console.warn("[db] DATABASE_URL is not set: prerendering public pages from an empty in-memory database.");
+        const db = await createPgliteDb();
+        await migrate(db);
+        return db;
+      }
       throw new Error("DATABASE_URL is required in production");
     }
     // FIXIT_PGLITE_DIR=memory:// gives a throwaway database (used by end-to-end tests).

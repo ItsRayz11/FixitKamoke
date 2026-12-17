@@ -26,7 +26,7 @@ Findings from the providers' own pages unless noted:
 **Decision:** recommend a **paid** app host (Vercel Pro, or a small VPS/Railway Pro) and a **paid, backed-up** Postgres (Supabase Pro or Neon paid) for the live shop. Free tiers are acceptable for development and non-commercial previews only. The final choice and spend are the owner's (see LAUNCH_BLOCKERS).
 
 ## 6. Next.js 16 specifics
-`middleware.ts` is now `proxy.ts`; `cookies()`/`params`/`searchParams` are async. **Cache Components is turned off** (the scaffold enabled it): it forces every database read behind Suspense/caching, which adds risk for a database-driven store. Pages are dynamic and can be cached explicitly later. Tailwind v4 is compiled through the scaffold's `@tailwindcss/turbopack` loader rule in `next.config.ts` (removing it silently unstyles the site).
+`middleware.ts` is now `proxy.ts`; `cookies()`/`params`/`searchParams` are async. **Cache Components is turned off** (the scaffold enabled it): it forces every database read behind Suspense/caching, which adds risk for a database-driven store. Pages were dynamic at first; since decision 22 the public pages are cached explicitly (ISR). Tailwind v4 is compiled through the scaffold's `@tailwindcss/turbopack` loader rule in `next.config.ts` (removing it silently unstyles the site).
 
 ## 7. Payments
 **Decision:** cash on delivery and bank transfer are real and owner-configurable. Online gateways (JazzCash, Easypaisa, Safepay) are listed with their required credentials and are **never available** until an adapter, signed-callback verification and a passing sandbox test exist. **Rejected:** any simulated or "demo" payment path, since it could mislead customers.
@@ -94,3 +94,24 @@ A scroll-reveal that faded text in from low opacity made contrast checks fail wh
 - **Uploads go browser -> Cloudinary with a short-lived, signed ticket** (folder and file types are part of the signature; the secret never reaches the browser). Photos are still stored as links, so the "paste a link" route keeps working.
 - **360° view uses real photographs only** (no generated or interpolated frames): a customer must see the actual item. Frames belong to a finish, 8 to 72 per product, and nothing animates by itself.
 - **The website address is not editable in the admin**; it comes from the host's `SITE_URL`, and the admin shows what it currently is, with a warning while it is still a test address.
+
+## 22. Public pages are cached (ISR), and the session is read only where it is needed (December 2026)
+**Decision:** the storefront layout no longer reads the session cookie, and public pages use timed revalidation instead of `force-dynamic`. Values:
+- home, product and category pages: 15 minutes;
+- about, contact, repairs, blog, policies, robots.txt and sitemap.xml: 1 hour;
+- cart, checkout, compare, FAQ and track: static.
+
+Any admin change a shopper can see, and every placed order (stock), calls `refreshStorefront()` (`revalidatePath("/", "layout")`), so changes show at once. The header knows whether someone is signed in from a readable hint cookie (`fixit_signed_in=1`, no secret; the real session stays httpOnly). The product page loads its per-person parts (wishlist state, may this customer review) from `/api/me/product`, and only when that hint is present. Sale countdowns take the end time, not the time left, so a cached page still counts correctly.
+
+**Why:** the live site was paused (`402 DEPLOYMENT_DISABLED`) on a free Vercel plan. With every public page rendered per request, crawlers alone use up the 4 CPU-hrs/month Hobby allowance (Vercel Hobby page, checked 2026-12-17).
+
+**Stays per request, and why:**
+- `/shop`: its filters and search come from the URL. robots.txt now keeps crawlers off `/shop?…` and `/compare`.
+- account, order, payment-result and repair-status pages: each is a person's own data.
+- admin: staff only.
+
+**Estimate (approximate, not measured on Vercel):** at most about 18 pages × 96 rebuilds/day plus about 14 × 24, so about 62,000 rebuilds a month if bots hit every page all day. At an assumed 30–80 ms CPU each, that is roughly 0.5–1.4 CPU-hours a month, against 4. Re-check on the usage page 1 day and 7 days after the next deploy.
+
+**Rejected:**
+- turning on Cache Components (a larger change; see decision 6);
+- keeping `force-dynamic` with a CDN header (still a function call per request).

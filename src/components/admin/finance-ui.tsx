@@ -9,9 +9,9 @@ export const pct = (v: number | null) => (v === null ? "n/a" : `${(v * 100).toFi
 export function Stat({ label, value, note, tone, href }: { label: string; value: string; note?: string; tone?: "ok" | "danger" | "warn"; href?: string }) {
   const color = tone === "ok" ? "text-ok" : tone === "danger" ? "text-danger" : tone === "warn" ? "text-warn" : "";
   const inner = (
-    <div className="h-full rounded-[var(--radius-md)] border border-line bg-surface p-4 shadow-[var(--shadow-card)]">
-      <p className="text-xs font-semibold text-muted">{label}</p>
-      <p className={`mt-1 text-2xl font-semibold ${color}`}>{value}</p>
+    <div className="h-full border border-line bg-surface p-4">
+      <p className="font-mono text-[0.6875rem] uppercase tracking-[0.06em] text-muted">{label}</p>
+      <p className={`tabular mt-1.5 font-mono text-[1.5rem] font-medium ${color}`}>{value}</p>
       {note && <p className="mt-1 text-xs text-muted">{note}</p>}
     </div>
   );
@@ -33,7 +33,7 @@ export function Bars({ data, label }: { data: { label: string; value: number }[]
           return (
             <g key={d.label} transform={`translate(${i * (w + gap)},0)`}>
               <title>{`${d.label}: ${rs(d.value)}`}</title>
-              <rect x="0" width={w} y={d.value >= 0 ? mid - bh : mid} height={Math.max(bh, 1)} rx="3" className={d.value >= 0 ? "fill-[var(--accent,#2563eb)]" : "fill-[var(--danger,#dc2626)]"} />
+              <rect x="0" width={w} y={d.value >= 0 ? mid - bh : mid} height={Math.max(bh, 1)} rx="3" className={d.value >= 0 ? "fill-[var(--color-ink)]" : "fill-[var(--color-danger)]"} />
               <text x={w / 2} y={h + 12} textAnchor="middle" fontSize="8" fill="currentColor" fillOpacity="0.6">{d.label.slice(5)}</text>
             </g>
           );
@@ -49,7 +49,7 @@ export function DateRange({ from, to, extra }: { from: string; to: string; extra
       <label className="text-sm font-semibold">From<input type="date" name="from" defaultValue={from} className="mt-1 block h-11 rounded-[var(--radius-sm)] border border-line bg-surface px-3 text-sm" /></label>
       <label className="text-sm font-semibold">To<input type="date" name="to" defaultValue={to} className="mt-1 block h-11 rounded-[var(--radius-sm)] border border-line bg-surface px-3 text-sm" /></label>
       {extra}
-      <button className="min-h-11 rounded-[var(--radius-sm)] bg-accent px-5 text-sm font-semibold text-white">Show</button>
+      <button className="btn btn-primary !min-h-11 !px-5 text-sm">Show</button>
     </form>
   );
 }
@@ -57,7 +57,7 @@ export function DateRange({ from, to, extra }: { from: string; to: string; extra
 export function PageHead({ title, note }: { title: string; note?: string }) {
   return (
     <div className="mb-4">
-      <h1 className="text-2xl font-semibold">{title}</h1>
+      <h1 className="text-[1.75rem] font-semibold sm:text-[2rem]">{title}</h1>
       {note && <p className="mt-1 max-w-3xl text-sm text-muted">{note}</p>}
     </div>
   );

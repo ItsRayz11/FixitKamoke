@@ -1,69 +1,75 @@
 import Link from "next/link";
 import { getStore } from "@/lib/settings";
 import { site } from "@/config/site";
+import { whatsappLink } from "@/lib/whatsapp";
 import { NewsletterForm } from "./newsletter-form";
 import { Logo } from "./logo";
 
 const shop = [
   ["All products", "/shop"],
-  ["Book a repair", "/repairs"],
+  ["Get a repair quote", "/repairs"],
   ["Track an order", "/track"],
+  ["Compare", "/compare"],
   ["Buying guides", "/blog"],
 ] as const;
 
 const help = [
-  ["Shipping & delivery", "/policies/shipping"],
-  ["Returns & refunds", "/policies/returns"],
+  ["Delivery", "/policies/shipping"],
+  ["Returns and refunds", "/policies/returns"],
   ["Warranty", "/policies/warranty"],
-  ["Privacy", "/policies/privacy"],
-  ["Terms", "/policies/terms"],
-  ["FAQ", "/faq"],
+  ["Questions", "/faq"],
   ["About Fixit", "/about"],
   ["Contact", "/contact"],
 ] as const;
 
-const linkCls = "inline-flex min-h-8 items-center text-on-dark-2 transition-colors hover:text-white";
+const legal = [["Privacy", "/policies/privacy"], ["Terms", "/policies/terms"]] as const;
 
+const head = "text-xs font-semibold uppercase leading-[1.4] tracking-[0.1em] text-muted";
+const linkCls = "text-sm leading-[21px] text-text-2 transition-colors duration-500 ease-[cubic-bezier(.12,.23,.17,.99)] hover:text-text";
+
+/**
+ * From ref-227 #12, on the counter's light plastic: four plain columns, one lit sign as the only colour (the status light
+ * and "Open on WhatsApp"), a bottom line under a hairline. Its giant name is left out on purpose (a habit, not a reason).
+ */
 export async function SiteFooter() {
   const store = await getStore();
-  const socials = (Object.entries({ facebook: store.facebook, instagram: store.instagram, tiktok: store.tiktok, youtube: store.youtube }).filter(([, v]) => v)) as [string, string][];
+  const wa = whatsappLink({ kind: "general" }, store.whatsappNumber);
+  const socials = (Object.entries({ Facebook: store.facebook, Instagram: store.instagram, TikTok: store.tiktok, YouTube: store.youtube }).filter(([, v]) => v)) as [string, string][];
   return (
-    <footer className="mt-20 bg-ink text-on-dark">
-      <div className="container-x grid gap-10 py-12 md:grid-cols-[1.2fr_1fr] md:py-16">
-        <div className="max-w-md">
-          <Logo />
-          <p className="mt-4 text-on-dark-2">{site.tagline}. Accessories at exact prices, repairs that start only after you approve the quote.</p>
-          <div className="mt-8"><NewsletterForm /></div>
-        </div>
-        <div className="grid grid-cols-2 gap-8 text-sm sm:grid-cols-3">
-          <nav aria-label="Shop">
-            <p className="font-medium text-white">Shop</p>
-            <ul className="mt-3 space-y-1">
-              {shop.map(([l, h]) => <li key={h}><Link href={h} className={linkCls}>{l}</Link></li>)}
-            </ul>
-          </nav>
-          <nav aria-label="Policies">
-            <p className="font-medium text-white">Help</p>
-            <ul className="mt-3 space-y-1">
-              {help.map(([l, h]) => <li key={h}><Link href={h} className={linkCls}>{l}</Link></li>)}
-            </ul>
-          </nav>
-          <div className="col-span-2 sm:col-span-1">
-            <p className="font-medium text-white">Visit</p>
-            <p className="mt-3 leading-relaxed text-on-dark-2">{store.address ?? site.area}</p>
-            {store.openingHours && <p className="mt-2 text-on-dark-2">{store.openingHours}</p>}
-            {socials.length > 0 && (
-              <ul className="mt-4 flex flex-wrap gap-x-4 gap-y-1">
-                {socials.map(([n, u]) => (
-                  <li key={n}><a href={u} target="_blank" rel="noopener noreferrer" className={`${linkCls} capitalize underline decoration-white/30 underline-offset-4`}>{n}</a></li>
-                ))}
-              </ul>
+    <footer className="mt-24 border-t border-line bg-raised">
+      <div className="container-x flex flex-col gap-9 pb-9 pt-16 md:gap-12 md:pb-12 md:pt-24">
+        <div className="grid gap-8 sm:grid-cols-2 sm:gap-x-6 sm:gap-y-10 lg:grid-cols-4 lg:gap-8">
+          <div className="flex flex-col items-start gap-2.5">
+            <h2 className={head}>Visit</h2>
+            <p className="text-sm leading-[21px] text-text-2">{store.address ?? site.area}</p>
+            {store.openingHours && <p className="text-sm leading-[21px] text-text-2">{store.openingHours}</p>}
+            {store.mapsUrl && <a href={store.mapsUrl} target="_blank" rel="noopener noreferrer" className={`${linkCls} underline underline-offset-[3px]`}>Directions</a>}
+            {wa && (
+              <a href={wa} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex min-h-11 items-center gap-2.5 rounded-[6px] border border-ink bg-surface px-3 text-sm font-semibold transition-colors hover:bg-ink hover:text-white">
+                <span aria-hidden="true" className="lamp" data-state="ok" />Open on WhatsApp
+              </a>
             )}
           </div>
+          <nav aria-label="Shop" className="flex flex-col items-start gap-2.5">
+            <h2 className={head}>Shop</h2>
+            {shop.map(([l, h]) => <Link key={h} href={h} className={linkCls}>{l}</Link>)}
+          </nav>
+          <nav aria-label="Help" className="flex flex-col items-start gap-2.5">
+            <h2 className={head}>Help</h2>
+            {help.map(([l, h]) => <Link key={h} href={h} className={linkCls}>{l}</Link>)}
+            {socials.map(([n, u]) => <a key={n} href={u} target="_blank" rel="noopener noreferrer" className={linkCls}>{n}</a>)}
+          </nav>
+          <div>
+            <h2 className={head}>Offers by email</h2>
+            <div className="mt-2.5"><NewsletterForm /></div>
+          </div>
         </div>
-      </div>
-      <div className="border-t border-white/10">
-        <p className="container-x py-5 text-sm text-on-dark-2">© {new Date().getFullYear()} Fixit, Kamoki</p>
+        <div className="flex flex-col items-start gap-5 border-t border-line-strong pt-6 sm:flex-row sm:items-center sm:justify-between">
+          <p className="flex items-center gap-3 text-sm text-muted"><Logo className="!text-[1.1rem] text-text" /><span>© {new Date().getFullYear()} {site.tagline}</span></p>
+          <ul className="flex gap-5">
+            {legal.map(([l, h]) => <li key={h}><Link href={h} className={linkCls}>{l}</Link></li>)}
+          </ul>
+        </div>
       </div>
     </footer>
   );

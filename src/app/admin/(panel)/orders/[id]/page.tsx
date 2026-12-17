@@ -1,4 +1,6 @@
 import { ReturnGoods } from "@/components/admin/return-goods";
+import { StatusLamp } from "@/components/ui/status-lamp";
+import { orderLamp } from "@/lib/orders/lookup";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { hasRole, requireAdmin } from "@/lib/auth/session";
@@ -53,14 +55,14 @@ export default async function OrderAdmin({ params, searchParams }: { params: Pro
 
   return (
     <div className="max-w-4xl">
-      <p className="text-sm"><Link href="/admin/orders" className="text-accent">← All orders</Link></p>
-      <h1 className="mt-2 text-2xl font-semibold">{o.order_number} <span className="ml-2 text-base font-semibold text-accent">{STATUS_LABEL[o.status]}</span></h1>
+      <p className="text-sm"><Link href="/admin/orders" className="text-muted underline-offset-4 hover:text-text hover:underline">← All orders</Link></p>
+      <h1 className="mt-2 text-2xl font-semibold">{o.order_number} <StatusLamp state={orderLamp(o.status)} className="ml-3 align-middle text-base">{STATUS_LABEL[o.status]}</StatusLamp></h1>
       <div className="mt-3"><Banner ok={sp.ok} error={sp.error} /></div>
-      {nextAction && <p className="mb-4 rounded-[var(--radius-sm)] border border-line bg-accent-soft p-3 text-sm" data-testid="next-action"><strong>Next step:</strong> {nextAction}</p>}
+      {nextAction && <p className="mb-4 rounded-[var(--radius-sm)] border border-line bg-raised p-3 text-sm" data-testid="next-action"><strong>Next step:</strong> {nextAction}</p>}
       <div className="grid gap-4 md:grid-cols-2">
         <Card title="Customer" id="cust">
           <p className="mt-2 text-sm">{o.customer_name}</p>
-          <p className="text-sm">{o.phone} · <a className="text-accent underline" href={`https://wa.me/${waNumber}`} target="_blank" rel="noopener noreferrer">WhatsApp</a></p>
+          <p className="text-sm">{o.phone} · <a className="underline underline-offset-4" href={`https://wa.me/${waNumber}`} target="_blank" rel="noopener noreferrer">WhatsApp</a></p>
           {o.email && <p className="text-sm">{o.email}</p>}
           <p className="mt-2 text-sm">{o.address}{o.area ? `, ${o.area}` : ""}, {o.city}</p>
           {o.notes && <p className="mt-2 rounded bg-canvas p-2 text-sm"><strong>Note:</strong> {o.notes}</p>}
@@ -78,7 +80,7 @@ export default async function OrderAdmin({ params, searchParams }: { params: Pro
               <p className="mt-1 text-xs text-muted">Check the amount and date against your bank or wallet app before marking the payment paid.</p></div>
           )}
           {o.payment_method === "online" && o.payment_status === "paid" && <p className="mt-1 text-sm text-ok">Paid online and confirmed by the payment provider. Refunds are made in the provider&apos;s own dashboard, then mark this order refunded.</p>}
-          {o.payment_method === "online" && o.payment_status === "paid" && ["cancelled", "rejected"].includes(o.status) && <p role="alert" className="mt-1 rounded bg-amber-50 p-2 text-sm font-semibold text-warn">This order is cancelled but the customer has paid. Refund them in the provider&apos;s dashboard.</p>}
+          {o.payment_method === "online" && o.payment_status === "paid" && ["cancelled", "rejected"].includes(o.status) && <p role="alert" className="mt-1 rounded bg-amber-pale p-2 text-sm font-semibold text-warn">This order is cancelled but the customer has paid. Refund them in the provider&apos;s dashboard.</p>}
           {o.payment_method === "online" && o.payment_status !== "paid" && <p className="mt-1 text-sm text-warn">Waiting for the payment provider to confirm payment. Do not prepare this order until it shows paid.</p>}
           {o.payment_method === "cod" && o.advance_required > 0 && (
             <div className="mt-2 rounded bg-canvas p-3 text-sm" data-testid="advance-card">
@@ -145,7 +147,7 @@ export default async function OrderAdmin({ params, searchParams }: { params: Pro
             {o.refunded_amount > 0 && <div className="flex justify-between gap-3"><dt>Refunded</dt><dd className="font-semibold" data-testid="refunded">{formatPKR(o.refunded_amount)}</dd></div>}
           </dl>
           {balanceDue && (
-            <form action={balanceCollectedAction} className="mt-3 flex flex-wrap items-end gap-2 rounded bg-amber-50 p-3">
+            <form action={balanceCollectedAction} className="mt-3 flex flex-wrap items-end gap-2 rounded bg-amber-pale p-3">
               <input type="hidden" name="id" value={o.id} />
               <div className="min-w-0"><label htmlFor="amount" className="text-sm font-semibold">Cash collected on delivery (Rs.)</label><input id="amount" name="amount" inputMode="numeric" required defaultValue={String(o.total - o.advance_paid)} className={inputCls} /></div>
               <Submit>Record cash collected</Submit>
@@ -176,7 +178,7 @@ export default async function OrderAdmin({ params, searchParams }: { params: Pro
           <div className="flex justify-between text-base font-bold"><dt>Total</dt><dd>{formatPKR(o.total)}</dd></div>
         </dl>
         {o.shipping_status === "needs_confirmation" && o.status === "pending_confirmation" && (
-          <form action={setFeeAction} className="mt-3 flex flex-wrap items-end gap-2 rounded bg-amber-50 p-3">
+          <form action={setFeeAction} className="mt-3 flex flex-wrap items-end gap-2 rounded bg-amber-pale p-3">
             <input type="hidden" name="id" value={o.id} />
             <div><label htmlFor="fee" className="text-sm font-semibold">Agreed delivery fee (Rs.)</label><input id="fee" name="fee" inputMode="numeric" required className={inputCls} /></div>
             <Submit>Set fee</Submit>

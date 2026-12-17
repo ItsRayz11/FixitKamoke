@@ -9,7 +9,8 @@ import { getShippingConfig } from "@/lib/orders/create-order";
 import { formatPKR } from "@/lib/domain/money";
 import { listPolicies } from "@/lib/policies";
 
-export const dynamic = "force-dynamic";
+// Cached for everyone (ISR), refreshed at most hourly and at once after admin changes (refreshStorefront).
+export const revalidate = 3600;
 
 export function generateStaticParams() {
   return POLICIES.map((p) => ({ slug: p.slug }));
@@ -31,7 +32,7 @@ export default async function PolicyPage({ params }: { params: Promise<{ slug: s
 
   return (
     <div className="container-x max-w-3xl py-10">
-      <h1 className="text-3xl font-semibold tracking-tight">{policy.title}</h1>
+      <h1 className="page-title">{policy.title}</h1>
       {!store.policiesApproved && (
         <p role="note" className="mt-4 rounded-[var(--radius-sm)] border border-amber-300 bg-amber-50 p-3 text-sm text-warn">
           Draft: this page is waiting for the shop owner’s approval and may change.

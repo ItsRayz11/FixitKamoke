@@ -10,7 +10,7 @@ import { markdownToText } from "@/lib/markdown";
 import { NoPhoto } from "@/components/product/no-photo";
 
 export interface QuickViewProduct {
-  id: string; slug: string; name: string; brand: string | null; description: string; price: number; salePrice: number | null; saleMsLeft: number | null; stock: number;
+  id: string; slug: string; name: string; brand: string | null; description: string; price: number; salePrice: number | null; saleEndsAt: number | null; saleCountdown: boolean; stock: number;
   image: { url: string; alt: string } | null; hasFinishes: boolean;
   categoryName?: string | null; categorySlug?: string | null;
 }
@@ -27,7 +27,7 @@ export function QuickView({ p, iconOnly = false }: { p: QuickViewProduct; iconOn
         : <>Quick view<span className="sr-only">: {p.name}</span></>}
       triggerClassName={iconOnly
         ? "inline-flex h-11 w-11 items-center justify-center rounded-[var(--radius-sm)] border border-line bg-surface/95 text-text-2 shadow-[var(--shadow-card)] transition-colors hover:text-text hover:border-[#c9cdc5]"
-        : "inline-flex min-h-11 items-center rounded-[var(--radius-sm)] px-2 text-sm font-medium text-accent underline-offset-4 hover:underline"}
+        : "inline-flex min-h-11 items-center rounded-[var(--radius-sm)] px-2 text-sm font-medium underline underline-offset-4-offset-4 hover:underline"}
     >
       <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <div className="stage aspect-square min-w-0">
@@ -37,13 +37,13 @@ export function QuickView({ p, iconOnly = false }: { p: QuickViewProduct; iconOn
             : <NoPhoto categoryName={p.categoryName} categorySlug={p.categorySlug} />}
         </div>
         <div className="min-w-0 space-y-3">
-          <Price price={p.price} salePrice={p.salePrice} saleMsLeft={p.saleMsLeft} size="lg" />
-          <StockBadge stock={p.stock} />
+          <Price price={p.price} salePrice={p.salePrice} saleEndsAt={p.saleEndsAt} saleCountdown={p.saleCountdown} size="lg" />
+          <div><StockBadge stock={p.stock} /></div>
           {blurb && <p className="text-sm leading-relaxed text-text-2">{blurb}</p>}
           {p.hasFinishes
             ? <Link href={`/product/${p.slug}`} className="btn btn-primary w-full">Choose a finish</Link>
             : <AddToCartButton productId={p.id} name={p.name} disabled={p.stock <= 0} max={p.stock} compact />}
-          <Link href={`/product/${p.slug}`} className="inline-flex min-h-11 items-center text-sm font-medium text-accent underline underline-offset-4">See full details</Link>
+          <Link href={`/product/${p.slug}`} className="inline-flex min-h-11 items-center text-sm font-medium underline underline-offset-4">See full details</Link>
         </div>
       </div>
     </Sheet>

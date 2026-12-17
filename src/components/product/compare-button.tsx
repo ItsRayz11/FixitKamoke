@@ -40,7 +40,7 @@ export function CompareButton({ productId }: { productId: string }) {
   const on = ids.includes(productId);
   return (
     <div className="mt-1 flex flex-wrap items-center gap-x-4">
-      <button type="button" onClick={() => toggle(productId)} aria-pressed={on} className="inline-flex min-h-11 items-center text-sm font-semibold text-accent underline">
+      <button type="button" onClick={() => toggle(productId)} aria-pressed={on} className="inline-flex min-h-11 items-center text-sm font-semibold underline underline-offset-4">
         {on ? "Remove from comparison" : "Compare with other products"}
       </button>
       {ids.length > 0 && <Link href="/compare" className="inline-flex min-h-11 items-center text-sm font-semibold">View comparison ({ids.length})</Link>}

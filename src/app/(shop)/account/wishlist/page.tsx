@@ -18,7 +18,7 @@ export default async function WishlistPage() {
       <AccountNav name={me.name} current="/account/wishlist" />
       <h1 className="text-2xl font-semibold">Your wishlist</h1>
       {products.length === 0 ? (
-        <p className="mt-4 rounded-[var(--radius-md)] border border-dashed border-line bg-surface p-8 text-center text-muted">Nothing saved yet. Use “Save to wishlist” on a product page. <Link href="/shop" className="font-semibold text-accent underline">Browse products</Link></p>
+        <p className="mt-4 rounded-[var(--radius-md)] border border-dashed border-line bg-surface p-8 text-center text-muted">Nothing saved yet. Use “Save to wishlist” on a product page. <Link href="/shop" className="font-semibold underline underline-offset-4">Browse products</Link></p>
       ) : (
         <ul className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-3">{products.map((p) => <li key={p.id}><ProductCard product={p} /></li>)}</ul>
       )}

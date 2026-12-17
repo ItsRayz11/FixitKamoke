@@ -16,7 +16,7 @@ async function openRepair(page: Page, ref: string) {
 
 test("customer submits a repair request and sees an honest confirmation", async ({ page }) => {
   await page.goto("/repairs");
-  await expect(page.getByRole("heading", { name: "Mobile phone repair", level: 1 })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Get a repair quote", level: 1 })).toBeVisible();
   await page.getByRole("button", { name: "Send repair request" }).click();
   await expect(page.getByText("Please check the highlighted fields.")).toBeVisible();
 

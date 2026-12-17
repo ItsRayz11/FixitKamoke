@@ -17,7 +17,14 @@ export function proxy(req: NextRequest) {
       res.headers.set("Cache-Control", "no-store");
       return res;
     }
-    return NextResponse.next();
+    // Keep the readable "signed in" hint in step with the session cookie (sessions from before the hint existed, or a
+    // hint left behind after the session cookie expired). Only touches the response when the two disagree.
+    const res = NextResponse.next();
+    const session = Boolean(req.cookies.get("fixit_customer"));
+    const hint = Boolean(req.cookies.get("fixit_signed_in"));
+    if (session && !hint) res.cookies.set("fixit_signed_in", "1", { sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", maxAge: 30 * 24 * 3600 });
+    if (!session && hint) res.cookies.delete("fixit_signed_in");
+    return res;
   }
 
   const open = pathname === "/admin/login" || pathname.startsWith("/admin/login/") || pathname === "/admin/setup";

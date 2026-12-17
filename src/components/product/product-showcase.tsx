@@ -15,11 +15,11 @@ import { markdownToText } from "@/lib/markdown";
 import { NoPhoto } from "@/components/product/no-photo";
 
 export interface ShowcaseVariant {
-  id: string; slug: string; label: string; hex: string | null; price: number; salePrice: number | null; saleMsLeft: number | null; stock: number;
+  id: string; slug: string; label: string; hex: string | null; price: number; salePrice: number | null; saleEndsAt: number | null; saleCountdown: boolean; stock: number;
   images: { url: string; alt: string }[]; spin: string[];
 }
 export interface ShowcaseBase {
-  id: string; slug: string; name: string; brand: string | null; description: string; price: number; salePrice: number | null; saleMsLeft: number | null; stock: number;
+  id: string; slug: string; name: string; brand: string | null; description: string; price: number; salePrice: number | null; saleEndsAt: number | null; saleCountdown: boolean; stock: number;
   images: { url: string; alt: string }[]; spin: string[];
   categoryName?: string | null; categorySlug?: string | null;
 }
@@ -133,14 +133,14 @@ export function ProductShowcase({ base, variants, required, specsSlot, afterBuyS
         {spinOn && canSpin ? (
           <SpinViewer key={view.id} frames={frames} name={displayName(base.name, label)} />
         ) : images.length === 0 ? (
-          <div className="stage aspect-[4/5] rounded-[var(--radius-xl)] sm:aspect-square">
+          <div className="stage aspect-[4/5] sm:aspect-square">
             <NoPhoto categoryName={base.categoryName} categorySlug={base.categorySlug} label={selected ? `No photo of the ${selected.label} finish yet` : "No photo yet"} caption={selected ? `No photo of the ${selected.label} finish yet` : undefined} />
           </div>
         ) : (
-          <div className="rounded-[var(--radius-xl)]">
+          <div>
             <div
               key={`${view.id}-photo`}
-              className="stage aspect-[4/5] overflow-hidden rounded-[var(--radius-xl)] sm:aspect-square"
+              className="stage aspect-[4/5] overflow-hidden sm:aspect-square"
               onTouchStart={(e) => { touchX.current = e.touches[0]?.clientX ?? null; }}
               onTouchEnd={(e) => {
                 const x0 = touchX.current; touchX.current = null;
@@ -162,7 +162,7 @@ export function ProductShowcase({ base, variants, required, specsSlot, afterBuyS
             {images.map((im, n) => (
               <li key={im.url}>
                 <button type="button" onClick={() => setPhoto(n)} aria-label={`Show photo ${n + 1} of ${images.length}`} aria-pressed={n === photo}
-                  className={`stage block h-14 w-14 overflow-hidden rounded-[var(--radius-sm)] !border-2 sm:h-16 sm:w-16 ${n === photo ? "!border-accent" : ""}`}>
+                  className={`stage block h-14 w-14 overflow-hidden !border-2 sm:h-16 sm:w-16 ${n === photo ? "!border-ink" : ""}`}>
                   {/* eslint-disable-next-line @next/next/no-img-element -- owner-supplied remote URL */}
                   <img src={optimizeImageUrl(im.url, 160)} alt="" width={64} height={64} loading="lazy" className="h-full w-full object-contain p-1" />
                 </button>
@@ -174,15 +174,15 @@ export function ProductShowcase({ base, variants, required, specsSlot, afterBuyS
 
       <div className="mt-5 lg:mt-0">
         {/* 5: name and concise description */}
-        {base.brand && <p className="text-[0.9375rem] text-muted">{base.brand}</p>}
-        <h1 className="mt-1 text-[1.75rem] leading-[1.1] sm:text-[2.25rem]">{base.name}</h1>
+        {base.brand && <p className="font-mono text-xs uppercase tracking-[0.06em] text-muted">{base.brand}</p>}
+        <h1 className="mt-2 text-[2rem] leading-[1.02] sm:text-[2.75rem]">{base.name}</h1>
         {base.description && <p className="mt-3 max-w-prose text-[0.9375rem] leading-relaxed text-text-2">{markdownToText(base.description, 200)}</p>}
 
         {/* 6: price and verified availability */}
         <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2">
           {showFrom
-            ? <span className="tag text-2xl"><span className="text-sm font-medium">From</span>{" "}{formatPKR(lowest)}</span>
-            : <Price price={view.price} salePrice={view.salePrice} saleMsLeft={view.saleMsLeft} size="lg" tag />}
+            ? <span className="font-mono text-[2rem] font-medium leading-none tracking-[-0.03em]"><span className="mr-1.5 font-sans text-sm font-medium tracking-normal text-muted">From</span>{" "}{formatPKR(lowest)}</span>
+            : <Price price={view.price} salePrice={view.salePrice} saleEndsAt={view.saleEndsAt} saleCountdown={view.saleCountdown} size="xl" />}
           {!unselected && <StockBadge stock={view.stock} />}
         </div>
         <p className="mt-2 text-sm text-muted" aria-live="polite">
@@ -223,10 +223,10 @@ export function ProductShowcase({ base, variants, required, specsSlot, afterBuyS
 
         {/* 9: prominent add to cart */}
         <div className="mt-6 flex items-stretch gap-3">
-          <div className="btn-ti inline-flex items-center rounded-[var(--radius-sm)]" role="group" aria-label="Quantity">
-            <button type="button" className="min-h-11 w-11 text-lg" aria-label="Decrease quantity" onClick={() => setQty((q) => Math.max(1, q - 1))} disabled={disabled || unselected}>−</button>
-            <span className="tabular w-8 text-center text-sm font-medium" aria-live="polite">{Math.min(qty, Math.max(1, limit))}</span>
-            <button type="button" className="min-h-11 w-11 text-lg" aria-label="Increase quantity" onClick={() => setQty((q) => Math.min(Math.max(1, limit), q + 1))} disabled={disabled || unselected}>+</button>
+          <div className="btn-ti inline-flex min-h-12 items-center rounded-[var(--radius-sm)]" role="group" aria-label="Quantity">
+            <button type="button" className="min-h-12 w-11 text-lg" aria-label="Decrease quantity" onClick={() => setQty((q) => Math.max(1, q - 1))} disabled={disabled || unselected}>−</button>
+            <span className="tabular w-8 text-center font-mono text-sm font-medium" aria-live="polite">{Math.min(qty, Math.max(1, limit))}</span>
+            <button type="button" className="min-h-12 w-11 text-lg" aria-label="Increase quantity" onClick={() => setQty((q) => Math.min(Math.max(1, limit), q + 1))} disabled={disabled || unselected}>+</button>
           </div>
           <button ref={mainBtn} type="button" onClick={add} disabled={disabled} className={`${ctaClass} flex-1 !min-h-12`}>
             {done && <svg aria-hidden="true" className="check-pop" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>}
@@ -247,7 +247,7 @@ export function ProductShowcase({ base, variants, required, specsSlot, afterBuyS
           <div className="glass-panel mx-auto flex max-w-xl items-center gap-3 rounded-[var(--radius-lg)] p-2.5 pl-4">
             <div className="min-w-0 flex-1 leading-tight">
               <p className="truncate text-sm text-muted">{label ?? base.name}</p>
-              <p className="tabular whitespace-nowrap font-semibold">{showFrom ? `From ${formatPKR(lowest)}` : formatPKR(eff(view))}</p>
+              <p className="tabular whitespace-nowrap font-mono font-medium">{showFrom ? `From ${formatPKR(lowest)}` : formatPKR(eff(view))}</p>
             </div>
             <button type="button" onClick={add} disabled={disabled} className={`${ctaClass} !min-h-12 min-w-32 !px-4`} data-bar="true">
               {ctaText}

@@ -10,10 +10,10 @@ export default async function SubscribersAdmin() {
   const subs = await activeSubscribers(await getDb());
   return (
     <div className="max-w-3xl">
-      <h1 className="text-2xl font-semibold">Email list</h1>
+      <h1 className="text-[1.75rem] font-semibold sm:text-[2rem]">Email list</h1>
       <p className="mt-1 text-sm text-muted">People who ticked the consent box and have not unsubscribed. Customers who only placed an order are not on this list. Include each person’s unsubscribe link in every marketing email.</p>
-      <p className="mt-3 text-sm"><strong>{subs.length}</strong> active subscriber{subs.length === 1 ? "" : "s"}. {subs.length > 0 && <a href="/admin/subscribers/export" className="font-semibold text-accent underline">Download CSV</a>}</p>
-      <div className="mt-4 overflow-x-auto rounded-[var(--radius-md)] border border-line bg-surface">
+      <p className="mt-3 text-sm"><strong>{subs.length}</strong> active subscriber{subs.length === 1 ? "" : "s"}. {subs.length > 0 && <a href="/admin/subscribers/export" className="font-semibold underline underline-offset-4">Download CSV</a>}</p>
+      <div className="mt-4 overflow-x-auto border border-line bg-surface">
         <table className="w-full">
           <thead className="border-b border-line"><tr><th className={th}>Email</th><th className={th}>Consent given</th><th className={th}>Source</th></tr></thead>
           <tbody className="divide-y divide-line">

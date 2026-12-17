@@ -15,8 +15,8 @@ export function TwoFactorForm({ action }: { action: (s: FormState, f: FormData) 
         <input id="code" name="code" required autoFocus autoComplete="one-time-code" inputMode="text" spellCheck={false} autoCapitalize="characters" maxLength={14} placeholder="123 456" className={field} />
         <p className="mt-1 text-xs text-muted">Lost your phone? Type one of your recovery codes instead (each works once).</p>
       </div>
-      {state.error && <p role="alert" className="rounded-[var(--radius-sm)] bg-red-50 p-3 text-sm font-semibold text-danger">{state.error}</p>}
-      <button disabled={pending} className="min-h-12 w-full rounded-[var(--radius-sm)] bg-accent font-semibold text-white hover:bg-accent-strong disabled:bg-slate-300">{pending ? "Checking…" : "Verify and sign in"}</button>
+      {state.error && <p role="alert" className="rounded-[var(--radius-sm)] bg-[#fbe9e5] p-3 text-sm font-semibold text-danger">{state.error}</p>}
+      <button disabled={pending} className="min-h-12 w-full rounded-[var(--radius-sm)] bg-ink font-semibold text-white hover:bg-[#2a2e2a] disabled:bg-slate-300">{pending ? "Checking…" : "Verify and sign in"}</button>
     </form>
   );
 }

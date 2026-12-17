@@ -15,7 +15,7 @@ export default function TrackPage() {
   return (
     <div className="container-x max-w-xl py-10">
       <title>Track an order | Fixit</title>
-      <h1 className="text-2xl font-semibold">Track your order</h1>
+      <h1 className="page-title">Track your order</h1>
       <p className="mt-2 text-muted">Enter your order number and the mobile number you used at checkout.</p>
       <form className="mt-6 space-y-4" onSubmit={(e) => {
         e.preventDefault();
@@ -29,9 +29,9 @@ export default function TrackPage() {
       }}>
         <div><label htmlFor="order" className="font-semibold">Order number</label><input id="order" name="order" placeholder="FX-XXXXXXXXXX" required className={field} /></div>
         <div><label htmlFor="phone" className="font-semibold">Mobile number</label><input id="phone" name="phone" type="tel" inputMode="tel" required className={field} /></div>
-        <button disabled={pending} className="min-h-12 w-full rounded-[var(--radius-sm)] bg-accent font-semibold text-white hover:bg-accent-strong disabled:bg-slate-300">{pending ? "Checking…" : "Track order"}</button>
+        <button disabled={pending} className="min-h-12 w-full rounded-[var(--radius-sm)] bg-ink font-semibold text-white hover:bg-[#2a2e2a] disabled:bg-slate-300">{pending ? "Checking…" : "Track order"}</button>
       </form>
-      {msg && <p role="alert" className="mt-4 rounded-[var(--radius-sm)] bg-red-50 p-3 text-sm text-danger">{msg}</p>}
+      {msg && <p role="alert" className="mt-4 rounded-[var(--radius-sm)] bg-[#fbe9e5] p-3 text-sm text-danger">{msg}</p>}
       {order && <div className="mt-6"><OrderDetails order={order} payHint /></div>}
     </div>
   );

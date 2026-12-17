@@ -14,11 +14,11 @@ export const dynamic = "force-dynamic";
 
 type Status = "Active" | "Off" | "Setup required" | "Testing" | "Error" | "Not available";
 const TONE: Record<Status, string> = {
-  Active: "bg-emerald-50 text-ok",
+  Active: "bg-green-pale text-ok",
   Off: "bg-slate-100 text-muted",
-  "Setup required": "bg-amber-50 text-warn",
-  Testing: "bg-accent-soft text-accent",
-  Error: "bg-red-50 text-danger",
+  "Setup required": "bg-amber-pale text-warn",
+  Testing: "bg-raised text-text",
+  Error: "bg-[#fbe9e5] text-danger",
   "Not available": "bg-slate-100 text-muted",
 };
 
@@ -35,9 +35,9 @@ function Card({ id, icon, name, status, line, children, toggle }: {
   toggle?: { method: string; on: boolean; disabled?: boolean };
 }) {
   return (
-    <section aria-labelledby={`${id}-h`} id={id} className="flex min-w-0 flex-col rounded-[var(--radius-md)] border border-line bg-surface p-4" data-testid={`method-${id}`}>
+    <section aria-labelledby={`${id}-h`} id={id} className="flex min-w-0 flex-col border border-line bg-surface p-4" data-testid={`method-${id}`}>
       <div className="flex items-start gap-3">
-        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[var(--radius-sm)] bg-accent-soft text-accent"><Icon name={icon} /></span>
+        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[var(--radius-sm)] bg-raised text-text"><Icon name={icon} /></span>
         <div className="min-w-0 flex-1">
           <h2 id={`${id}-h`} className="font-bold">{name}</h2>
           <p className="mt-0.5 text-sm text-muted">{line}</p>
@@ -48,11 +48,11 @@ function Card({ id, icon, name, status, line, children, toggle }: {
         {toggle && (
           <form action={toggleMethodAction}>
             <input type="hidden" name="method" value={toggle.method} /><input type="hidden" name="on" value={toggle.on ? "0" : "1"} />
-            <button className={`min-h-11 rounded-[var(--radius-sm)] px-4 text-sm font-semibold ${toggle.on ? "border border-line bg-surface" : "bg-accent text-white hover:bg-accent-strong"}`}>{toggle.on ? "Turn off" : "Turn on"}</button>
+            <button className={`min-h-11 rounded-[var(--radius-sm)] px-4 text-sm font-semibold ${toggle.on ? "border border-line bg-surface" : "bg-ink text-white hover:bg-[#2a2e2a]"}`}>{toggle.on ? "Turn off" : "Turn on"}</button>
           </form>
         )}
       </div>
-      {children && <details className="group mt-3 border-t border-line pt-3"><summary className="cursor-pointer text-sm font-semibold text-accent">Configure</summary><div className="mt-3 min-w-0 space-y-3">{children}</div></details>}
+      {children && <details className="group mt-3 border-t border-line pt-3"><summary className="cursor-pointer text-sm font-semibold underline decoration-line-strong underline-offset-4">Configure</summary><div className="mt-3 min-w-0 space-y-3">{children}</div></details>}
     </section>
   );
 }
@@ -61,7 +61,7 @@ function ModeButton({ id, mode, children, primary }: { id: string; mode: string;
   return (
     <form action={setGatewayModeAction}>
       <input type="hidden" name="id" value={id} /><input type="hidden" name="mode" value={mode} />
-      <button className={`min-h-11 rounded-[var(--radius-sm)] px-4 text-sm font-semibold ${primary ? "bg-accent text-white hover:bg-accent-strong" : "border border-line bg-surface"}`}>{children}</button>
+      <button className={`min-h-11 rounded-[var(--radius-sm)] px-4 text-sm font-semibold ${primary ? "bg-ink text-white hover:bg-[#2a2e2a]" : "border border-line bg-surface"}`}>{children}</button>
     </form>
   );
 }
@@ -104,14 +104,14 @@ export default async function PaymentsAdmin({ searchParams }: { searchParams: Pr
   return (
     <div className="max-w-5xl space-y-5">
       <div>
-        <h1 className="text-2xl font-semibold">Payments</h1>
+        <h1 className="text-[1.75rem] font-semibold sm:text-[2rem]">Payments</h1>
         <p className="mt-1 text-sm text-muted">Choose how customers can pay.</p>
       </div>
       <Banner ok={sp.ok} error={sp.error} />
-      {local && <p role="alert" className="rounded-[var(--radius-sm)] bg-amber-50 p-3 text-sm font-semibold text-warn">The site address is {site.baseUrl}. Set SITE_URL on your host so payment links and callbacks work.</p>}
+      {local && <p role="alert" className="rounded-[var(--radius-sm)] bg-amber-pale p-3 text-sm font-semibold text-warn">The site address is {site.baseUrl}. Set SITE_URL on your host so payment links and callbacks work.</p>}
       {(manualWaiting > 0 || advanceWaiting > 0) && (
-        <p className="rounded-[var(--radius-sm)] border border-line bg-accent-soft p-3 text-sm" data-testid="waiting-note">
-          <strong>Needs checking:</strong> {manualWaiting > 0 && <>{manualWaiting} transfer{manualWaiting === 1 ? "" : "s"}</>}{manualWaiting > 0 && advanceWaiting > 0 && " and "}{advanceWaiting > 0 && <>{advanceWaiting} COD advance{advanceWaiting === 1 ? "" : "s"}</>} waiting. <Link href="/admin/orders" className="font-semibold text-accent underline">Open orders</Link>
+        <p className="rounded-[var(--radius-sm)] border border-line bg-raised p-3 text-sm" data-testid="waiting-note">
+          <strong>Needs checking:</strong> {manualWaiting > 0 && <>{manualWaiting} transfer{manualWaiting === 1 ? "" : "s"}</>}{manualWaiting > 0 && advanceWaiting > 0 && " and "}{advanceWaiting > 0 && <>{advanceWaiting} COD advance{advanceWaiting === 1 ? "" : "s"}</>} waiting. <Link href="/admin/orders" className="font-semibold underline underline-offset-4">Open orders</Link>
         </p>
       )}
 
@@ -223,7 +223,7 @@ export default async function PaymentsAdmin({ searchParams }: { searchParams: Pr
         })}
       </div>
 
-      <details className="rounded-[var(--radius-md)] border border-line bg-surface p-4">
+      <details className="border border-line bg-surface p-4">
         <summary className="cursor-pointer font-bold">Diagnostics and logs</summary>
         <div className="mt-3 space-y-4">
           {awaiting.length > 0 && (
@@ -231,14 +231,14 @@ export default async function PaymentsAdmin({ searchParams }: { searchParams: Pr
               <h2 className="text-sm font-bold">Online orders waiting for payment</h2>
               <p className="mt-1 text-sm text-muted">Stock is held for these. Cancel an abandoned order to put the items back.</p>
               <ul className="mt-2 divide-y divide-line text-sm">
-                {awaiting.map((o) => <li key={o.id} className="flex flex-wrap items-center justify-between gap-2 py-2"><Link className="font-semibold text-accent" href={`/admin/orders/${o.id}`}>{o.order_number}</Link><span>{formatPKR(o.total)} · {o.provider ?? "online"} · {fmtDate(o.created_at)}</span></li>)}
+                {awaiting.map((o) => <li key={o.id} className="flex flex-wrap items-center justify-between gap-2 py-2"><Link className="font-semibold underline decoration-line-strong underline-offset-4 hover:decoration-current" href={`/admin/orders/${o.id}`}>{o.order_number}</Link><span>{formatPKR(o.total)} · {o.provider ?? "online"} · {fmtDate(o.created_at)}</span></li>)}
               </ul>
             </div>
           )}
           <div>
             <h2 className="text-sm font-bold">What the providers have sent us</h2>
             {events.length === 0 ? <p className="mt-2 text-sm text-muted">Nothing received yet.</p> : (
-              <div className="mt-2 overflow-x-auto rounded-[var(--radius-md)] border border-line">
+              <div className="mt-2 overflow-x-auto border border-line">
                 <table className="w-full">
                   <thead className="border-b border-line"><tr><th className={th}>When</th><th className={th}>Provider</th><th className={th}>Signature</th><th className={th}>Result</th><th className={th}>Note</th></tr></thead>
                   <tbody className="divide-y divide-line">

@@ -14,7 +14,7 @@ export default function RepairTrackPage() {
   return (
     <div className="container-x max-w-xl py-10">
       <title>Check repair status | Fixit</title>
-      <h1 className="text-2xl font-semibold">Check your repair request</h1>
+      <h1 className="page-title">Check your repair request</h1>
       <p className="mt-2 text-muted">Enter your reference and the mobile number you used.</p>
       <form className="mt-6 space-y-4" onSubmit={(e) => {
         e.preventDefault();
@@ -28,9 +28,9 @@ export default function RepairTrackPage() {
       }}>
         <div><label htmlFor="reference" className="font-semibold">Reference</label><input id="reference" name="reference" placeholder="RP-XXXXXXXXXX" required className={field} /></div>
         <div><label htmlFor="phone" className="font-semibold">Mobile number</label><input id="phone" name="phone" type="tel" inputMode="tel" required className={field} /></div>
-        <button disabled={pending} className="min-h-12 w-full rounded-[var(--radius-sm)] bg-accent font-semibold text-white hover:bg-accent-strong disabled:bg-slate-300">{pending ? "Checking…" : "Check status"}</button>
+        <button disabled={pending} className="min-h-12 w-full rounded-[var(--radius-sm)] bg-ink font-semibold text-white hover:bg-[#2a2e2a] disabled:bg-slate-300">{pending ? "Checking…" : "Check status"}</button>
       </form>
-      {msg && <p role="alert" className="mt-4 rounded-[var(--radius-sm)] bg-red-50 p-3 text-sm text-danger">{msg}</p>}
+      {msg && <p role="alert" className="mt-4 rounded-[var(--radius-sm)] bg-[#fbe9e5] p-3 text-sm text-danger">{msg}</p>}
       {repair && <div className="mt-6"><RepairDetails repair={repair} /></div>}
     </div>
   );

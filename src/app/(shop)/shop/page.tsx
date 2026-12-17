@@ -33,7 +33,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
   const [categories, products] = await Promise.all([listCategories(), listProducts(filter)]);
   const active = Boolean(q || category || filter.min !== undefined || filter.max !== undefined || filter.inStock);
 
-  const input = "mt-1 h-11 w-full rounded-[var(--radius-sm)] border border-line bg-surface px-3 text-sm";
+  const input = "mt-1 h-11 w-full rounded-[var(--radius-sm)] border border-line-strong bg-surface px-3 text-sm";
   const filters = (px: string) => (
     <form action="/shop" method="get" className="space-y-4">
       <div>
@@ -63,21 +63,28 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
       </div>
       <div className="flex gap-3">
         <button className="btn btn-primary flex-1">Apply</button>
-        {active && <Link href="/shop" className="inline-flex min-h-11 items-center px-3 text-sm font-semibold text-accent">Clear</Link>}
+        {active && <Link href="/shop" className="inline-flex min-h-11 items-center px-3 text-sm font-semibold underline underline-offset-4">Clear</Link>}
       </div>
     </form>
   );
 
   return (
-    <div className="container-x py-6 sm:py-8">
+    <div className="container-x pb-6 sm:pb-8">
       <TrackView event="listing_view" />
-      <h1 className="text-2xl font-semibold">{q ? `Results for “${q}”` : "Shop all"}</h1>
+      {/* Head (ref-227 #3): a big title with its count set at the top right, a short line beside it. */}
+      <div className="flex flex-col gap-4 border-b border-line pb-7 pt-4 sm:pt-8 lg:flex-row lg:items-end lg:justify-between">
+        <div className="flex items-start gap-3">
+          <h1 className="text-[2.5rem] leading-[0.9] sm:text-[4rem] lg:text-[5rem]">{q ? <span className="block max-w-[16ch]">Results for “{q}”</span> : "Shop"}</h1>
+          <span className="font-mono text-sm font-normal text-muted max-sm:hidden" aria-hidden="true">({String(products.length).padStart(2, "0")})</span>
+        </div>
+        <p className="max-w-[22rem] text-text-2 lg:pb-1">Every product with its real numbers, its stock and its exact price. Search by phone model to see what fits.</p>
+      </div>
       {categories.length > 0 && (
-        <nav aria-label="Categories" className="-mx-4 mt-4 overflow-x-auto px-4 pb-1">
+        <nav aria-label="Categories" className="-mx-4 mt-5 overflow-x-auto px-4 pb-1">
           <ul className="flex gap-2">
-            <li><Link href="/shop" aria-current={!category ? "page" : undefined} className={`inline-flex min-h-11 items-center whitespace-nowrap rounded-full px-4 text-sm font-semibold ${!category ? "bg-ink text-white" : "ti-surface"}`}>All</Link></li>
+            <li><Link href="/shop" aria-current={!category ? "page" : undefined} className="chip">All</Link></li>
             {categories.map((c) => (
-              <li key={c.id}><Link href={`/shop?category=${c.slug}`} aria-current={category === c.slug ? "page" : undefined} className={`inline-flex min-h-11 items-center whitespace-nowrap rounded-full px-4 text-sm font-semibold ${category === c.slug ? "bg-ink text-white" : "ti-surface"}`}>{c.name}</Link></li>
+              <li key={c.id}><Link href={`/shop?category=${c.slug}`} aria-current={category === c.slug ? "page" : undefined} className="chip">{c.name}</Link></li>
             ))}
           </ul>
         </nav>
@@ -85,23 +92,23 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
       <div className="mt-6 grid gap-6 lg:grid-cols-[260px_1fr]">
         {/* Phones and tablets: filters open in an accessible bottom drawer. Desktop: always-visible sidebar. */}
         <div className="lg:hidden">
-          <Sheet title="Filters and sorting" triggerClassName="btn btn-ti w-full !justify-between" trigger={<>Filters &amp; sorting{active && <span className="rounded-full bg-accent px-2 py-0.5 text-xs text-white">on</span>}</>}>
+          <Sheet title="Filters and sorting" triggerClassName="btn btn-ti w-full !justify-between" trigger={<>Filters &amp; sorting{active && <span className="inline-flex items-center gap-2 text-xs font-medium text-muted"><span aria-hidden="true" className="lamp" />on</span>}</>}>
             {filters("m-")}
           </Sheet>
         </div>
         <aside className="hidden lg:block" aria-label="Filters">
-          <div className="sticky top-24 rounded-[var(--radius-md)] border border-line bg-surface p-4">{filters("d-")}</div>
+          <div className="sticky top-24 border border-line bg-surface p-5">{filters("d-")}</div>
         </aside>
         <section aria-label="Products">
-          <p className="text-sm text-muted" aria-live="polite">{products.length} product{products.length === 1 ? "" : "s"}</p>
+          <p className="font-mono text-xs text-muted" aria-live="polite">{products.length} product{products.length === 1 ? "" : "s"}</p>
           {products.length === 0 ? (
-            <div className="mt-4 rounded-[var(--radius-md)] border border-dashed border-line bg-surface p-10 text-center">
+            <div className="mt-4 border border-dashed border-line-strong bg-surface p-10 text-center">
               <p className="font-semibold">{active ? "No products match your search." : "No products have been added yet."}</p>
               {active && <p className="mt-1 text-sm text-muted">Try a shorter search, or clear the filters.</p>}
-              {active && <Link href="/shop" className="mt-4 inline-block font-semibold text-accent">Clear all filters</Link>}
+              {active && <Link href="/shop" className="btn btn-ti mt-5">Clear all filters</Link>}
             </div>
           ) : (
-            <ul className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-3">
+            <ul className="mt-3 grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3">
               {products.map((p) => <li key={p.id}><ProductCard product={p} /></li>)}
             </ul>
           )}

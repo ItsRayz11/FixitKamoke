@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { StatusLamp } from "@/components/ui/status-lamp";
+import { orderLamp } from "@/lib/orders/lookup";
 import { requireAdmin } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
 import { Banner, fmtDate, td, th } from "@/components/admin/ui";
@@ -19,7 +21,7 @@ export default async function OrdersAdmin({ searchParams }: { searchParams: Prom
      order by created_at desc limit 200`, [status, q]);
   return (
     <div>
-      <h1 className="text-2xl font-semibold">Orders</h1>
+      <h1 className="text-[1.75rem] font-semibold sm:text-[2rem]">Orders</h1>
       <form className="mt-4 flex flex-wrap gap-3">
         <label className="sr-only" htmlFor="q">Search orders</label>
         <input id="q" name="q" defaultValue={q} placeholder="Order number, name or phone" className="h-11 w-full rounded-[var(--radius-sm)] border border-line bg-surface px-3 text-sm sm:w-64" />
@@ -28,23 +30,23 @@ export default async function OrdersAdmin({ searchParams }: { searchParams: Prom
           <option value="">All statuses</option>
           {ORDER_STATUSES.map((s) => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}
         </select>
-        <button className="min-h-11 rounded-[var(--radius-sm)] bg-accent px-5 text-sm font-semibold text-white">Filter</button>
+        <button className="min-h-11 rounded-[var(--radius-sm)] bg-ink px-5 text-sm font-semibold text-white">Filter</button>
       </form>
       <div className="mt-4"><Banner ok={sp.ok} error={sp.error} /></div>
-      <div className="overflow-x-auto rounded-[var(--radius-md)] border border-line bg-surface">
+      <div className="overflow-x-auto border border-line bg-surface">
         <table className="w-full">
           <thead className="border-b border-line"><tr><th className={th}>Order</th><th className={th}>Customer</th><th className={th}>City</th><th className={th}>Total</th><th className={th}>Status</th><th className={th}>Placed</th></tr></thead>
           <tbody className="divide-y divide-line">
             {rows.length === 0 && <tr><td className={td} colSpan={6}>No orders found.</td></tr>}
             {rows.map((o) => (
               <tr key={o.id}>
-                <td className={td}><Link className="font-semibold text-accent" href={`/admin/orders/${o.id}`}>{o.order_number}</Link></td>
+                <td className={td}><Link className="font-semibold underline decoration-line-strong underline-offset-4 hover:decoration-current" href={`/admin/orders/${o.id}`}>{o.order_number}</Link></td>
                 <td className={td}>{o.customer_name}<br /><span className="text-xs text-muted">{o.phone}</span></td>
                 <td className={td}>{o.city}</td>
                 <td className={td}>{formatPKR(o.total)}{o.shipping_status === "needs_confirmation" && <span className="block text-xs text-warn">delivery fee TBC</span>}
                   {o.payment_method === "cod" && o.advance_required > o.advance_paid && !["cancelled", "rejected", "returned"].includes(o.status) && <span className="block text-xs text-warn" data-testid="advance-due">advance due {formatPKR(o.advance_required)}</span>}
                   {o.payment_method !== "cod" && <span className={`block text-xs ${o.payment_status === "paid" ? "text-ok" : "text-warn"}`}>{o.payment_status === "paid" ? "paid" : o.payment_status === "pending" && o.payment_method === "bank_transfer" ? "payment to check" : "awaiting payment"}</span>}</td>
-                <td className={td}>{STATUS_LABEL[o.status] ?? o.status}</td>
+                <td className={td}><StatusLamp state={orderLamp(o.status)} className="!font-normal">{STATUS_LABEL[o.status] ?? o.status}</StatusLamp></td>
                 <td className={td}>{fmtDate(o.created_at)}</td>
               </tr>
             ))}

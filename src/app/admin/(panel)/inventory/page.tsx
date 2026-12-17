@@ -26,8 +26,8 @@ export default async function InventoryAdmin({ searchParams }: { searchParams: P
   const missing = rows.filter((p) => p.unvalued_units > 0 && p.stock > 0);
   return (
     <div>
-      <h1 className="text-2xl font-semibold">Inventory</h1>
-      <p className="mt-1 text-sm text-muted">Set the exact quantity on the shelf. Customers cannot order more than this. &quot;Days left&quot; is how long it lasts at the last 30 days&apos; selling speed. Full history: Finance → Reports → Stock movements. <a className="font-semibold text-accent" href={sp.low ? "/admin/inventory" : "/admin/inventory?low=1"}>{sp.low ? "Show all" : "Show low stock only"}</a></p>
+      <h1 className="text-[1.75rem] font-semibold sm:text-[2rem]">Inventory</h1>
+      <p className="mt-1 text-sm text-muted">Set the exact quantity on the shelf. Customers cannot order more than this. &quot;Days left&quot; is how long it lasts at the last 30 days&apos; selling speed. Full history: Finance → Reports → Stock movements. <a className="font-semibold underline decoration-line-strong underline-offset-4 hover:decoration-current" href={sp.low ? "/admin/inventory" : "/admin/inventory?low=1"}>{sp.low ? "Show all" : "Show low stock only"}</a></p>
       <div className="mt-4"><Banner ok={sp.ok} error={sp.error} /></div>
       {value && (
         <p className="mb-4 text-sm text-muted">
@@ -36,7 +36,7 @@ export default async function InventoryAdmin({ searchParams }: { searchParams: P
         </p>
       )}
       {admin.role === "owner" && missing.length > 0 && (
-        <details className="mb-4 rounded-[var(--radius-md)] border border-line bg-surface p-4" open={missing.length <= 40}>
+        <details className="mb-4 border border-line bg-surface p-4" open={missing.length <= 40}>
           <summary className="cursor-pointer text-sm font-bold">Enter the cost of all existing stock at once ({missing.length} products)</summary>
           <p className="mt-2 text-xs text-muted">Type what you actually paid per unit. Leave a product empty if you do not know it; it stays &quot;cost unknown&quot; and is never guessed.</p>
           <form action={bulkOpeningCostAction} className="mt-3">
@@ -48,11 +48,11 @@ export default async function InventoryAdmin({ searchParams }: { searchParams: P
                 </label>
               ))}
             </div>
-            <button className="mt-3 min-h-11 rounded-[var(--radius-sm)] bg-accent px-5 text-sm font-semibold text-white">Save costs</button>
+            <button className="mt-3 min-h-11 rounded-[var(--radius-sm)] bg-ink px-5 text-sm font-semibold text-white">Save costs</button>
           </form>
         </details>
       )}
-      <div className="overflow-x-auto rounded-[var(--radius-md)] border border-line bg-surface">
+      <div className="overflow-x-auto border border-line bg-surface">
         <table className="w-full">
           <thead className="border-b border-line"><tr><th className={th}>Product</th><th className={th}>SKU</th><th className={th}>In stock</th><th className={th}>Sold (30 days)</th><th className={th}>Days left</th><th className={th}>Waiting for restock</th>{showCost && <th className={th}>Cost</th>}<th className={th}>Set quantity</th></tr></thead>
           <tbody className="divide-y divide-line">
@@ -65,12 +65,12 @@ export default async function InventoryAdmin({ searchParams }: { searchParams: P
                 {showCost && <td className={td}>{p.avg_cost == null ? <span className="text-warn">unknown</span> : `Rs. ${Number(p.avg_cost).toLocaleString("en-PK", { maximumFractionDigits: 2 })}`}{p.unvalued_units > 0 && p.stock > 0 && <div className="text-xs text-warn">{Math.min(p.unvalued_units, p.stock)} unit(s) of unknown cost{admin.role === "owner" && <form action={openingCostAction} className="mt-1 flex gap-1"><input type="hidden" name="id" value={p.id} /><input name="cost" inputMode="decimal" placeholder="Cost each" aria-label={`Cost of the existing ${p.name}`} className={`${inputCls} !mt-0 h-9 w-24`} /><button className="text-xs font-semibold underline">Set</button></form>}</div>}</td>}
                 <td className={td}>{cover.get(p.id)?.sold30 ?? 0}</td>
                 <td className={td}>{(() => { const c = cover.get(p.id); if (!c || c.daysLeft == null) return "—"; return <span className={c.daysLeft <= 7 ? "font-semibold text-danger" : c.daysLeft <= 14 ? "font-semibold text-warn" : ""}>{c.daysLeft}{c.suggest > 0 && <span className="block text-xs font-normal text-muted">order ~{c.suggest}</span>}</span>; })()}</td>
-                <td className={td}>{waiting[p.id] ? <span className="font-semibold text-accent">{waiting[p.id]} {waiting[p.id] === 1 ? "person" : "people"}</span> : "—"}</td>
+                <td className={td}>{waiting[p.id] ? <span className="font-semibold text-warn">{waiting[p.id]} {waiting[p.id] === 1 ? "person" : "people"}</span> : "—"}</td>
                 <td className={td}>
                   <form action={adjustStockAction} className="flex gap-2">
                     <input type="hidden" name="id" value={p.id} />
                     <input name="stock" inputMode="numeric" defaultValue={p.stock} aria-label={`Stock for ${displayName(p.name, p.variant_label)}`} className={`${inputCls} !mt-0 w-24`} />
-                    <button className="min-h-11 rounded-[var(--radius-sm)] bg-accent px-4 text-sm font-semibold text-white">Save</button>
+                    <button className="min-h-11 rounded-[var(--radius-sm)] bg-ink px-4 text-sm font-semibold text-white">Save</button>
                   </form>
                 </td>
               </tr>

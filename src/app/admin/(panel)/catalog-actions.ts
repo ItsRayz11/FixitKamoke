@@ -1,7 +1,7 @@
 "use server";
 
+import { refreshStorefront } from "@/lib/storefront-cache";
 import { z } from "zod";
-import { revalidatePath } from "next/cache";
 import { getDb } from "@/lib/db";
 import { assertAdmin } from "@/lib/auth/session";
 import { audit } from "@/lib/audit";
@@ -29,7 +29,7 @@ export async function saveCategoryAction(form: FormData) {
     flash("/admin/categories", { error: dup(e) ? "A category with that web address already exists." : "Could not save the category." });
   }
   await audit(admin.email, d.id ? "category_updated" : "category_created", "category", d.id ?? null, { name: d.name });
-  revalidatePath("/shop"); revalidatePath("/");
+  refreshStorefront();
   flash("/admin/categories", { ok: "Category saved." });
 }
 
@@ -41,6 +41,7 @@ export async function deleteCategoryAction(form: FormData) {
   if ((used[0]?.n ?? 0) > 0) flash("/admin/categories", { error: `This category still has ${used[0].n} product(s). Move them first.` });
   await db.query("delete from categories where id = $1", [id]);
   await audit(admin.email, "category_deleted", "category", id);
+  refreshStorefront();
   flash("/admin/categories", { ok: "Category deleted." });
 }
 

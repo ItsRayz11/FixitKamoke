@@ -17,7 +17,7 @@ export default async function SecurityPage({ searchParams }: { searchParams: Pro
 
   return (
     <div className="max-w-2xl">
-      <h1 className="text-2xl font-semibold">Account security</h1>
+      <h1 className="text-[1.75rem] font-semibold sm:text-[2rem]">Account security</h1>
       <p className="mt-1 text-sm text-muted">Two-step sign-in asks for a code from an authenticator app (Google Authenticator, Microsoft Authenticator, Authy, 1Password and similar) as well as your password. Customer phone numbers and addresses are behind this login, so we recommend it for everyone, especially owners.</p>
       <div className="mt-4"><Banner ok={sp.ok} error={sp.error} /></div>
 
@@ -52,7 +52,7 @@ export default async function SecurityPage({ searchParams }: { searchParams: Pro
           <ol className="mt-2 list-decimal space-y-3 pl-5 text-sm">
             <li>
               On the phone you are using now, tap{" "}
-              <a href={otpauthUri(secret, me.email)} className="font-semibold text-accent underline">Open in authenticator app</a>.
+              <a href={otpauthUri(secret, me.email)} className="font-semibold underline underline-offset-4">Open in authenticator app</a>.
               {" "}On a computer, add a new account in your app and type this key (spaces do not matter):
               <p className="mt-2 break-all rounded-[var(--radius-sm)] bg-canvas p-3 font-mono text-base tracking-wider" data-testid="totp-secret">{secret.match(/.{1,4}/g)?.join(" ")}</p>
             </li>

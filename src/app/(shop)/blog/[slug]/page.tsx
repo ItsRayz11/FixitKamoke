@@ -7,7 +7,9 @@ import { renderMarkdown } from "@/lib/markdown";
 import { site } from "@/config/site";
 import { ProductCard } from "@/components/product/product-card";
 
-export const dynamic = "force-dynamic";
+// Cached for everyone (ISR), refreshed at most hourly and at once after admin changes (refreshStorefront).
+export const revalidate = 3600;
+export async function generateStaticParams() { return []; }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const p = await getPublishedPost((await params).slug);
@@ -50,7 +52,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
     <article className="container-x max-w-3xl py-10">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <nav aria-label="Breadcrumb" className="text-sm text-muted"><Link href="/blog" className="hover:text-accent">Guides</Link> / <span aria-current="page">{post.title}</span></nav>
-      <h1 className="mt-3 text-3xl font-semibold leading-tight tracking-tight">{post.title}</h1>
+      <h1 className="page-title mt-3 max-w-[20ch]">{post.title}</h1>
       <p className="mt-2 text-sm text-muted">
         {post.author && <>By {post.author} · </>}
         {post.publishedAt && <>Published <time dateTime={post.publishedAt}>{new Date(post.publishedAt).toLocaleDateString("en-PK", { dateStyle: "long" })}</time></>}
@@ -64,8 +66,8 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
 
       <div className="mt-8 flex flex-wrap items-center gap-4 border-t border-line pt-4 text-sm">
         <span className="font-semibold">Share:</span>
-        <a className="min-h-11 font-semibold text-accent underline" target="_blank" rel="noopener noreferrer" href={`https://wa.me/?text=${text}%20${share}`}>WhatsApp</a>
-        <a className="min-h-11 font-semibold text-accent underline" target="_blank" rel="noopener noreferrer" href={`https://www.facebook.com/sharer/sharer.php?u=${share}`}>Facebook</a>
+        <a className="min-h-11 font-semibold underline underline-offset-4" target="_blank" rel="noopener noreferrer" href={`https://wa.me/?text=${text}%20${share}`}>WhatsApp</a>
+        <a className="min-h-11 font-semibold underline underline-offset-4" target="_blank" rel="noopener noreferrer" href={`https://www.facebook.com/sharer/sharer.php?u=${share}`}>Facebook</a>
       </div>
 
       {products.length > 0 && (
@@ -77,7 +79,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
       {more.length > 0 && (
         <section aria-labelledby="more" className="mt-10">
           <h2 id="more" className="text-xl font-bold">More guides</h2>
-          <ul className="mt-3 space-y-2">{more.map((m) => <li key={m.id}><Link href={`/blog/${m.slug}`} className="font-semibold text-accent underline">{m.title}</Link></li>)}</ul>
+          <ul className="mt-3 space-y-2">{more.map((m) => <li key={m.id}><Link href={`/blog/${m.slug}`} className="font-semibold underline underline-offset-4">{m.title}</Link></li>)}</ul>
         </section>
       )}
     </article>

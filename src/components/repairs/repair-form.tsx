@@ -39,7 +39,7 @@ export function RepairForm({ services, canUpload = false }: { services: string[]
         });
       }}
     >
-      {error && <p role="alert" className="rounded-[var(--radius-sm)] bg-red-50 p-3 text-sm font-semibold text-danger">{error.message}</p>}
+      {error && <p role="alert" className="rounded-[var(--radius-sm)] bg-[#fbe9e5] p-3 text-sm font-semibold text-danger">{error.message}</p>}
       <div className="grid gap-4 sm:grid-cols-2">
         <div><label htmlFor="deviceBrand" className="font-semibold">Phone brand</label><input id="deviceBrand" name="deviceBrand" required placeholder="e.g. Samsung" className={field} />{err("deviceBrand")}</div>
         <div><label htmlFor="deviceModel" className="font-semibold">Phone model</label><input id="deviceModel" name="deviceModel" required placeholder="e.g. Galaxy A54" className={field} />{err("deviceModel")}</div>
@@ -64,7 +64,7 @@ export function RepairForm({ services, canUpload = false }: { services: string[]
       </div>
       <div><label htmlFor="appointmentPreference" className="font-semibold">When can you visit? <span className="font-normal text-muted">(optional — or ask for a callback)</span></label><input id="appointmentPreference" name="appointmentPreference" placeholder="e.g. Saturday afternoon, or “call me back”" className={field} /></div>
       <p className="text-sm text-muted">Sending this form does not book a repair or promise a price, time or result. We will review it and contact you.</p>
-      <button disabled={pending} className="min-h-12 w-full rounded-[var(--radius-sm)] bg-accent px-6 font-semibold text-white hover:bg-accent-strong disabled:bg-slate-300 sm:w-auto">{pending ? "Sending…" : "Send repair request"}</button>
+      <button disabled={pending} className="min-h-12 w-full rounded-[var(--radius-sm)] bg-ink px-6 font-semibold text-white hover:bg-[#2a2e2a] disabled:bg-slate-300 sm:w-auto">{pending ? "Sending…" : "Send repair request"}</button>
     </form>
   );
 }

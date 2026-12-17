@@ -53,7 +53,7 @@ export default async function Credit({ searchParams }: { searchParams: Promise<{
                     <input name="amount" inputMode="numeric" defaultValue={i.amount - i.paid} aria-label="Amount" className={`${inputCls} !mt-0 w-24`} />
                     {i.direction === "receivable" && <PayMethodSelect className={`${selectCls} !mt-0 w-36`} label={`How ${i.party} paid`} />}
                     <select name="account" aria-label={i.direction === "receivable" ? "Received into" : "Paid from"} className={`${selectCls} !mt-0 w-32`}>{accounts.map((a) => <option key={a.id} value={a.code}>{a.name}</option>)}</select>
-                    <button className="min-h-11 rounded-[var(--radius-sm)] bg-accent px-3 text-sm font-semibold text-white">{i.direction === "receivable" ? "Received" : "Paid"}</button></form>)}</td></tr>
+                    <button className="min-h-11 rounded-[var(--radius-sm)] bg-ink px-3 text-sm font-semibold text-white">{i.direction === "receivable" ? "Received" : "Paid"}</button></form>)}</td></tr>
             ))}</tbody></table></div>
       </Card>
       {write && (

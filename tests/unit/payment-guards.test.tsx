@@ -19,17 +19,20 @@ describe("never lock the shop", () => {
   });
 });
 
+/** The visible text of rendered markup (the price sets "Rs." in its own smaller span). */
+const text = (html: string) => html.replace(/<[^>]+>/g, "");
+
 describe("Price never hides a discount that is being charged", () => {
   it("shows the regular price struck through even when the saving rounds below 1%", () => {
     const html = renderToStaticMarkup(<Price price={10000} salePrice={9999} />);
-    expect(html).toContain("Rs. 9,999");
+    expect(text(html)).toContain("Rs. 9,999");
     expect(html).toContain("line-through");
     expect(html).not.toContain("percent-off"); // no misleading "0% off" badge
   });
   it("shows the badge for a real discount and nothing for no sale", () => {
     expect(renderToStaticMarkup(<Price price={3000} salePrice={2700} />)).toContain("−10%");
     const plain = renderToStaticMarkup(<Price price={3000} salePrice={null} />);
-    expect(plain).toContain("Rs. 3,000");
+    expect(text(plain)).toContain("Rs. 3,000");
     expect(plain).not.toContain("line-through");
   });
 });

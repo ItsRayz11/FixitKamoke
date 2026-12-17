@@ -1,62 +1,78 @@
 @import "tailwindcss";
 
 /*
- * Fixit design tokens: "the repair bench".
- * Surfaces come from one neutral ramp tinted very slightly toward the green of an anti-static bench mat. Dark surfaces
- * (header, hero, footer) are the mat; light surfaces are the lit bench top. One accent, mat green, marks the primary
- * action, selection and links. The signature is the punched price tag (.tag), used only where a price is the point.
- * No hue-to-hue gradients, glows, coloured shadows or glass blur. Depth comes from surface steps and hairlines.
+ * Fixit design tokens: "the readout".
+ * Every accessory is shown the way the counter's USB power meter shows it: the numbers that matter in a small grey-green
+ * LCD beside the exact price. A repair is a reading too: a stadium-shaped status light that is amber while it waits for
+ * the customer and green once approved. The page itself is matte charger plastic: a pale neutral ground, white cards,
+ * hairlines. Three colours carry meaning and nothing else: amber = waiting / the brand's lit light, green = confirmed,
+ * LCD grey-green = a measured value. Buttons are matte ink, never the accent. No gradients, glows or coloured shadows.
  *
- * Legacy class names (glass-*, ti-*, holo-*, btn-ti, btn-glass) are kept so every page and the admin area pick up the
- * new look from here; their styles are now quiet surfaces.
+ * Legacy class names (glass-*, ti-*, holo-*, btn-ti, btn-glass, btn-light) are kept so the admin keeps working; the
+ * dark ones are now matte ink plastic instead of the old green mat.
  */
 :root {
-  /* Dark ramp: the bench mat */
-  --color-ink: #0d1513;        /* deepest: header, hero, footer */
-  --color-graphite: #142019;   /* raised dark surface */
-  --color-graphite-2: #1d2b26; /* active row / input on dark */
-  --on-dark: #edf2ef;
-  --on-dark-2: #a9b6b1;
-  --on-dark-muted: #85948e;
-  --line-dark: rgb(237 242 239 / 0.1);
+  /* Dark ramp: matte ink plastic (admin sidebar, toasts, the odd dark panel) */
+  --color-ink: #121412;
+  --color-graphite: #1b1e1b;
+  --color-graphite-2: #262a26;
+  --on-dark: #eef0ec;
+  --on-dark-2: #aeb4ad;
+  --on-dark-muted: #8b928a;
+  --line-dark: rgb(238 240 236 / 0.12);
 
-  /* Light ramp: the bench top */
-  --color-canvas: #f3f4f0;
+  /* Light ramp: the counter */
+  --color-canvas: #f4f5f2;
   --color-surface: #ffffff;
-  --color-raised: #e9ebe5;
-  --color-line: #dcdfd8;
-  --color-text: #141a18;
-  --color-text-2: #46504c;
-  --color-muted: #5b6662;
+  --color-raised: #eceee9;
+  --color-line: #dfe2dc;
+  --color-line-strong: #c7cbc3;
+  /* Edge of a field: 3:1 against the ground and the raised ground (WCAG 1.4.11). */
+  --color-field: #848a83;
+  --color-text: #121412;
+  --color-text-2: #464b46;
+  --color-muted: #5c625c;
 
-  /* Accent: mat green. 5.6:1 with white text, 5.2:1 as text on the canvas. */
-  --color-accent: #1d6b52;
-  --color-accent-strong: #155440;
-  --color-accent-soft: #e2efe8;
-  --color-accent-on-dark: #8fd6b4;
+  /* Charge amber: the lit light of the mark, "waiting for you", the sale. Bright is a fill only, never text. */
+  --amber: #f2a516;
+  --amber-2: #d18a06;
+  --amber-pale: #fdf1d8;
+  /* Accent as text and as a fill under white text: deep amber, 6.4:1 on the ground. */
+  --color-accent: #8a5300;
+  --color-accent-strong: #6e4200;
+  --color-accent-soft: #fdf1d8;
+  --color-accent-on-dark: #f6c35f;
 
-  /* Price tag paper: the signature */
-  --tag-paper: #f4ead2;
-  --tag-ink: #2a2414;
+  /* Full green: confirmed, approved, in stock. Bright is the lamp; deep is text. */
+  --green: #22a05a;
+  --green-pale: #e3f4e9;
 
-  /* Legacy names, remapped so older classes stay inside the palette */
+  /* The LCD of a readout */
+  --lcd: #dfe5d3;
+  --lcd-ink: #1d2a1c;
+  --lcd-dim: #4c5946;
+  --lcd-bezel: #c3cbb5;
+
+  /* Older names, remapped into this palette */
+  --tag-paper: var(--amber-pale);
+  --tag-ink: #3d2a05;
   --color-cyan: var(--color-accent-on-dark);
   --color-violet: var(--color-accent);
 
-  --color-ok: #1f7a45;
-  --color-warn: #a2560b;
-  --color-danger: #b42318;
+  --color-ok: #157a3f;
+  --color-warn: #8a5300;
+  --color-danger: #b3361f;
 
-  --holo: linear-gradient(var(--color-accent), var(--color-accent));
-  --stage: #f6f7f3;
+  --holo: linear-gradient(var(--color-ink), var(--color-ink));
+  --stage: #f1f2ee;
 
   --radius-sm: 10px; /* controls */
   --radius-md: 12px;
   --radius-lg: 14px; /* cards */
   --radius-xl: 18px; /* panels, sheets */
-  --shadow-card: 0 1px 2px rgb(20 26 24 / 0.05);
-  --shadow-pop: 0 10px 28px rgb(20 26 24 / 0.10), 0 1px 2px rgb(20 26 24 / 0.06);
-  --shadow-lift: 0 8px 24px rgb(20 26 24 / 0.08);
+  --shadow-card: 0 1px 2px rgb(18 20 18 / 0.05);
+  --shadow-pop: 0 12px 28px rgb(18 20 18 / 0.10), 0 1px 2px rgb(18 20 18 / 0.06);
+  --shadow-lift: 0 8px 24px rgb(18 20 18 / 0.08);
   --container: 1240px;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
@@ -75,12 +91,19 @@
   --color-canvas: var(--color-canvas);
   --color-raised: var(--color-raised);
   --color-line: var(--color-line);
+  --color-line-strong: var(--color-line-strong);
   --color-text: var(--color-text);
   --color-text-2: var(--color-text-2);
   --color-muted: var(--color-muted);
   --color-accent: var(--color-accent);
   --color-accent-strong: var(--color-accent-strong);
   --color-accent-soft: var(--color-accent-soft);
+  --color-amber: var(--amber);
+  --color-amber-pale: var(--amber-pale);
+  --color-green: var(--green);
+  --color-green-pale: var(--green-pale);
+  --color-lcd: var(--lcd);
+  --color-lcd-ink: var(--lcd-ink);
   --color-cyan: var(--color-cyan);
   --color-violet: var(--color-violet);
   --color-ok: var(--color-ok);
@@ -88,9 +111,9 @@
   --color-danger: var(--color-danger);
   --color-on-dark: var(--on-dark);
   --color-on-dark-2: var(--on-dark-2);
-  --font-sans: var(--font-plex), system-ui, sans-serif;
-  --font-display: var(--font-bricolage), var(--font-plex), system-ui, sans-serif;
-  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --font-sans: var(--font-mona), system-ui, sans-serif;
+  --font-display: var(--font-mona), system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 }
 
 html {
@@ -105,27 +128,27 @@ body {
   overflow-x: clip;
 }
 
-/* Headings use the display face. Hierarchy comes from size, not from heavy weights. In the base layer, so a heading's own
-   utilities (font-sans, font-medium, tracking-normal…) still win, as they do for every other element. */
+/* Titles: Mona Sans heavy and tight. Hierarchy comes from size and weight steps, the text stays at 400/500. In the base
+   layer, so a heading's own utilities still win. */
 @layer base {
   h1, h2, h3, .font-display {
     font-family: var(--font-display);
-    font-weight: 600;
-    letter-spacing: -0.01em;
-    font-optical-sizing: auto;
+    font-weight: 640;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
   }
-  h1 { letter-spacing: -0.025em; }
+  h1 { font-weight: 720; letter-spacing: -0.03em; }
+  p { text-wrap: pretty; }
 }
 
 .tabular { font-variant-numeric: tabular-nums; }
 
 :focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--color-ink);
   outline-offset: 2px;
   border-radius: 6px;
 }
-/* On the dark bench-mat surfaces the light accent keeps the focus ring above 3:1 (WCAG 1.4.11). */
-:is(.bg-ink, .glass-nav, .glass-panel-dark, .ti-surface-dark) :focus-visible { outline-color: var(--color-accent-on-dark); }
+:is(.bg-ink, .glass-nav, .glass-panel-dark, .ti-surface-dark) :focus-visible { outline-color: var(--on-dark); }
 
 .container-x {
   width: 100%;
@@ -136,12 +159,33 @@ body {
 @media (min-width: 640px) { .container-x { padding-inline: 24px; } }
 @media (min-width: 1024px) { .container-x { padding-inline: 32px; } }
 
-/* Retired: the glowing grid. Kept as a no-op so older markup still renders. */
 .grid-motif { background-image: none; }
+
+/* Text fields and selects show their edge at 3:1 on every ground. Unlayered on purpose, so it wins over a lighter border
+   utility on any one field; focus darkens it to ink. */
+:where(input:not([type="checkbox"], [type="radio"], [type="hidden"], [type="range"], [type="file"]), select, textarea) { border-color: var(--color-field); }
+/* Selects in the site's dress: no browser chrome, a Carbon chevron. */
+:where(select:not([multiple])) {
+  appearance: none;
+  background-color: var(--color-surface);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='%23121412'%3E%3Cpath d='M16 22 6 12l1.4-1.4 8.6 8.6 8.6-8.6L26 12z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 16px;
+  padding-right: 40px;
+}
+:where(input:not([type="checkbox"], [type="radio"], [type="hidden"], [type="range"], [type="file"]), select, textarea):hover { border-color: var(--color-muted); }
+:where(input:not([type="checkbox"], [type="radio"], [type="hidden"]), select, textarea):focus { border-color: var(--color-ink); }
 
 /* Component classes live in the components layer so Tailwind utilities can still override them (e.g. lg:static). */
 @layer components {
-/* ---------- Dark chrome (header, bars): solid, no blur ---------- */
+/* ---------- Store header: the counter's edge, light, solid ---------- */
+.site-bar {
+  background: var(--color-canvas);
+  border-bottom: 1px solid var(--color-line);
+}
+
+/* ---------- Dark chrome (admin bars): matte ink, no blur ---------- */
 .glass-nav {
   background: var(--color-ink);
   border-bottom: 1px solid var(--line-dark);
@@ -157,7 +201,7 @@ body {
   color: var(--on-dark);
 }
 
-/* ---------- Surfaces (formerly titanium) ---------- */
+/* ---------- Surfaces ---------- */
 .ti-surface {
   background: var(--color-surface);
   border: 1px solid var(--color-line);
@@ -168,7 +212,7 @@ body {
   border: 1px solid var(--line-dark);
   color: var(--on-dark);
 }
-/* Product stage: the lit bench top a product photo sits on. */
+/* Product stage: the plain light grey a product photo sits on. */
 .stage {
   position: relative;
   background: var(--stage);
@@ -176,7 +220,7 @@ body {
   isolation: isolate;
 }
 
-/* ---------- Buttons ---------- */
+/* ---------- Buttons: matte ink; a press sinks 1px ---------- */
 .btn {
   display: inline-flex;
   min-height: 44px;
@@ -186,7 +230,7 @@ body {
   border-radius: var(--radius-sm);
   border: 1px solid transparent;
   padding-inline: 18px;
-  font-weight: 500;
+  font-weight: 560;
   font-size: 0.9375rem;
   line-height: 1.2;
   text-align: center;
@@ -194,24 +238,26 @@ body {
   user-select: none;
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
-  transition: transform var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+  transition: transform var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
 }
-.btn:active:not(:disabled) { transform: scale(0.98); }
+.btn:active:not(:disabled) { transform: translateY(1px); }
 .btn:disabled { cursor: not-allowed; }
 .btn-primary {
   color: #fff;
-  background: var(--color-accent);
+  background: var(--color-ink);
+  box-shadow: inset 0 -2px 0 rgb(0 0 0 / 0.35);
 }
-.btn-primary:hover:not(:disabled) { background: var(--color-accent-strong); }
-.btn-primary:disabled { background: var(--color-raised); color: var(--color-muted); }
-/* Secondary: bench surface with a hairline. */
+.btn-primary:hover:not(:disabled) { background: #2a2e2a; }
+.btn-primary:active:not(:disabled) { box-shadow: inset 0 -1px 0 rgb(0 0 0 / 0.35); }
+.btn-primary:disabled { background: var(--color-raised); color: var(--color-muted); box-shadow: none; }
+/* Secondary: white plastic with a hairline. */
 .btn-ti {
   color: var(--color-text);
   background: var(--color-surface);
-  border: 1px solid var(--color-line);
+  border: 1px solid var(--color-line-strong);
 }
-.btn-ti:hover:not(:disabled) { background: var(--color-raised); border-color: #c9cdc5; }
-/* Primary on dark: off-white fill, dark text. */
+.btn-ti:hover:not(:disabled) { background: var(--color-raised); border-color: #b3b8af; }
+/* Primary on dark: off-white fill, ink text. */
 .btn-light {
   color: var(--color-ink);
   background: var(--on-dark);
@@ -221,13 +267,13 @@ body {
 .btn-glass {
   color: var(--on-dark);
   background: transparent;
-  border: 1px solid rgb(237 242 239 / 0.24);
+  border: 1px solid rgb(238 240 236 / 0.26);
 }
-.btn-glass:hover { background: rgb(237 242 239 / 0.08); border-color: rgb(237 242 239 / 0.4); }
-/* Confirmed state of the purchase button: a short colour flip, no layout change. */
-.btn-done { background: var(--color-ok) !important; color: #fff !important; }
+.btn-glass:hover { background: rgb(238 240 236 / 0.08); border-color: rgb(238 240 236 / 0.42); }
+/* Confirmed state of the purchase button: a short flip to green, no layout change. */
+.btn-done { background: var(--color-ok) !important; color: #fff !important; box-shadow: none !important; }
 
-/* Finish / variant swatch: a real colour chip; selection is a solid accent ring. */
+/* Finish / variant swatch: a real colour chip in a stadium; selection is an ink ring. */
 .swatch {
   position: relative;
   display: inline-flex;
@@ -235,63 +281,118 @@ body {
   min-width: 44px;
   align-items: center;
   gap: 10px;
-  border-radius: var(--radius-sm);
-  padding: 5px 14px 5px 6px;
+  border-radius: 999px;
+  padding: 5px 16px 5px 6px;
   font-size: 0.875rem;
   font-weight: 500;
   background: var(--color-surface);
-  border: 1px solid var(--color-line);
+  border: 1px solid var(--color-line-strong);
   transition: transform var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
   touch-action: manipulation;
 }
-.swatch:active { transform: scale(0.98); }
-.swatch[aria-checked="true"] { border-color: var(--color-accent); box-shadow: 0 0 0 1px var(--color-accent); }
+.swatch:active { transform: translateY(1px); }
+.swatch[aria-checked="true"] { border-color: var(--color-ink); box-shadow: 0 0 0 1px var(--color-ink); }
 .swatch[aria-disabled="true"] { opacity: 0.6; }
 .swatch-dot {
-  width: 30px; height: 30px; border-radius: 6px; flex: none;
-  border: 1px solid rgb(20 26 24 / 0.18);
+  width: 32px; height: 32px; border-radius: 999px; flex: none;
+  border: 1px solid rgb(18 20 18 / 0.18);
 }
 
-/* Retired holographic edge and text: now a hairline and plain text. */
 .holo-edge { border: 1px solid var(--color-line); background: var(--color-surface); }
 .holo-text { color: inherit; }
 
-
-/* ---------- Signature: the punched price tag ---------- */
-.tag {
-  position: relative;
+/* ---------- Signature: the readout ----------
+   A small reflective LCD set into the white plastic: grey-green glass, a bezel line, digits in Geist Mono. It holds only
+   measured values (watts, mAh, length, connector, which phones, a reference, a price when the price is the reading). */
+.lcd {
   display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 32px;
-  padding: 4px 12px 4px 26px;
-  background: var(--tag-paper);
-  color: var(--tag-ink);
-  border-radius: 4px 8px 8px 4px;
-  clip-path: polygon(10px 0, 100% 0, 100% 100%, 10px 100%, 0 50%);
+  align-items: baseline;
+  gap: 0.5em;
+  padding: 0.3em 0.6em 0.25em;
+  border-radius: 6px;
+  background: var(--lcd);
+  color: var(--lcd-ink);
+  box-shadow: inset 0 0 0 1px var(--lcd-bezel), inset 0 2px 3px rgb(29 42 28 / 0.12);
+  font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
-  font-weight: 600;
+  font-feature-settings: "zero" 1;
+  letter-spacing: 0;
 }
-/* The punched hole shows whatever the tag hangs on. */
-.tag::before {
+.lcd-dim { color: var(--lcd-dim); }
+/* A readout row: label above, value below, cells split by the bezel line. */
+.readout {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  border-radius: 8px;
+  background: var(--lcd);
+  color: var(--lcd-ink);
+  box-shadow: inset 0 0 0 1px var(--lcd-bezel), inset 0 2px 4px rgb(29 42 28 / 0.12);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+}
+.readout > * { padding: 0.55rem 0.75rem 0.5rem; min-width: 0; }
+.readout > * + * { border-left: 1px solid var(--lcd-bezel); }
+.readout dt, .readout .k { font-size: 0.6875rem; line-height: 1.2; color: var(--lcd-dim); letter-spacing: 0.02em; }
+.readout dd, .readout .v { margin-top: 0.15rem; font-size: 0.9375rem; line-height: 1.2; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* The status light: a USB-C port stadium (about 3.2 : 1) holding one lit bar. Amber = waiting for you, green = confirmed. */
+.lamp {
+  display: inline-block;
+  flex: none;
+  width: 19px; height: 6px;
+  border-radius: 999px;
+  background: var(--amber);
+  box-shadow: 0 0 0 2px var(--color-surface), 0 0 0 3px var(--color-line-strong);
+  transition: background-color 600ms var(--ease-out);
+}
+.lamp[data-state="ok"] { background: var(--green); }
+.lamp[data-state="off"] { background: var(--color-line-strong); }
+.lamp[data-state="bad"] { background: var(--color-danger); }
+
+/* Wordmark: the tittle of the last i is the lit square. */
+.mark { display: inline-flex; align-items: baseline; font-family: var(--font-display); font-weight: 760; letter-spacing: -0.035em; line-height: 1; }
+.mark-i { position: relative; }
+.mark-i::after {
   content: "";
   position: absolute;
-  left: 11px; top: 50%;
-  width: 7px; height: 7px;
-  margin-top: -3.5px;
-  border-radius: 999px;
-  background: var(--tag-hole, var(--color-canvas));
-  box-shadow: inset 0 1px 1px rgb(42 36 20 / 0.35);
+  left: 50%; top: -0.06em;
+  width: 0.2em; height: 0.2em;
+  translate: -50% 0;
+  border-radius: 0.05em;
+  background: var(--amber);
+  transition: background-color 600ms var(--ease-out);
 }
+.mark[data-state="ok"] .mark-i::after { background: var(--green); }
+
+/* Product card (ref-236 #5): a hairline frame drawn over the whole card; the add bar waits under the photo and rises on
+   hover or focus. Where there is no hover (touch), it simply sits in place. */
+.card::after { content: ""; position: absolute; inset: 0; border: 1px solid var(--color-line); pointer-events: none; transition: border-color 0.4s var(--ease-out); }
+.card:hover::after { border-color: var(--color-line-strong); }
+.card-bar .btn { min-height: 46px; }
+@media (hover: hover) and (pointer: fine) and (min-width: 640px) {
+  .card-bar { transform: translateY(calc(100% + 14px)); transition: transform 0.65s var(--ease-out); }
+  .card:hover .card-bar, .card:focus-within .card-bar { transform: none; }
+}
+
+/* Filter chip: a stadium like the port; the chosen one is filled ink. */
+.chip { display: inline-flex; min-height: 44px; align-items: center; white-space: nowrap; border-radius: 999px; padding-inline: 18px; font-size: 0.875rem; font-weight: 600; background: var(--color-surface); border: 1px solid var(--color-line-strong); transition: background-color var(--dur-base) var(--ease-out), color var(--dur-base) var(--ease-out), border-color var(--dur-base) var(--ease-out); }
+.chip:hover { border-color: var(--color-ink); }
+.chip[aria-current="page"], .chip[aria-pressed="true"] { background: var(--color-ink); border-color: var(--color-ink); color: #fff; }
 
 /* Status dot used by stock and order states */
 .dot { display: inline-block; width: 8px; height: 8px; border-radius: 999px; background: currentColor; flex: none; }
 
-.section-title { font-size: 1.375rem; line-height: 1.2; }
-@media (min-width: 768px) { .section-title { font-size: 1.75rem; } }
+/* Title of a reading or tool page: the same voice as the shop's, a step smaller. */
+.page-title { font-size: 2.25rem; line-height: 0.98; font-weight: 720; letter-spacing: -0.03em; padding-top: 0.5rem; }
+@media (min-width: 768px) { .page-title { font-size: 3.5rem; padding-top: 1.5rem; } }
+
+.section-title { font-size: 1.5rem; line-height: 1.12; }
+@media (min-width: 768px) { .section-title { font-size: 2rem; } }
 
 /* Loading skeleton. */
-.skeleton { background: linear-gradient(100deg, #e6e8e2 30%, #f1f2ee 50%, #e6e8e2 70%); background-size: 200% 100%; border-radius: var(--radius-sm); }
+.skeleton { background: linear-gradient(100deg, #e7e9e4 30%, #f1f2ee 50%, #e7e9e4 70%); background-size: 200% 100%; border-radius: var(--radius-sm); }
 @media (prefers-reduced-motion: no-preference) { .skeleton { animation: shimmer 1.4s linear infinite; } }
 @keyframes shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
 
@@ -300,7 +401,10 @@ body {
   position: fixed; inset-inline: 0; bottom: 0; z-index: 30;
   padding: 10px 16px calc(10px + var(--safe-bottom));
 }
-.has-purchase-bar { padding-bottom: calc(var(--purchase-bar-h) + var(--safe-bottom) + 12px); }
+/* The space is reserved under the whole page (footer included), so the bar never covers its last lines. */
+@media (max-width: 1023.98px) {
+  body:has(.has-purchase-bar) { padding-bottom: calc(var(--purchase-bar-h) + var(--safe-bottom)); }
+}
 
 }
 
@@ -351,6 +455,8 @@ body {
   .drop-panel[data-state="closed"] { animation: drop-out 140ms ease-in forwards; }
   .dialog-content[data-state="open"] { animation: dialog-pop 200ms var(--ease-out); }
   .dialog-content[data-state="closed"] { animation: dialog-out 140ms ease-in forwards; }
+  .menu-full[data-state="open"] { animation: overlay-in 220ms var(--ease-out); }
+  .menu-full[data-state="closed"] { animation: overlay-out 140ms ease-in forwards; }
   .bump { animation: cart-bump 380ms var(--ease-spring); }
   .check-pop { animation: check-pop 320ms var(--ease-spring); }
   .swap-fade { animation: swatch-fade 220ms var(--ease-out); }
@@ -359,30 +465,22 @@ body {
   .sheet-content { inset-inline: auto; right: 0; top: 0; bottom: 0; left: auto; max-height: none; width: 24rem; border-radius: var(--radius-lg) 0 0 var(--radius-lg); }
 }
 
-/* Scroll-triggered reveal: pure CSS, only where supported and motion is allowed. Content is fully visible otherwise. */
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .reveal { animation: reveal-in linear both; animation-timeline: view(); animation-range: entry 0% entry 35%; }
-    /* Slide only: never lower opacity, so text always keeps full contrast (accessibility). */
-    @keyframes reveal-in { from { transform: translateY(12px); } to { transform: translateY(0); } }
-    /* The repair ticket's stamp lands as the ticket scrolls into view. Decorative (aria-hidden). */
-    /* Scaled from its right edge, so the oversized starting frame never pokes past a phone screen. */
-    .stamp-in { transform-origin: 100% 50%; animation: stamp-in linear both; animation-timeline: view(); animation-range: entry 70% cover 35%; }
-    @keyframes stamp-in { from { scale: 1.6; opacity: 0; } 70% { scale: 0.96; opacity: 1; } to { scale: 1; opacity: 1; } }
-  }
+/* Reveal: a block rises 16px into place once as it enters, grids staggered 60ms (set as --i). Only when the small script
+   in <RevealScript> has marked the page (html.rv-on), so the content is always there without JS or with reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  html.rv-on .reveal:not(.is-in) { opacity: 0; transform: translateY(16px); }
+  html.rv-on .reveal { transition: opacity 0.6s var(--ease-out), transform 0.6s var(--ease-out); transition-delay: calc(var(--i, 0) * 60ms); }
 }
 
-/* Signature moment: the hero price tag settles once on its punched hole, like a tag just hung up. A damped swing, played once. */
+/* Signature moment: a readout settling. Its digits roll up once into their value (each digit column is a strip 0-9),
+   the way a meter's numbers find the reading. Only behind .rv-on, with no loop; reduced motion shows the value at rest. */
+.roll { display: inline-flex; overflow: hidden; height: 1.2em; line-height: 1.2em; vertical-align: bottom; }
+.roll > span { display: inline-block; }
+.roll .strip { display: flex; flex-direction: column; }
 @media (prefers-reduced-motion: no-preference) {
-  .tag-swing { transform-origin: 15px 50%; animation: tag-swing 1.6s var(--ease-out) 0.25s both; }
-  @keyframes tag-swing {
-    0% { rotate: -9deg; }
-    28% { rotate: 5deg; }
-    48% { rotate: -2.6deg; }
-    66% { rotate: 1.3deg; }
-    82% { rotate: -0.5deg; }
-    100% { rotate: 0deg; }
-  }
+  html.rv-on .roll .strip { transition: transform 1.1s var(--ease-out); transition-delay: calc(var(--d, 0) * 70ms + 150ms); }
+  html.rv-on .reveal:not(.is-in) .roll .strip { transform: translateY(0) !important; }
+  html.rv-on .roll-from .roll .strip { transform: translateY(0) !important; transition: none !important; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -448,7 +546,7 @@ form[aria-busy="true"] .auth-submit .auth-spinner { display: inline-block; anima
 
 /* Admin dashboard 30-day strip: hairlines between figures for 2, 3 and 6 columns. */
 /* The ranges do not overlap, so no breakpoint has to undo a narrower one's :nth-child borders (a plain reset loses on specificity). */
-.dash-strip > * { border-color: var(--color-line); }
+.dash-strip > * { border-color: var(--lcd-bezel); }
 @media (width < 40rem) {
   .dash-strip > *:nth-child(odd) { border-right-width: 1px; }
   .dash-strip > *:nth-child(-n+4) { border-bottom-width: 1px; }

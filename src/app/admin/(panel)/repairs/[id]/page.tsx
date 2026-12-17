@@ -1,4 +1,6 @@
 import { notFound } from "next/navigation";
+import { StatusLamp } from "@/components/ui/status-lamp";
+import { repairLamp } from "@/lib/domain/repair-state";
 import Link from "next/link";
 import { requireAdmin } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
@@ -28,14 +30,14 @@ export default async function RepairAdmin({ params, searchParams }: { params: Pr
   const next = nextRepairStatuses(r.status);
   return (
     <div className="max-w-3xl">
-      <p className="text-sm"><Link href="/admin/repairs" className="text-accent">← All repair requests</Link></p>
-      <h1 className="mt-2 text-2xl font-semibold">{r.reference} <span className="ml-2 text-base font-semibold text-accent">{REPAIR_LABEL[r.status]}</span></h1>
+      <p className="text-sm"><Link href="/admin/repairs" className="text-muted underline-offset-4 hover:text-text hover:underline">← All repair requests</Link></p>
+      <h1 className="mt-2 text-2xl font-semibold">{r.reference} <StatusLamp state={repairLamp(r.status, "staff")} className="ml-3 align-middle text-base">{REPAIR_LABEL[r.status]}</StatusLamp></h1>
       <div className="mt-3"><Banner ok={sp.ok} error={sp.error} /></div>
 
       <Card title="Request" id="req">
         <p className="mt-2 text-sm"><strong>{r.device_brand} {r.device_model}</strong></p>
         <p className="mt-1 whitespace-pre-wrap text-sm">{r.issue}</p>
-        <p className="mt-3 text-sm">{r.customer_name} · {r.phone} · <a className="text-accent underline" href={`https://wa.me/${r.phone.replace(/\D/g, "")}`} target="_blank" rel="noopener noreferrer">WhatsApp</a>{r.email && <> · {r.email}</>}</p>
+        <p className="mt-3 text-sm">{r.customer_name} · {r.phone} · <a className="underline underline-offset-4" href={`https://wa.me/${r.phone.replace(/\D/g, "")}`} target="_blank" rel="noopener noreferrer">WhatsApp</a>{r.email && <> · {r.email}</>}</p>
         {r.photo_urls.length > 0 && (
           <div className="mt-3" data-testid="repair-photos"><p className="text-sm font-semibold">Pictures from the customer</p>
             <ul className="mt-1 flex flex-wrap gap-3">{r.photo_urls.map((u, i) => (
@@ -47,7 +49,7 @@ export default async function RepairAdmin({ params, searchParams }: { params: Pr
         <p className="text-sm text-muted">Prefers: {r.preferred_contact}{r.appointment_preference && <> · Visit: {r.appointment_preference}</>} · Received {fmtDate(r.created_at)}</p>
       </Card>
 
-      <p className="mt-4 rounded-[var(--radius-sm)] border border-line bg-accent-soft p-3 text-sm" data-testid="repair-approval">
+      <p className="mt-4 rounded-[var(--radius-sm)] border border-line bg-raised p-3 text-sm" data-testid="repair-approval">
         {r.approved_at && r.approved_amount !== null && r.approved_amount === r.estimate_amount
           ? <><strong>Approved:</strong> Rs. {r.approved_amount.toLocaleString("en-PK")} by {r.approved_by === "customer" ? "the customer" : r.approved_by} on {fmtDate(r.approved_at)}. You can start the repair.</>
           : r.estimate_amount === null

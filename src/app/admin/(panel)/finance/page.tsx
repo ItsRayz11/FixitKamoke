@@ -58,7 +58,7 @@ export default async function FinanceOverview() {
       </div>
 
       {showProfit && pl.unknownCostUnits > 0 && (
-        <p role="status" className="mt-4 rounded-[var(--radius-sm)] bg-amber-50 p-3 text-sm font-semibold text-warn">
+        <p role="status" className="mt-4 rounded-[var(--radius-sm)] bg-amber-pale p-3 text-sm font-semibold text-warn">
           {pl.unknownCostUnits} unit(s) sold this month had no known purchase cost, so profit on them is not counted. Enter their cost on the <Link className="underline" href="/admin/inventory">Inventory</Link> page or record purchases.
         </p>
       )}
@@ -79,6 +79,7 @@ export default async function FinanceOverview() {
       </div>
 
       {showProfit && (
+        <div className="mt-6">
         <Card id="costs" title="Where the month's money went">
           <table className="mt-2 w-full text-sm"><tbody className="divide-y divide-line">
             <tr><td className="py-2">Cost of goods sold</td><td className="py-2 text-right font-semibold">{rs(pl.cogs)}</td></tr>
@@ -87,6 +88,7 @@ export default async function FinanceOverview() {
           </tbody></table>
           <p className="mt-3 text-xs text-muted">Full statement and exports: <Link className="font-semibold underline" href="/admin/finance/reports">Reports</Link>.</p>
         </Card>
+        </div>
       )}
     </div>
   );

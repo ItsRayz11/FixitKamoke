@@ -35,7 +35,7 @@ export function ConfirmButton({
               <AlertDialog.Action
                 type="button"
                 onClick={() => form.current?.requestSubmit()}
-                className={`min-h-11 rounded-[var(--radius-sm)] px-5 text-sm font-semibold text-white ${danger ? "bg-danger" : "bg-accent"}`}
+                className={`min-h-11 rounded-[var(--radius-sm)] px-5 text-sm font-semibold text-white ${danger ? "bg-danger" : "bg-ink"}`}
               >
                 {confirmLabel}
               </AlertDialog.Action>

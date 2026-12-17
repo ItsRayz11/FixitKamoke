@@ -15,7 +15,7 @@ export default async function ForgotPage({ searchParams }: { searchParams: Promi
       mode="forgot"
       title="Reset your password"
       intro="Enter your account email and we will send you a link."
-      footer={<p><Link href="/account/login" className="font-medium text-accent underline underline-offset-4">Back to sign in</Link></p>}
+      footer={<p><Link href="/account/login" className="font-medium underline underline-offset-4">Back to sign in</Link></p>}
     >
       <Msg ok={sp.ok} error={sp.error} />
       <KeepForm action={forgotAction} className="space-y-5">

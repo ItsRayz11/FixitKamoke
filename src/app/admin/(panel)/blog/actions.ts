@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { refreshStorefront } from "@/lib/storefront-cache";
 import { getDb } from "@/lib/db";
 import { assertAdmin } from "@/lib/auth/session";
 import { audit } from "@/lib/audit";
@@ -30,7 +30,7 @@ export async function savePostAction(form: FormData) {
     throw e;
   }
   await audit(admin.email, p.data!.publish ? "post_published" : "post_saved", "blog_post", savedId, { slug: p.data!.slug });
-  revalidatePath("/blog"); revalidatePath(`/blog/${p.data!.slug}`);
+  refreshStorefront(); // guides also show on product pages and the home page
   flash(`/admin/blog/${savedId}`, { ok: p.data!.publish ? "Saved and published." : "Saved as draft." });
 }
 

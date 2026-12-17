@@ -100,7 +100,7 @@ export function ProductForm({ v, categories, uploads = false, saleInfo, policies
 
   return (
     <form onSubmit={onSubmit} noValidate className="max-w-3xl pb-24">
-      {error && <p role="alert" className="mb-3 rounded-[var(--radius-sm)] bg-red-50 p-3 text-sm font-semibold text-danger">{error}</p>}
+      {error && <p role="alert" className="mb-3 rounded-[var(--radius-sm)] bg-[#fbe9e5] p-3 text-sm font-semibold text-danger">{error}</p>}
       {v.id && <input type="hidden" name="id" value={v.id} />}
       <input type="hidden" name="tab" value={tab} />
 
@@ -108,7 +108,7 @@ export function ProductForm({ v, categories, uploads = false, saleInfo, policies
         {TABS.map((t, i) => (
           <button key={t.id} type="button" role="tab" id={`tab-${t.id}`} aria-selected={tab === t.id} aria-controls={`panel-${t.id}`} tabIndex={tab === t.id ? 0 : -1}
             ref={(el) => { tabRefs.current[t.id] = el; }} onClick={() => setTab(t.id)} onKeyDown={(e) => onKey(e, i)}
-            className={`min-h-11 shrink-0 border-b-2 px-3 text-sm font-semibold transition-colors ${tab === t.id ? "border-accent text-accent" : "border-transparent text-muted hover:text-text"}`}>{t.label}</button>
+            className={`min-h-11 shrink-0 border-b-2 px-3 text-sm font-semibold transition-colors ${tab === t.id ? "border-ink text-text" : "border-transparent text-muted hover:text-text"}`}>{t.label}</button>
         ))}
       </div>
 
@@ -156,7 +156,7 @@ export function ProductForm({ v, categories, uploads = false, saleInfo, policies
           </p>
 
           {saleInfo && (
-            <section aria-label="Discount timer status" className="rounded-[var(--radius-md)] border border-line bg-surface p-4 text-sm" data-testid="sale-status">
+            <section aria-label="Discount timer status" className="border border-line bg-surface p-4 text-sm" data-testid="sale-status">
               <h3 className="font-bold">Discount and timer</h3>
               <dl className="mt-2 grid grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-x-3 gap-y-1.5">
                 <dt className="text-muted">Status</dt>
@@ -178,7 +178,7 @@ export function ProductForm({ v, categories, uploads = false, saleInfo, policies
           )}
 
           {saleInfo?.cost && (
-            <section aria-label="What this product cost" className="rounded-[var(--radius-md)] border border-line bg-surface p-4 text-sm" data-testid="cost-panel">
+            <section aria-label="What this product cost" className="border border-line bg-surface p-4 text-sm" data-testid="cost-panel">
               <h3 className="font-bold">What we bought it for</h3>
               {saleInfo.cost.avg === null ? (
                 <p className="mt-2 text-warn">No purchase cost recorded yet. Record a purchase to set it{saleInfo.cost.isOwner ? ", or set the cost of existing stock on the Inventory page" : ""}.</p>
@@ -231,7 +231,7 @@ export function ProductForm({ v, categories, uploads = false, saleInfo, policies
           </Field>
           <ImageUploader targetId="images" kind="photo" enabled={uploads} label="Upload photos from this device" />
           <ImagePreviews targetId="images" label="Photos" />
-          <fieldset className="grid gap-3 rounded-[var(--radius-md)] border border-line bg-surface p-4">
+          <fieldset className="grid gap-3 border border-line bg-surface p-4">
             <legend className="px-1 text-sm font-bold">360° turntable view (optional)</legend>
             <p className="text-xs text-muted">Real photos of this item turning, 24 to 36 frames, same camera and light.</p>
             <Field label="Turntable frame links" id="spin" hint="One https link per line, in turning order. 8 to 72 frames.">
@@ -242,7 +242,7 @@ export function ProductForm({ v, categories, uploads = false, saleInfo, policies
         </div>
 
         <div {...panel("variants")}>
-          <fieldset className="grid gap-4 rounded-[var(--radius-md)] border border-line bg-surface p-4">
+          <fieldset className="grid gap-4 border border-line bg-surface p-4">
             <legend className="px-1 text-sm font-bold">Finish / colour (optional)</legend>
             <p className="text-xs text-muted">Each finish is its own product with its own stock and photos. Give all finishes of one item the same group, and a different finish name.</p>
             <div className="grid gap-4 sm:grid-cols-3 [&>*]:min-w-0">
@@ -260,7 +260,7 @@ export function ProductForm({ v, categories, uploads = false, saleInfo, policies
         </div>
 
         <div {...panel("publishing")}>
-          <fieldset className="rounded-[var(--radius-md)] border border-line bg-surface p-4">
+          <fieldset className="border border-line bg-surface p-4">
             <legend className="px-1 text-sm font-bold">Status</legend>
             {([["draft", "Draft", "Hidden from the store. Keep working on it."], ["active", "Active", "Visible in the store and can be bought."], ["archived", "Archived", "Hidden, kept for your records."]] as const).map(([val, label, hint]) => (
               <label key={val} className="flex min-h-11 items-start gap-3 py-1 text-sm"><input type="radio" name="status" value={val} defaultChecked={v.status === val} className="mt-0.5 h-5 w-5" /><span className="min-w-0"><span className="font-semibold">{label}</span><span className="block text-xs text-muted">{hint}</span></span></label>
@@ -271,7 +271,7 @@ export function ProductForm({ v, categories, uploads = false, saleInfo, policies
 
       <div className="fixed inset-x-0 bottom-[calc(3.5rem+var(--safe-bottom))] z-20 border-t border-line bg-surface/95 px-4 py-3 backdrop-blur lg:sticky lg:bottom-0 lg:mt-6 lg:rounded-[var(--radius-md)] lg:border lg:px-4">
         <div className="mx-auto flex max-w-3xl items-center gap-3">
-          <button disabled={pending} className="min-h-11 rounded-[var(--radius-sm)] bg-accent px-6 text-sm font-semibold text-white hover:bg-accent-strong disabled:bg-slate-300">{pending ? "Saving…" : "Save product"}</button>
+          <button disabled={pending} className="min-h-11 rounded-[var(--radius-sm)] bg-ink px-6 text-sm font-semibold text-white hover:bg-[#2a2e2a] disabled:bg-slate-300">{pending ? "Saving…" : "Save product"}</button>
           <span className="text-xs text-muted">Saves every section.</span>
         </div>
       </div>

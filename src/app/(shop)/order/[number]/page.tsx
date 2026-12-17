@@ -22,9 +22,9 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
   if (!order) {
     return (
       <div className="container-x py-12 text-center">
-        <h1 className="text-2xl font-semibold">We could not open that order</h1>
+        <h1 className="page-title">We could not open that order</h1>
         <p className="mt-2 text-muted">The link may be incomplete. You can look up your order with its number and the phone number you used.</p>
-        <Link href="/track" className="mt-4 inline-block font-semibold text-accent">Track an order</Link>
+        <Link href="/track" className="btn btn-primary mt-6">Track an order</Link>
       </div>
     );
   }
@@ -37,21 +37,26 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
   const showJazz = (advanceOpen && store.jazzcashEnabled === true && !!store.jazzcashNumber) || order.paymentMethod === "jazzcash_manual";
   const showEasy = (advanceOpen && store.easypaisaEnabled === true && !!store.easypaisaNumber) || order.paymentMethod === "easypaisa_manual";
   return (
-    <div className="container-x max-w-2xl py-10">
-      <h1 className="text-2xl font-semibold">Thank you, {order.customerName.split(" ")[0]}. Your order is received.</h1>
+    <div className="container-x max-w-2xl py-8 sm:py-12">
+      {/* The ticket's head: the reference as a reading, and the light that waits (amber) until we confirm the order. */}
+      <p className="flex flex-wrap items-center gap-3">
+        <span className="lcd text-sm"><span className="lcd-dim">Order</span>{order.orderNumber}</span>
+        <span className="inline-flex items-center gap-2 text-sm font-medium text-text-2"><span aria-hidden="true" className="lamp" />Waiting for our confirmation</span>
+      </p>
+      <h1 className="page-title mt-4 !text-[2rem] sm:!text-[2.75rem]">Thank you, {order.customerName.split(" ")[0]}. Your order is received.</h1>
       <p className="mt-2 text-muted">
         This is not yet a confirmed order: we will contact you to confirm it{order.shippingStatus === "needs_confirmation" ? " and your delivery fee" : ""}.
         Save this page or your order number <strong>{order.orderNumber}</strong> to track it later.
       </p>
       <div className="mt-6"><OrderDetails order={order} /></div>
       {order.paymentMethod === "online" && order.paymentStatus !== "paid" && t && <PayNow orderNumber={order.orderNumber} token={t} failed={pay === "failed"} />}
-      {order.paymentMethod === "online" && order.paymentStatus === "paid" && <p role="status" className="mt-4 rounded-[var(--radius-md)] bg-emerald-50 p-4 text-sm font-semibold text-ok">Payment received. Thank you.</p>}
+      {order.paymentMethod === "online" && order.paymentStatus === "paid" && <p role="status" className="mt-4 bg-green-pale p-4 text-sm font-semibold text-ok">Payment received. Thank you.</p>}
       {order.paymentMethod === "cod" && order.advanceRequired > 0 && order.advancePaid >= order.advanceRequired && (
-        <p role="status" className="mt-4 rounded-[var(--radius-md)] bg-emerald-50 p-4 text-sm font-semibold text-ok">Advance received. Thank you. The rest is paid when your order is delivered.</p>
+        <p role="status" className="mt-4 bg-green-pale p-4 text-sm font-semibold text-ok">Advance received. Thank you. The rest is paid when your order is delivered.</p>
       )}
       {(advanceOpen || manual) && (
-        <section aria-labelledby="bank" className="mt-4 rounded-[var(--radius-md)] border border-line bg-surface p-5">
-          <h2 id="bank" className="font-bold">{advanceOpen ? `Pay your advance of ${formatPKR(order.advanceRequired)}` : `How to pay by ${paymentLabel(order.paymentMethod).toLowerCase()}`}</h2>
+        <section aria-labelledby="bank" className="mt-4 border border-line bg-surface p-5">
+          <h2 id="bank" className="text-lg">{advanceOpen ? `Pay your advance of ${formatPKR(order.advanceRequired)}` : `How to pay by ${paymentLabel(order.paymentMethod).toLowerCase()}`}</h2>
           {advanceOpen && <p className="mt-1 text-sm text-muted">Send the advance by bank transfer or wallet. We confirm your order after we have checked that it arrived. The remaining {formatPKR(order.total - order.advanceRequired)} is paid on delivery.</p>}
           {showBank && (hasBank ? (
             <dl className="mt-2 space-y-1 text-sm">
@@ -70,11 +75,11 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
           {t && order.paymentStatus !== "paid" && <TransferReferenceForm orderNumber={order.orderNumber} token={t} alreadySent={order.paymentStatus === "pending"} canUpload={cloudinaryConfig() !== null} receiptCount={order.receiptCount} />}
         </section>
       )}
-      <div className="mt-6 flex flex-wrap gap-4 text-sm font-semibold">
-        <Link href="/track" className="text-accent">Track this order later</Link>
-        {wa && <a href={wa} target="_blank" rel="noopener noreferrer" className="text-accent">Message us on WhatsApp</a>}
-        <Link href="/shop" className="text-accent">Continue shopping</Link>
-        <Link href="/blog" className="text-accent">Care and buying guides</Link>
+      <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 border-t border-line pt-6 text-sm font-semibold">
+        <Link href="/track" className="inline-flex min-h-11 items-center underline underline-offset-4">Track this order later</Link>
+        {wa && <a href={wa} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center underline underline-offset-4">Message us on WhatsApp</a>}
+        <Link href="/shop" className="inline-flex min-h-11 items-center underline underline-offset-4">Continue shopping</Link>
+        <Link href="/blog" className="inline-flex min-h-11 items-center underline underline-offset-4">Care and buying guides</Link>
       </div>
     </div>
   );

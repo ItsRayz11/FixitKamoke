@@ -1,37 +1,87 @@
-# Fixit design system: "the repair bench"
+# Fixit design system: "the readout"
 
-Adopted 2026-11-27. Replaces the V2 "Liquid Glass + Titanium" look. Tokens live in `src/app/globals.css`.
+Fixit shows every accessory the way the counter's USB power meter shows it: the numbers that matter (watts, connector,
+mAh, length, which phones) in a small grey-green readout beside the exact price. A repair is a reading too: a status
+light that is amber while it waits for the customer and green once approved.
 
-## Direction
-- **Product:** a counter in Kamoki that sells phone accessories at exact PKR prices and repairs phones only after the customer approves the quote.
-- **Character:** straight-talking, bench-precise, local.
-- **World:** the repair bench: a dark green anti-static mat, the lit bench top, paper job tickets and hanging price tags.
-- **Moments:** the hero product on the bench with its price tag; the repair steps as a paper job ticket with an "Approved by you" stamp.
-- **Signature:** the punched price tag (`.tag`, or `<Price tag />`). Use it only where the price is the point: the hero product and the product page.
+Tokens and shared classes live in `src/app/globals.css`. The why behind each choice is in `.stir/why.md`.
 
 ## Colour
-| Role | Value |
-| --- | --- |
-| Dark chrome (header, hero, footer) `--color-ink` | `#0d1513` |
-| Raised dark `--color-graphite` | `#142019` |
-| Text on dark / secondary on dark | `#edf2ef` / `#a9b6b1` |
-| Page `--color-canvas` / card `--color-surface` / raised `--color-raised` | `#f3f4f0` / `#ffffff` / `#e9ebe5` |
-| Text / secondary / muted | `#141a18` / `#46504c` / `#5b6662` |
-| Accent (mat green) | `#1d6b52`, hover `#155440`, on dark `#8fd6b4` |
-| Tag paper / tag ink | `#f4ead2` / `#2a2414` |
 
-One accent, used for the primary action, selection and links. On dark surfaces the primary button is off-white (`.btn-light`) and the secondary is a hairline outline (`.btn-glass`). No hue-to-hue gradients, glows, coloured shadows or backdrop blur.
+Three colours carry meaning and nothing else. Everything else is neutral "matte charger plastic".
+
+| Token | Value | Use |
+|---|---|---|
+| `--color-canvas` | `#f4f5f2` | page ground |
+| `--color-surface` | `#ffffff` | cards, fields |
+| `--color-raised` | `#eceee9` | tinted panels, footer, category tiles |
+| `--color-line` / `--color-line-strong` | `#dfe2dc` / `#c7cbc3` | hairlines / outlines of chips and secondary buttons |
+| `--color-field` | `#848a83` | edge of text fields and selects (3:1, WCAG 1.4.11) |
+| `--color-text` / `-2` / `muted` | `#121412` / `#464b46` / `#5c625c` | text (muted is 5.7:1 on the ground) |
+| `--color-ink` | `#121412` | primary buttons, the one dark band, admin sidebar |
+| `--amber` | `#f2a516` | the lit light: mark, "waiting for you", sale timer. Fill only, never text |
+| `--color-accent` | `#8a5300` | amber as text (5.8:1): sale %, the few accent words |
+| `--green` / `--color-ok` | `#22a05a` / `#157a3f` | confirmed / in stock: lamp fill / text |
+| `--lcd` / `--lcd-ink` / `--lcd-dim` / `--lcd-bezel` | `#dfe5d3` / `#1d2a1c` / `#4c5946` / `#c3cbb5` | inside a readout only |
+
+No gradients (except the photo shade), no glows, no coloured shadows.
 
 ## Type
-- Interface: IBM Plex Sans (400/500/600, plus 700 for `font-bold` and `<strong>`). No 800/900 weights.
-- Headlines (`h1`–`h3`, `.font-display`): Bricolage Grotesque at 600 with optical sizing.
-- Sentence case everywhere; no uppercase tracked labels. Prices and counts use `.tabular`.
 
-## Shape and depth
-Controls 10px radius, cards 14px, panels and sheets 18px. Borders are hairlines (`--color-line`). Shadows are neutral and small; cards only gain a shadow on hover.
+- **Mona Sans** (OFL, self-hosted, `src/app/fonts/`) for titles and text. Titles 640 to 720, tracking −0.015 to −0.03 em, leading 0.9 to 1 on the big ones.
+- **Geist Mono** (OFL) for every measured value: prices, specs, references, counts, order and repair numbers.
+- `.page-title` for reading and tool pages; `.section-title` for section heads.
+
+## Signature pieces
+
+- **Readout** (`.readout`, `<Readout>` / `readingsFor()` in `src/components/ui/readout.tsx`): LCD cells split by the bezel
+  line, label above, value below. Values come only from the product's real `specs` and `compatible_devices`.
+- **Roll** (`<Roll value>`): digits roll into their value once (hero, product page) and when they change (cart quantity).
+  Gated by `html.rv-on`, set by `<RevealScript>`; off with reduced motion.
+- **Lamp** (`.lamp`, `data-state` = none/amber, `ok`, `off`, `bad`): a USB-C-port stadium (about 3.2:1). Stock, repair and
+  order status, the fact row, the footer sign.
+- **Mark** (`<Logo>`, `.mark`): the wordmark whose last "i" has a lit square tittle; `state="ok"` turns it green.
+- **LCD chip** (`.lcd`): a single reading inline, such as an order or repair reference.
+
+## Components
+
+- Buttons: `.btn` + `.btn-primary` (matte ink, press sinks 1 px), `.btn-ti` (white, outline), `.btn-light` / `.btn-glass` on dark.
+- `.chip`: filter and category stadium; `aria-current` or `aria-pressed` fills it ink.
+- Product card (`.card`, `.card-bar`): hairline frame, add bar inside the photo, rising on hover/focus; at rest on touch and under 640 px.
+- Icons: Carbon only, through `<Icon name>` in `src/components/ui/icon.tsx`. WhatsApp's own mark via `<WhatsAppMark>` only where the link opens WhatsApp.
+- Corners: controls 10 px, cards and photo stages square (hairline framed), dialogs keep 18 px.
 
 ## Motion
-One curve, `cubic-bezier(0.22, 1, 0.36, 1)`. Feedback 140ms, entrances 300–600ms. The homepage motion is pure CSS in `globals.css`: `.tag-swing` (the hero price tag settles once on its hole), plus `.reveal` and `.stamp-in` (scroll-driven, only where `animation-timeline` is supported). All of it sits inside `prefers-reduced-motion: no-preference`, and none of it lowers text opacity. GSAP was tried and dropped: its chunk cost about 430 ms of main-thread time on a throttled phone, for three simple motions.
 
-## Legacy class names
-`glass-*`, `ti-*`, `holo-*`, `btn-ti` and `btn-glass` are kept so every page and the admin area share the new look; they now render as quiet surfaces. Prefer them (or the tokens) over new one-off colours.
+Curve `cubic-bezier(.22,1,.36,1)`. Blocks marked `.reveal` rise 16 px over 0.6 s once (only below the fold, only with JS).
+Nothing loops. `prefers-reduced-motion` shows everything at rest.
+
+## Legacy names
+
+`glass-*`, `ti-*`, `holo-*`, `btn-glass`, `--tag-paper` are kept and remapped so older markup keeps working; new code
+should not use them (`btn-ti` is still the outlined button). The amber `text-accent` is a warning colour only, never a
+link colour: links are ink and underlined.
+
+## Status lights
+
+One helper per kind of status, so the same status always gets the same light:
+- `orderLamp(status)` in `src/lib/orders/lookup.ts`;
+- `repairLamp(status, viewer)` in `src/lib/domain/repair-state.ts`;
+- `<StatusLamp state>` in `src/components/ui/status-lamp.tsx` draws the light and its words.
+
+Amber means someone must act. For a new repair request that is the customer on the storefront (off) but staff in the
+admin (amber).
+
+## Admin
+
+The same system, quieter:
+- light sidebar on the surface colour with a hairline; group names in small mono capitals;
+- the current page in ink on the raised colour, with a 2 px ink edge;
+- counts of things waiting in amber;
+- phones get a top bar like the store's and a white bottom tab bar;
+- cards square and hairline-framed;
+- table headings in small mono capitals, money and counts in mono, right-aligned;
+- statuses as lights (`Pill` and `StatusLamp`);
+- the dashboard's 30-day figures on the LCD readout panel, the to-do tiles each with a light (amber when there is something to do, off at zero).
+
+The staff sign-in pages keep the dark bench.

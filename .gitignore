@@ -56,3 +56,6 @@ next-env.d.ts
 
 # browser-tool screenshots and logs
 /.playwright-mcp
+
+# Stir design working notes and reference pictures (licensed skill material; never published)
+.stir/

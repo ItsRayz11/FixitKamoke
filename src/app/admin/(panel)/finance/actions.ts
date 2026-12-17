@@ -1,5 +1,6 @@
 "use server";
 
+import { refreshStorefront } from "@/lib/storefront-cache";
 import crypto from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { ZodError } from "zod";
@@ -38,6 +39,7 @@ async function run(back: string, perm: FinancePerm, fn: (who: string, f: FormDat
   try {
     const ok = await fn(u.email, f);
     revalidatePath("/admin/finance", "layout");
+    refreshStorefront(); // purchases and counter sales change stock
     flash(back, { ok: ok || "Saved." });
   } catch (e) {
     if (e instanceof ZodError) flash(back, { error: e.issues[0]?.message ?? "Please check the form." });

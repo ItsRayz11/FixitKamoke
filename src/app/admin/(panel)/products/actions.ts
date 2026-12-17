@@ -1,8 +1,8 @@
 "use server";
 
+import { refreshStorefront } from "@/lib/storefront-cache";
 import { z } from "zod";
 import { resolveSaleWindow, type SaleWindow } from "@/lib/domain/sale";
-import { revalidatePath } from "next/cache";
 import { getDb } from "@/lib/db";
 import { assertAdmin } from "@/lib/auth/session";
 import { audit } from "@/lib/audit";
@@ -188,7 +188,7 @@ export async function saveProductAction(_prev: ProductFormState, form: FormData)
     return fail(/duplicate key/.test(m) ? "That web address (slug) or SKU is already used by another product." : m === "Product not found" ? m : "Could not save the product.");
   }
   await releaseRestockedAlerts(db);
-  revalidatePath("/shop"); revalidatePath("/");
+  refreshStorefront();
   // Reopen on the tab the owner was working in, not back on Basics.
   const tab = String(form.get("tab") ?? "");
   flash(`/admin/products/${savedId}${["basics", "pricing", "inventory", "media", "variants", "seo", "publishing"].includes(tab) ? `?tab=${tab}` : ""}`, { ok: "Product saved." });
@@ -205,6 +205,7 @@ export async function adjustStockAction(form: FormData) {
   await db.tx((q) => adjustStock(q, id, stock.data!, { key: `adjust:${id}:${Date.now()}`, refType: "product", refId: id, actor: admin.email, note: "Set on the Inventory page" }));
   await audit(admin.email, "stock_adjusted", "product", id, { from: prev[0].stock, to: stock.data, name: prev[0].name });
   await releaseRestockedAlerts(db);
+  refreshStorefront();
   flash("/admin/inventory", { ok: `Stock for “${prev[0].name}” set to ${stock.data}.` });
 }
 
@@ -217,6 +218,6 @@ export async function deleteProductAction(form: FormData) {
   // Order history keeps its own snapshot, so deleting is safe; unpublishing is the gentler default.
   await db.query("delete from products where id = $1", [id]);
   await audit(admin.email, "product_deleted", "product", id, { name: p[0].name });
-  revalidatePath("/shop");
+  refreshStorefront();
   flash("/admin/products", { ok: `Deleted “${p[0].name}”. Past orders keep their item records.` });
 }

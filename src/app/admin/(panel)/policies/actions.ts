@@ -1,7 +1,7 @@
 "use server";
 
+import { refreshStorefront } from "@/lib/storefront-cache";
 import { z } from "zod";
-import { revalidatePath } from "next/cache";
 import { getDb } from "@/lib/db";
 import { assertAdmin } from "@/lib/auth/session";
 import { audit } from "@/lib/audit";
@@ -41,7 +41,7 @@ export async function savePolicyAction(form: FormData) {
     flash("/admin/policies", { error: /duplicate key/.test(m) ? "You already have a policy with that name." : m === "Policy not found" ? m : "Could not save the policy." });
   }
   await audit(admin.email, d.id ? "policy_updated" : "policy_created", "policy", d.id ?? null, { kind: d.kind, name: d.name, isDefault: d.isDefault });
-  revalidatePath("/policies/returns"); revalidatePath("/policies/warranty");
+  refreshStorefront(); // policies also show on every product page
   flash("/admin/policies", { ok: `${d.kind === "return" ? "Return" : "Warranty"} policy saved.` });
 }
 
@@ -52,6 +52,7 @@ export async function deletePolicyAction(form: FormData) {
   const db = await getDb();
   const gone = await db.query<{ name: string; kind: string }>("delete from product_policies where id = $1 returning name, kind", [id.data!]);
   if (gone.length === 0) flash("/admin/policies", { error: "Policy not found." });
+  refreshStorefront();
   await audit(admin.email, "policy_deleted", "policy", id.data!, { name: gone[0].name, kind: gone[0].kind });
   flash("/admin/policies", { ok: `“${gone[0].name}” deleted. Products that used it now show the default policy, if you have one.` });
 }

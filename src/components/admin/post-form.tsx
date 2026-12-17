@@ -8,7 +8,7 @@ export function PostForm({ post }: { post: Post | null }) {
     <KeepForm action={savePostAction} className="grid max-w-3xl gap-4">
       {post && <input type="hidden" name="id" value={post.id} />}
       {post?.needsReview && (
-        <p role="note" className="rounded-[var(--radius-sm)] border border-amber-300 bg-amber-50 p-3 text-sm text-warn">
+        <p role="note" className="rounded-[var(--radius-sm)] border border-amber-300 bg-amber-pale p-3 text-sm text-[var(--tag-ink)]">
           This starter article has not been reviewed. Read every statement and change anything that is not right for your shop before publishing.
         </p>
       )}
@@ -24,14 +24,14 @@ export function PostForm({ post }: { post: Post | null }) {
         <textarea id="bodyMd" name="bodyMd" rows={18} defaultValue={post?.bodyMd ?? ""} className={`${inputCls} h-auto py-2 font-mono`} />
       </Field>
       <Field label="Related products" id="productSlugs" hint="Product web addresses separated by commas. Shown as links under the article."><input id="productSlugs" name="productSlugs" defaultValue={(post?.productSlugs ?? []).join(", ")} className={inputCls} /></Field>
-      <fieldset className="space-y-2 rounded-[var(--radius-md)] border border-line bg-surface p-4">
+      <fieldset className="space-y-2 border border-line bg-surface p-4">
         <legend className="px-1 text-sm font-bold">Publishing</legend>
         <label className="flex min-h-11 items-center gap-3 text-sm font-semibold"><input type="checkbox" name="publish" defaultChecked={post?.status === "published"} className="h-5 w-5" /> Published (visible to everyone)</label>
         {post?.needsReview && <label className="flex min-h-11 items-start gap-3 text-sm font-semibold"><input type="checkbox" name="reviewed" className="mt-0.5 h-5 w-5" /> I have read this article and confirm it is accurate for our shop.</label>}
       </fieldset>
       <div className="flex items-center gap-4">
         <Submit>Save article</Submit>
-        {post?.status === "published" && <a href={`/blog/${post.slug}`} className="text-sm font-semibold text-accent underline" target="_blank" rel="noopener noreferrer">View live</a>}
+        {post?.status === "published" && <a href={`/blog/${post.slug}`} className="text-sm font-semibold underline underline-offset-4" target="_blank" rel="noopener noreferrer">View live</a>}
       </div>
     </KeepForm>
   );

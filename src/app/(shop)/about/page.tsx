@@ -4,7 +4,8 @@ import { getStore } from "@/lib/settings";
 import { site } from "@/config/site";
 import { renderMarkdown } from "@/lib/markdown";
 
-export const dynamic = "force-dynamic";
+// Cached for everyone (ISR), refreshed at most hourly and at once after admin changes (refreshStorefront).
+export const revalidate = 3600;
 export const metadata: Metadata = { title: "About Fixit", description: "Fixit is a mobile repair and accessories shop in Kamoki, Punjab.", alternates: { canonical: "/about" } };
 
 export default async function AboutPage() {
@@ -12,7 +13,7 @@ export default async function AboutPage() {
   const founder = store.showFounder && store.founderMessage;
   return (
     <div className="container-x max-w-3xl py-10">
-      <h1 className="text-3xl font-semibold tracking-tight">About Fixit</h1>
+      <h1 className="page-title">About Fixit</h1>
       <p className="mt-4 text-lg text-muted">Fixit is a mobile repair and accessories shop in Kamoki, Punjab. You can order accessories online, or send us a phone for repair and we will review the problem and confirm the price with you before any work starts.</p>
 
       <section aria-labelledby="how" className="mt-8">
@@ -42,7 +43,7 @@ export default async function AboutPage() {
       <section aria-labelledby="visit" className="mt-10">
         <h2 id="visit" className="text-xl font-bold">Visit or contact us</h2>
         <p className="mt-2 text-muted">{store.address ?? site.area}{store.openingHours ? ` · ${store.openingHours}` : ""}</p>
-        <p className="mt-3"><Link href="/contact" className="font-semibold text-accent underline">Contact us</Link> · <Link href="/repairs" className="font-semibold text-accent underline">Request a repair</Link> · <Link href="/shop" className="font-semibold text-accent underline">Shop accessories</Link></p>
+        <p className="mt-3"><Link href="/contact" className="font-semibold underline underline-offset-4">Contact us</Link> · <Link href="/repairs" className="font-semibold underline underline-offset-4">Request a repair</Link> · <Link href="/shop" className="font-semibold underline underline-offset-4">Shop accessories</Link></p>
       </section>
     </div>
   );

@@ -1,7 +1,7 @@
 "use server";
 
+import { refreshStorefront } from "@/lib/storefront-cache";
 import { z } from "zod";
-import { revalidatePath } from "next/cache";
 import { getDb } from "@/lib/db";
 import { assertAdmin } from "@/lib/auth/session";
 import { audit } from "@/lib/audit";
@@ -44,7 +44,7 @@ export async function saveStoreAction(form: FormData) {
   }
   await saveStore(data);
   await audit(admin.email, "store_settings_updated", "settings", "store", { policiesApproved: data.policiesApproved, whatsappSet: !!data.whatsappNumber });
-  revalidatePath("/", "layout");
+  refreshStorefront();
   flash("/admin/settings", { ok: "Store settings saved." });
 }
 
@@ -90,6 +90,7 @@ export async function saveShippingAction(form: FormData) {
   await (await getDb()).query(
     `insert into store_settings(key, value) values ('shipping', $1) on conflict (key) do update set value = excluded.value, updated_at = now()`, [JSON.stringify(config)]);
   await audit(admin.email, "shipping_config_updated", "settings", "shipping", { version: config.version, zones: config.zones.length, unlisted });
+  refreshStorefront();
   flash("/admin/shipping", { ok: "Delivery settings saved. New orders use them immediately." });
 }
 
@@ -135,5 +136,6 @@ export async function moderateReviewAction(form: FormData) {
   if (!status.success) flash("/admin/reviews", { error: "Invalid request." });
   await (await getDb()).query("update reviews set status = $2 where id = $1", [id, status.data]);
   await audit(admin.email, `review_${status.data}`, "review", id);
+  refreshStorefront();
   flash("/admin/reviews", { ok: `Review ${status.data}.` });
 }

@@ -1,11 +1,11 @@
 import type { ReactNode } from "react";
 
 export const accField =
-  "mt-1 h-12 w-full rounded-[var(--radius-sm)] border border-line bg-surface px-3 text-base transition-[border-color] duration-[var(--dur-fast)] hover:border-[#c9cdc5] focus:border-accent";
+  "mt-1 h-12 w-full rounded-[var(--radius-sm)] border border-line bg-surface px-3 text-base transition-[border-color] duration-[var(--dur-fast)] hover:border-[#c9cdc5] focus:border-ink";
 
 export function Msg({ ok, error }: { ok?: string; error?: string }) {
-  if (error) return <p role="alert" className="auth-note mb-4 rounded-[var(--radius-sm)] border border-red-200 bg-red-50 p-3 text-sm font-semibold text-danger">{error}</p>;
-  if (ok) return <p role="status" className="auth-note mb-4 rounded-[var(--radius-sm)] border border-emerald-200 bg-emerald-50 p-3 text-sm font-semibold text-ok">{ok}</p>;
+  if (error) return <p role="alert" className="auth-note mb-4 rounded-[var(--radius-sm)] border border-red-200 bg-[#fbe9e5] p-3 text-sm font-semibold text-danger">{error}</p>;
+  if (ok) return <p role="status" className="auth-note mb-4 rounded-[var(--radius-sm)] border border-emerald-200 bg-green-pale p-3 text-sm font-semibold text-ok">{ok}</p>;
   return null;
 }
 

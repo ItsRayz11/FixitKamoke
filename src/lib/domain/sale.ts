@@ -7,6 +7,12 @@ export const saleNowSql = (alias = "p") => {
   return `(case when (${c("sale_starts_at")} is null or ${c("sale_starts_at")} <= now()) and (${c("sale_ends_at")} is null or ${c("sale_ends_at")} > now()) then ${c("sale_price")} end)`;
 };
 
+/** SQL for "when the running sale ends", whether or not a countdown is shown. Null when no sale runs or it has no end. */
+export const saleEndSql = (alias = "p") => {
+  const c = (n: string) => (alias ? `${alias}.${n}` : n);
+  return `(case when ${saleNowSql(alias)} is not null then ${c("sale_ends_at")} end)`;
+};
+
 /** SQL for "when the running sale ends", only when the owner switched the countdown on. Null otherwise. */
 export const saleTimerEndSql = (alias = "p") => {
   const c = (n: string) => (alias ? `${alias}.${n}` : n);

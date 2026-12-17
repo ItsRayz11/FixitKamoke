@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { StatusLamp } from "@/components/ui/status-lamp";
+import { repairLamp } from "@/lib/domain/repair-state";
 import { requireAdmin } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
 import { Banner, fmtDate, td, th } from "@/components/admin/ui";
@@ -17,7 +19,7 @@ export default async function RepairsAdmin({ searchParams }: { searchParams: Pro
      order by (status = 'new') desc, created_at desc limit 200`, [status, q]);
   return (
     <div>
-      <h1 className="text-2xl font-semibold">Repair requests</h1>
+      <h1 className="text-[1.75rem] font-semibold sm:text-[2rem]">Repair requests</h1>
       <form className="mt-4 flex flex-wrap gap-3">
         <label className="sr-only" htmlFor="q">Search repairs</label>
         <input id="q" name="q" defaultValue={q} placeholder="Reference, name, phone or model" className="h-11 w-full rounded-[var(--radius-sm)] border border-line bg-surface px-3 text-sm sm:w-64" />
@@ -26,20 +28,20 @@ export default async function RepairsAdmin({ searchParams }: { searchParams: Pro
           <option value="">All statuses</option>
           {REPAIR_STATUSES.map((s) => <option key={s} value={s}>{REPAIR_LABEL[s]}</option>)}
         </select>
-        <button className="min-h-11 rounded-[var(--radius-sm)] bg-accent px-5 text-sm font-semibold text-white">Filter</button>
+        <button className="min-h-11 rounded-[var(--radius-sm)] bg-ink px-5 text-sm font-semibold text-white">Filter</button>
       </form>
       <div className="mt-4"><Banner ok={sp.ok} error={sp.error} /></div>
-      <div className="overflow-x-auto rounded-[var(--radius-md)] border border-line bg-surface">
+      <div className="overflow-x-auto border border-line bg-surface">
         <table className="w-full">
           <thead className="border-b border-line"><tr><th className={th}>Reference</th><th className={th}>Customer</th><th className={th}>Device</th><th className={th}>Status</th><th className={th}>Received</th></tr></thead>
           <tbody className="divide-y divide-line">
             {rows.length === 0 && <tr><td className={td} colSpan={5}>No repair requests found.</td></tr>}
             {rows.map((r) => (
               <tr key={r.id}>
-                <td className={td}><Link className="font-semibold text-accent" href={`/admin/repairs/${r.id}`}>{r.reference}</Link></td>
+                <td className={td}><Link className="font-semibold underline decoration-line-strong underline-offset-4 hover:decoration-current" href={`/admin/repairs/${r.id}`}>{r.reference}</Link></td>
                 <td className={td}>{r.customer_name}<br /><span className="text-xs text-muted">{r.phone}</span></td>
                 <td className={td}>{r.device_brand} {r.device_model}</td>
-                <td className={td}>{REPAIR_LABEL[r.status]}</td>
+                <td className={td}><StatusLamp state={repairLamp(r.status, "staff")} className="!font-normal">{REPAIR_LABEL[r.status]}</StatusLamp></td>
                 <td className={td}>{fmtDate(r.created_at)}</td>
               </tr>
             ))}

@@ -79,7 +79,7 @@ export function PhonePreview({ pages }: { pages: { path: string; label: string }
 
   return (
     <div>
-      <div className="flex flex-wrap items-end gap-4 rounded-[var(--radius-md)] border border-line bg-surface p-4">
+      <div className="flex flex-wrap items-end gap-4 border border-line bg-surface p-4">
         <div className="w-full min-w-0 sm:w-auto">
           <label htmlFor="pv-page" className="block text-sm font-semibold">Page</label>
           <select id="pv-page" value={path} onChange={(e) => setPath(e.target.value)} className="mt-1 h-11 w-full min-w-0 rounded-[var(--radius-sm)] border border-line bg-surface px-3 text-sm sm:w-auto sm:min-w-56 sm:max-w-md">

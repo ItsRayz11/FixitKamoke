@@ -28,14 +28,14 @@ export default async function Analytics() {
 
   return (
     <div>
-      <h1 className="text-2xl font-semibold">Funnel and retention</h1>
+      <h1 className="text-[1.75rem] font-semibold sm:text-[2rem]">Funnel and retention</h1>
       <p className="mt-2 max-w-2xl text-sm text-muted">
         Counts from the last 30 days. Events store only a name, a page path and whether the screen was phone-width: no names, phone numbers,
         IP addresses or cookies. Browsers that send Do Not Track or Global Privacy Control are not counted, so numbers understate real traffic.
         A ratio is only shown once there are at least {MIN_SAMPLE} events to divide by.
       </p>
 
-      <div className="mt-5 overflow-x-auto rounded-[var(--radius-md)] border border-line bg-surface">
+      <div className="mt-5 overflow-x-auto border border-line bg-surface">
         <table className="w-full min-w-[34rem] text-left text-sm">
           <caption className="sr-only">Conversion steps</caption>
           <thead className="bg-canvas text-muted"><tr><th scope="col" className="p-3">Step</th><th scope="col" className="p-3">All screens</th><th scope="col" className="p-3">Phones</th><th scope="col" className="p-3">Larger screens</th></tr></thead>
@@ -60,12 +60,12 @@ export default async function Analytics() {
       <p className="mt-2 text-xs text-muted">“Order placed” is counted on the server and has no screen size, so it only appears in the all-screens column.</p>
 
       <div className="mt-6 grid gap-3 sm:grid-cols-3">
-        <div className="rounded-[var(--radius-md)] border border-line bg-surface p-4"><p className="text-sm text-muted">Cancellation rate (30 days)</p><p className="mt-1 text-2xl font-semibold">{s.cancelRate === null ? "Not enough data" : `${(s.cancelRate * 100).toFixed(1)}%`}</p></div>
-        <div className="rounded-[var(--radius-md)] border border-line bg-surface p-4"><p className="text-sm text-muted">Repeat customers</p><p className="mt-1 text-2xl font-semibold">{s.repeatRate === null ? "Not enough data" : `${(s.repeatRate * 100).toFixed(1)}%`}</p><p className="mt-1 text-xs text-muted">Share of phone numbers with 2 or more orders.</p></div>
-        <div className="rounded-[var(--radius-md)] border border-line bg-surface p-4"><p className="text-sm text-muted">Orders, last 30 days</p><p className="mt-1 text-2xl font-semibold">{s.orders30}</p></div>
+        <div className="border border-line bg-surface p-4"><p className="text-sm text-muted">Cancellation rate (30 days)</p><p className="mt-1 text-2xl font-semibold">{s.cancelRate === null ? "Not enough data" : `${(s.cancelRate * 100).toFixed(1)}%`}</p></div>
+        <div className="border border-line bg-surface p-4"><p className="text-sm text-muted">Repeat customers</p><p className="mt-1 text-2xl font-semibold">{s.repeatRate === null ? "Not enough data" : `${(s.repeatRate * 100).toFixed(1)}%`}</p><p className="mt-1 text-xs text-muted">Share of phone numbers with 2 or more orders.</p></div>
+        <div className="border border-line bg-surface p-4"><p className="text-sm text-muted">Orders, last 30 days</p><p className="mt-1 text-2xl font-semibold">{s.orders30}</p></div>
       </div>
 
-      <section className="mt-6 rounded-[var(--radius-md)] border border-line bg-surface p-4 text-sm" aria-labelledby="exp">
+      <section className="mt-6 border border-line bg-surface p-4 text-sm" aria-labelledby="exp">
         <h2 id="exp" className="font-bold">About layout experiments</h2>
         <p className="mt-1 text-muted">No A/B test is running. With the small traffic of a new shop, a test would not reach a trustworthy result. Use this baseline, change one thing at a time, and compare a few weeks before and after. Do not treat a design as an improvement without these numbers.</p>
       </section>

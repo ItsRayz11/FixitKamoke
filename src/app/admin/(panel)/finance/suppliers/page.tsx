@@ -20,7 +20,7 @@ export default async function Suppliers({ searchParams }: { searchParams: Promis
       <div>
         <PageHead title="Suppliers" note="Who you buy from, how much you have bought, and what you still owe them." />
         <Banner ok={sp.ok} error={sp.error} />
-        <div className="overflow-x-auto rounded-[var(--radius-md)] border border-line bg-surface">
+        <div className="overflow-x-auto border border-line bg-surface">
           <table className="w-full min-w-[34rem]">
             <thead className="border-b border-line"><tr><th className={th}>Supplier</th><th className={th}>Contact</th><th className={th}>Purchases</th><th className={th}>Total bought</th><th className={th}>Still owed</th><th className={th}>Last</th></tr></thead>
             <tbody className="divide-y divide-line">
@@ -33,7 +33,7 @@ export default async function Suppliers({ searchParams }: { searchParams: Promis
           </table>
         </div>
       </div>
-      <KeepForm action={saveSupplierAction} className="h-fit space-y-3 rounded-[var(--radius-md)] border border-line bg-surface p-4">
+      <KeepForm action={saveSupplierAction} className="h-fit space-y-3 border border-line bg-surface p-4">
         <h2 className="font-bold">Add supplier</h2>
         <Field label="Name" id="s-name"><input id="s-name" name="name" required className={inputCls} /></Field>
         <Field label="Phone" id="s-phone"><input id="s-phone" name="phone" className={inputCls} /></Field>

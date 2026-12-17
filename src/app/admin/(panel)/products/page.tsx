@@ -21,12 +21,12 @@ export default async function ProductsAdmin({ searchParams }: { searchParams: Pr
   return (
     <div>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold">Products</h1>
+        <h1 className="text-[1.75rem] font-semibold sm:text-[2rem]">Products</h1>
         <Link href="/admin/products/new" className="btn btn-primary">Add product</Link>
       </div>
       <form className="mt-4"><label htmlFor="q" className="sr-only">Search products</label><input id="q" name="q" defaultValue={q} placeholder="Search name or SKU" className="h-11 w-full max-w-sm rounded-[var(--radius-sm)] border border-line bg-surface px-3 text-sm" /></form>
       <div className="mt-4"><Banner ok={sp.ok} error={sp.error} /></div>
-      <div className="overflow-x-auto rounded-[var(--radius-md)] border border-line bg-surface">
+      <div className="overflow-x-auto border border-line bg-surface">
         <table className="w-full">
           <thead className="border-b border-line"><tr><th className={th}>Name</th><th className={th}>SKU</th><th className={thNum}>Price</th><th className={thNum}>Stock</th><th className={th}>Status</th></tr></thead>
           <tbody className="divide-y divide-line">
@@ -34,7 +34,7 @@ export default async function ProductsAdmin({ searchParams }: { searchParams: Pr
             {rows.map((p) => (
               <tr key={p.id}>
                 <td className={td}>
-                  <Link className="flex items-center gap-3 font-semibold text-accent hover:text-accent-strong" href={`/admin/products/${p.id}`}>
+                  <Link className="flex items-center gap-3 font-semibold underline decoration-line-strong underline-offset-4 hover:decoration-current" href={`/admin/products/${p.id}`}>
                     <span className="stage flex h-10 w-10 flex-none items-center justify-center overflow-hidden rounded-[var(--radius-sm)]">
                       {p.image_url
                         // eslint-disable-next-line @next/next/no-img-element -- owner-supplied remote URL; fixed 40px box

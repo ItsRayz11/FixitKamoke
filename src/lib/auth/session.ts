@@ -12,6 +12,12 @@ export interface CustomerUser { id: string; email: string; name: string; phone: 
 const sha = (s: string) => crypto.createHash("sha256").update(s).digest("hex");
 const ADMIN_COOKIE = "fixit_admin";
 const CUSTOMER_COOKIE = "fixit_customer";
+/**
+ * Readable by the page's script and holds no secret ("1"): it only tells the cached storefront header to say "My account"
+ * instead of "Sign in", and tells the product page whether asking the server for wishlist/review state is worth a call.
+ * The real session stays in the httpOnly cookie above; every account page and action still checks that one.
+ */
+export const SIGNED_IN_HINT = "fixit_signed_in";
 const ADMIN_TTL_MS = 12 * 3600_000;
 const CUSTOMER_TTL_MS = 30 * 24 * 3600_000;
 
@@ -78,6 +84,7 @@ export async function startCustomerSession(customerId: string) {
   const token = crypto.randomBytes(32).toString("base64url");
   await (await getDb()).query("insert into customer_sessions(customer_id, token_hash, expires_at) values ($1,$2,$3)", [customerId, sha(token), new Date(Date.now() + CUSTOMER_TTL_MS)]);
   await setCookie(CUSTOMER_COOKIE, token, CUSTOMER_TTL_MS, "/");
+  (await cookies()).set(SIGNED_IN_HINT, "1", { httpOnly: false, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", maxAge: Math.floor(CUSTOMER_TTL_MS / 1000) });
 }
 
 export async function endCustomerSession() {
@@ -85,6 +92,7 @@ export async function endCustomerSession() {
   const t = jar.get(CUSTOMER_COOKIE)?.value;
   if (t) await (await getDb()).query("delete from customer_sessions where token_hash = $1", [sha(t)]);
   jar.delete(CUSTOMER_COOKIE);
+  jar.delete(SIGNED_IN_HINT);
 }
 
 export async function getCustomer(): Promise<CustomerUser | null> {

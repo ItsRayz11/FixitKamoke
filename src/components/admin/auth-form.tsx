@@ -19,7 +19,7 @@ export function AuthForm({ action, mode }: { action: (s: FormState, f: FormData)
       )}
       <div><label htmlFor="email" className="font-semibold">Email</label><input id="email" name="email" type="email" required defaultValue={v.email} autoComplete="username" className={field} /></div>
       <div><label htmlFor="password" className="font-semibold">Password</label><input id="password" name="password" type="password" required autoComplete={mode === "login" ? "current-password" : "new-password"} className={field} /></div>
-      {state.error && <p role="alert" className="auth-note rounded-[var(--radius-sm)] border border-red-200 bg-red-50 p-3 text-sm font-semibold text-danger">{state.error}</p>}
+      {state.error && <p role="alert" className="auth-note rounded-[var(--radius-sm)] border border-red-200 bg-[#fbe9e5] p-3 text-sm font-semibold text-danger">{state.error}</p>}
       <button disabled={pending} className="btn btn-primary min-h-12 w-full font-semibold">
         {pending ? "Please wait…" : mode === "login" ? "Sign in" : "Create owner account"}
       </button>

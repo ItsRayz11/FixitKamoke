@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/ui/icon";
 import { useState, type MouseEvent } from "react";
 import { Sheet } from "@/components/ui/sheet";
 import { optimizeImageUrl } from "@/lib/domain/images";
@@ -22,8 +23,8 @@ export function ZoomImage({ url, alt, name }: { url: string; alt: string; name: 
         className="zoom-img gallery-fade h-full w-full object-contain p-3 sm:p-6" />
       <Sheet
         open={open} onOpenChange={setOpen} title={`${name}: photo`} description="Use the close button or Escape to go back."
-        trigger={<span aria-hidden="true">⤢</span>} triggerLabel="Zoom photo"
-        triggerClassName="absolute bottom-2 right-2 z-10 inline-flex min-h-11 min-w-11 items-center justify-center rounded-full bg-surface/90 text-lg font-bold shadow-md hover:bg-surface"
+        trigger={<Icon name="zoom" size={20} />} triggerLabel="Zoom photo"
+        triggerClassName="absolute bottom-2 right-2 z-10 inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border border-line-strong bg-surface text-text transition-colors hover:border-ink"
       >
         {/* eslint-disable-next-line @next/next/no-img-element -- owner-supplied remote URL */}
         <img src={optimizeImageUrl(url, 1600)} alt={alt || name} loading="lazy" className="mx-auto max-h-[70dvh] w-auto max-w-full object-contain" />

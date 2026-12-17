@@ -3,18 +3,17 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
+import * as Dialog from "@radix-ui/react-dialog";
 import { Sheet } from "@/components/ui/sheet";
 import { useCart } from "@/components/cart/cart-store";
 import { Logo } from "@/components/layout/logo";
+import { Icon, WhatsAppMark } from "@/components/ui/icon";
+import { useSignedIn } from "@/lib/client/signed-in";
 
-const links = [["Shop", "/shop"], ["Repairs", "/repairs"], ["Guides", "/blog"], ["Track order", "/track"], ["Contact", "/contact"]] as const;
-const desktopLinks = [["Shop", "/shop"], ["Repairs", "/repairs"], ["Guides", "/blog"], ["Contact", "/contact"]] as const;
+const links = [["Shop", "/shop"], ["Repairs", "/repairs"], ["Track an order", "/track"], ["Guides", "/blog"], ["Contact", "/contact"]] as const;
+const barLinks = [["Shop", "/shop"], ["Repairs", "/repairs"], ["Track", "/track"], ["Guides", "/blog"]] as const;
 
-function Icon({ d, size = 20 }: { d: string; size?: number }) {
-  return <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>;
-}
-
-/** Count badge that bumps whenever the number changes (the "cart indicator update" of the purchase response). */
+/** Count that bumps whenever the number grows (the cart's answer to an add). */
 function CartBadge() {
   const { count, ready } = useCart();
   const shown = ready ? count : 0;
@@ -25,78 +24,117 @@ function CartBadge() {
     prev.current = shown;
   }, [shown]);
   return (
-    <span key={bump} className={`tabular inline-flex h-5 min-w-5 items-center justify-center rounded-md bg-ink/90 px-1 text-xs font-medium text-white ${bump ? "bump" : ""}`} data-testid="cart-count">
+    <span key={bump} className={shown === 0 ? "sr-only" : `tabular inline-flex h-5 min-w-5 items-center justify-center rounded-md bg-ink px-1 font-mono text-xs font-medium text-white ${bump ? "bump" : ""}`} data-testid="cart-count">
       {shown}
     </span>
   );
 }
 
-export function SiteHeader({ whatsapp, account }: { whatsapp: string | null; account: { name: string } | null }) {
+/**
+ * The store's bar, from ref-227 #1 on light: a 76 px bar (64 on phones) with a hairline, the mark, four links grey turning
+ * ink, and an outlined button that fills on hover (here: the cart). WhatsApp stays in the bar at every width (ref-241 #1:
+ * the contact people come for is always visible). Below 1024 px a full-screen menu under the bar.
+ */
+export function SiteHeader({ whatsapp, hours }: { whatsapp: string | null; hours?: string | null }) {
   const pathname = usePathname();
+  const account = useSignedIn();
   // An overlay is open only for the page it was opened on, so navigating always closes it.
   const [open, setOpen] = useState<{ kind: "menu" | "search"; path: string } | null>(null);
   const menu = open?.kind === "menu" && open.path === pathname;
   const search = open?.kind === "search" && open.path === pathname;
   const toggle = (kind: "menu" | "search") => (o: boolean) => setOpen(o ? { kind, path: pathname } : null);
   const active = (h: string) => pathname === h || pathname.startsWith(`${h}/`);
+  const iconBtn = "inline-flex min-h-11 min-w-11 items-center justify-center rounded-[var(--radius-sm)] text-text transition-colors hover:bg-raised";
+
+  // Checkout keeps only the way home and the way back to the cart: no menu, search or links to wander off through.
+  if (pathname === "/checkout" || pathname.startsWith("/checkout/")) {
+    return (
+      <header className="site-bar sticky top-0 z-40" style={{ paddingTop: "var(--safe-top)" }}>
+        <div className="container-x flex h-16 items-center justify-between gap-4 lg:h-[76px]">
+          <Link href="/" className="inline-flex min-h-11 items-center"><Logo /><span className="sr-only"> home</span></Link>
+          <Link href="/cart" className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-muted transition-colors hover:text-text">
+            <Icon name="arrow" size={16} className="rotate-180" />Back to cart
+          </Link>
+        </div>
+      </header>
+    );
+  }
 
   return (
-    <header className="glass-nav sticky top-0 z-40 text-on-dark" style={{ paddingTop: "var(--safe-top)" }}>
-      <div className="container-x flex h-14 items-center gap-2 sm:h-16 sm:gap-4">
-        <button type="button" onClick={() => toggle("menu")(true)} aria-label="Open menu" className="-ml-2 inline-flex min-h-11 min-w-11 items-center justify-center rounded-[var(--radius-sm)] transition-colors hover:bg-white/10 md:hidden">
-          <Icon d="M4 7h16M4 12h16M4 17h10" />
-        </button>
-        <Link href="/" aria-label="Fixit home" className="rounded-md"><Logo /></Link>
-        <nav aria-label="Main" className="ml-6 hidden items-center gap-1 text-[0.9375rem] md:flex">
-          {desktopLinks.map(([l, h]) => (
+    <header className="site-bar sticky top-0 z-40" style={{ paddingTop: "var(--safe-top)" }}>
+      <div className="container-x flex h-16 items-center gap-1 lg:h-[76px] lg:gap-0">
+        <Dialog.Root open={menu} onOpenChange={toggle("menu")}>
+          <Dialog.Trigger className={`${iconBtn} -ml-2.5 lg:hidden`} aria-label="Open menu"><Icon name="menu" size={22} /></Dialog.Trigger>
+          <Dialog.Portal>
+            <Dialog.Content className="menu-full fixed inset-0 z-50 flex flex-col overflow-y-auto overscroll-contain bg-canvas focus:outline-none" style={{ paddingTop: "var(--safe-top)" }}>
+              <Dialog.Title className="sr-only">Menu</Dialog.Title>
+              <Dialog.Description className="sr-only">Pages of the Fixit store</Dialog.Description>
+              <div className="container-x flex h-16 flex-none items-center gap-1 border-b border-line">
+                <Dialog.Close className={`${iconBtn} -ml-2.5`} aria-label="Close menu"><Icon name="close" size={22} /></Dialog.Close>
+                <Logo className="ml-1" />
+              </div>
+              <div className="container-x flex flex-1 flex-col pb-[calc(2rem+var(--safe-bottom))] pt-6">
+                <nav aria-label="Main mobile">
+                  <ul className="flex flex-col gap-[18px]">
+                    {links.map(([l, h]) => (
+                      <li key={h}><Link href={h} aria-current={active(h) ? "page" : undefined} className="inline-flex min-h-8 items-center text-[1.25rem] font-semibold leading-6 aria-[current=page]:underline aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-[6px]">{l}</Link></li>
+                    ))}
+                    <li><Link href={account ? "/account" : "/account/login"} className="inline-flex min-h-8 items-center text-[1.25rem] font-semibold leading-6">{account ? "My account" : "Sign in"}</Link></li>
+                  </ul>
+                </nav>
+                <div className="mt-9 flex flex-col gap-3">
+                  <Link href="/repairs" className="btn btn-primary w-full !min-h-12">Get a repair quote</Link>
+                  {whatsapp && <a href={whatsapp} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 text-[0.9375rem] font-semibold underline decoration-1 underline-offset-[3px]"><WhatsAppMark size={18} />Ask on WhatsApp</a>}
+                  {hours && <p className="text-[0.8125rem] leading-5 text-muted">{hours}</p>}
+                </div>
+              </div>
+            </Dialog.Content>
+          </Dialog.Portal>
+        </Dialog.Root>
+
+        <Link href="/" className="rounded-md px-0.5 lg:-ml-0.5"><Logo /><span className="sr-only"> home</span></Link>
+
+        <nav aria-label="Main" className="ml-10 hidden items-center gap-[30px] lg:flex">
+          {barLinks.map(([l, h]) => (
             <Link key={h} href={h} aria-current={active(h) ? "page" : undefined}
-              className={`inline-flex min-h-9 items-center rounded-lg px-3 transition-colors hover:bg-white/[0.07] hover:text-white ${active(h) ? "bg-white/[0.08] text-white" : "text-on-dark-2"}`}>
+              className={`relative inline-flex min-h-11 items-center text-[0.9375rem] font-semibold leading-[18px] transition-colors duration-500 ease-[cubic-bezier(.12,.23,.17,.99)] hover:text-text ${active(h) ? "text-text" : "text-muted"}`}>
               {l}
+              {active(h) && <span aria-hidden="true" className="lamp absolute -bottom-px left-1/2 -translate-x-1/2 !h-[3px] !w-[10px] !shadow-none" />}
             </Link>
           ))}
         </nav>
-        <form action="/shop" role="search" className="relative ml-auto hidden max-w-sm flex-1 sm:block">
+
+        <form action="/shop" role="search" className="relative ml-auto mr-3 hidden w-full max-w-[18rem] md:block xl:max-w-[20rem]">
           <label htmlFor="site-search" className="sr-only">Search products</label>
-          <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-on-dark-2"><Icon d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zm9 16-4-4" size={16} /></span>
-          <input id="site-search" name="q" type="search" placeholder="Search by product or phone model"
-            className="h-10 w-full rounded-[var(--radius-sm)] border border-white/10 bg-graphite pl-9 pr-3 text-sm text-on-dark transition-colors placeholder:text-on-dark-2 hover:border-white/20 focus:border-white/30" />
+          <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-muted"><Icon name="search" size={16} /></span>
+          <input id="site-search" name="q" type="search" placeholder="Search a product or phone model"
+            className="h-11 w-full rounded-[var(--radius-sm)] border border-line-strong bg-surface pl-9 pr-3 text-sm transition-colors placeholder:text-muted hover:border-[#b3b8af]" />
         </form>
-        <div className="ml-auto flex items-center gap-1 sm:ml-0 sm:gap-2">
-          <button type="button" onClick={() => toggle("search")(true)} aria-label="Search products" className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-[var(--radius-sm)] transition-colors hover:bg-white/10 sm:hidden">
-            <Icon d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zm9 16-4-4" />
+
+        <div className="ml-auto flex items-center gap-0.5 md:ml-0 lg:gap-2">
+          <button type="button" onClick={() => toggle("search")(true)} aria-label="Search products" className={`${iconBtn} md:hidden`}>
+            <Icon name="search" size={20} />
           </button>
           {whatsapp && (
-            <a href={whatsapp} target="_blank" rel="noopener noreferrer" className="hidden min-h-11 items-center rounded-lg px-3 text-sm text-on-dark-2 transition-colors hover:text-white lg:inline-flex">WhatsApp</a>
+            <a href={whatsapp} target="_blank" rel="noopener noreferrer" aria-label="Ask on WhatsApp" className={`${iconBtn} gap-2 xl:px-3`}>
+              <WhatsAppMark size={20} /><span className="hidden text-sm font-semibold xl:inline">WhatsApp</span>
+            </a>
           )}
-          <Link href={account ? "/account" : "/account/login"} className="hidden min-h-11 items-center rounded-lg px-3 text-sm text-on-dark-2 transition-colors hover:text-white sm:inline-flex">{account ? "Account" : "Sign in"}</Link>
-          <Link href="/cart" className="btn btn-light !min-h-11 !gap-2 !px-3 sm:!px-3.5">
-            <Icon d="M6 6h15l-1.5 9h-12zM6 6 5 3H2m6 17a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm10 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2z" size={18} />
+          <Link href={account ? "/account" : "/account/login"} aria-label={account ? "Account" : "Sign in"} className={`${iconBtn} max-sm:hidden`}>
+            <Icon name="user" size={20} />
+          </Link>
+          <Link href="/cart" className="btn ml-1 !min-h-11 !gap-2 border-line-strong !px-3 transition-colors duration-500 hover:border-ink hover:bg-ink hover:text-white">
+            <Icon name="cart" size={18} />
             <CartBadge />
             <span className="sr-only"> items in cart</span>
           </Link>
         </div>
       </div>
 
-      <Sheet side="left" open={menu} onOpenChange={toggle("menu")} title="Menu" hideTitle>
-        <Logo className="text-text" />
-        <nav aria-label="Main mobile" className="mt-6">
-          <ul className="divide-y divide-line border-y border-line">
-            {links.map(([l, h]) => (
-              <li key={h}><Link href={h} className="flex min-h-12 items-center justify-between text-base font-medium">{l}<span aria-hidden="true" className="text-muted"><Icon d="m9 6 6 6-6 6" size={16} /></span></Link></li>
-            ))}
-            <li><Link href={account ? "/account" : "/account/login"} className="flex min-h-12 items-center justify-between text-base font-medium">{account ? "My account" : "Sign in"}<span aria-hidden="true" className="text-muted"><Icon d="m9 6 6 6-6 6" size={16} /></span></Link></li>
-          </ul>
-        </nav>
-        <div className="mt-6 grid gap-2">
-          <Link href="/repairs" className="btn btn-primary">Book a repair</Link>
-          {whatsapp && <a href={whatsapp} target="_blank" rel="noopener noreferrer" className="btn btn-ti">Ask on WhatsApp</a>}
-        </div>
-      </Sheet>
-
       <Sheet side="top" open={search} onOpenChange={toggle("search")} title="Search products" hideTitle>
         <form action="/shop" role="search" className="flex gap-2">
           <label htmlFor="m-search" className="sr-only">Search products</label>
-          <input id="m-search" name="q" type="search" autoFocus placeholder="Charger, case, phone model" className="h-12 min-w-0 flex-1 rounded-[var(--radius-sm)] border border-line bg-surface px-4 text-base" />
+          <input id="m-search" name="q" type="search" autoFocus placeholder="Charger, case, phone model" className="h-12 min-w-0 flex-1 rounded-[var(--radius-sm)] border border-line-strong bg-surface px-4 text-base" />
           <button className="btn btn-primary">Search</button>
         </form>
         <p className="mt-3 text-sm text-muted">Search by phone model, such as “iPhone 13”, to see accessories that fit it.</p>

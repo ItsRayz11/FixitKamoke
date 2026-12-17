@@ -15,9 +15,9 @@ export default async function CategoriesAdmin({ searchParams }: { searchParams: 
   return (
     <div className="grid gap-8 lg:grid-cols-[1fr_320px]">
       <div>
-        <h1 className="text-2xl font-semibold">Categories</h1>
+        <h1 className="text-[1.75rem] font-semibold sm:text-[2rem]">Categories</h1>
         <div className="mt-4"><Banner ok={sp.ok} error={sp.error} /></div>
-        <div className="overflow-x-auto rounded-[var(--radius-md)] border border-line bg-surface">
+        <div className="overflow-x-auto border border-line bg-surface">
           <table className="w-full">
             <thead className="border-b border-line"><tr><th className={th}>Name</th><th className={th}>Address</th><th className={th}>Products</th><th className={th}>Order</th><th className={th}><span className="sr-only">Actions</span></th></tr></thead>
             <tbody className="divide-y divide-line">
@@ -25,7 +25,7 @@ export default async function CategoriesAdmin({ searchParams }: { searchParams: 
               {rows.map((c) => (
                 <tr key={c.id}>
                   <td className={td}>
-                    <details><summary className="cursor-pointer font-semibold text-accent">{c.name}</summary>
+                    <details><summary className="cursor-pointer font-semibold underline decoration-line-strong underline-offset-4">{c.name}</summary>
                       <KeepForm action={saveCategoryAction} className="mt-2 grid gap-2">
                         <input type="hidden" name="id" value={c.id} />
                         <input name="name" defaultValue={c.name} aria-label="Name" className={inputCls} />
@@ -44,7 +44,7 @@ export default async function CategoriesAdmin({ searchParams }: { searchParams: 
           </table>
         </div>
       </div>
-      <KeepForm action={saveCategoryAction} className="h-fit space-y-3 rounded-[var(--radius-md)] border border-line bg-surface p-4">
+      <KeepForm action={saveCategoryAction} className="h-fit space-y-3 border border-line bg-surface p-4">
         <h2 className="font-bold">Add category</h2>
         <Field label="Name" id="c-name"><input id="c-name" name="name" required className={inputCls} /></Field>
         <Field label="Web address" id="c-slug" hint="Optional."><input id="c-slug" name="slug" className={inputCls} /></Field>

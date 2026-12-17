@@ -29,7 +29,7 @@ export default async function Counter({ searchParams }: { searchParams: Promise<
       <PageHead title="Shop counter" note="Sell to walk-in customers from the same products and stock as the website, and record wallet and other services. Stock and money update automatically." />
       <Banner ok={sp.ok} error={sp.error} />
       <div className="grid gap-6 xl:grid-cols-2">
-        <KeepForm action={counterSaleAction} className="h-fit space-y-3 rounded-[var(--radius-md)] border border-line bg-surface p-4">
+        <KeepForm action={counterSaleAction} className="h-fit space-y-3 border border-line bg-surface p-4">
           <h2 className="font-bold">Counter sale</h2>
           <input type="hidden" name="key" value={k1} />
           <MoreLines initial={3}>{Array.from({ length: 20 }, (_, i) => i).map((i) => (
@@ -53,7 +53,7 @@ export default async function Counter({ searchParams }: { searchParams: Promise<
           <Submit>Complete sale</Submit>
         </KeepForm>
 
-        <KeepForm action={serviceAction} className="h-fit space-y-3 rounded-[var(--radius-md)] border border-line bg-surface p-4">
+        <KeepForm action={serviceAction} className="h-fit space-y-3 border border-line bg-surface p-4">
           <h2 className="font-bold">Wallet, recharge and other income</h2>
           <input type="hidden" name="key" value={k2} />
           <Field label="What happened" id="s-kind"><select id="s-kind" name="kind" className={selectCls}>{Object.entries(SERVICE_LABEL).map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></Field>
@@ -73,7 +73,7 @@ export default async function Counter({ searchParams }: { searchParams: Promise<
       </div>
 
       <h2 className="mt-8 font-bold">Recent counter sales</h2>
-      <div className="mt-2 overflow-x-auto rounded-[var(--radius-md)] border border-line bg-surface"><table className="w-full min-w-[32rem]">
+      <div className="mt-2 overflow-x-auto border border-line bg-surface"><table className="w-full min-w-[32rem]">
         <thead className="border-b border-line"><tr><th className={th}>Receipt</th><th className={th}>When</th><th className={th}>Customer</th><th className={th}>Total</th><th className={th}>Paid</th><th className={th}></th></tr></thead>
         <tbody className="divide-y divide-line">
           {sales.length === 0 && <tr><td className={td} colSpan={6}>No counter sales yet.</td></tr>}
@@ -84,7 +84,7 @@ export default async function Counter({ searchParams }: { searchParams: Promise<
         </tbody></table></div>
 
       <h2 className="mt-8 font-bold">Recent wallet and service entries</h2>
-      <div className="mt-2 overflow-x-auto rounded-[var(--radius-md)] border border-line bg-surface"><table className="w-full min-w-[32rem]">
+      <div className="mt-2 overflow-x-auto border border-line bg-surface"><table className="w-full min-w-[32rem]">
         <thead className="border-b border-line"><tr><th className={th}>Date</th><th className={th}>Type</th><th className={th}>Amount moved</th><th className={th}>Your fee</th><th className={th}></th></tr></thead>
         <tbody className="divide-y divide-line">
           {services.length === 0 && <tr><td className={td} colSpan={5}>None yet.</td></tr>}

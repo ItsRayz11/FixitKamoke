@@ -17,10 +17,10 @@ export default async function UsersAdmin({ searchParams }: { searchParams: Promi
   return (
     <div className="grid gap-8 lg:grid-cols-[1fr_320px]">
       <div>
-        <h1 className="text-2xl font-semibold">Staff accounts</h1>
+        <h1 className="text-[1.75rem] font-semibold sm:text-[2rem]">Staff accounts</h1>
         <p className="mt-1 text-sm text-muted">Staff can handle orders and repairs. Managers can also edit products, stock, coupons, delivery and blog posts. Only owners see settings, staff and the audit log.</p>
         <div className="mt-4"><Banner ok={sp.ok} error={sp.error} /></div>
-        <div className="overflow-x-auto rounded-[var(--radius-md)] border border-line bg-surface">
+        <div className="overflow-x-auto border border-line bg-surface">
           <table className="w-full">
             <thead className="border-b border-line"><tr><th className={th}>Name</th><th className={th}>Email</th><th className={th}>Role</th><th className={th}>Two-step</th><th className={th}>Created</th><th className={th}><span className="sr-only">Actions</span></th></tr></thead>
             <tbody className="divide-y divide-line">
@@ -42,7 +42,7 @@ export default async function UsersAdmin({ searchParams }: { searchParams: Promi
             </tbody>
           </table>
         </div>
-        <section aria-labelledby="fin-perms" className="mt-6 rounded-[var(--radius-md)] border border-line bg-surface p-4">
+        <section aria-labelledby="fin-perms" className="mt-6 border border-line bg-surface p-4">
           <h2 id="fin-perms" className="font-bold">Finance access</h2>
           <p className="mt-1 text-sm text-muted">The owner sees everything. Staff can use the shop counter by default and never see costs, profit or balances unless you tick them here. Managers get only what you tick.</p>
           <div className="mt-3 space-y-4">
@@ -53,13 +53,13 @@ export default async function UsersAdmin({ searchParams }: { searchParams: Promi
                 <div className="mt-2 grid gap-1 sm:grid-cols-2">
                   {FINANCE_PERMS.map((p) => <label key={p} className="flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" name={`perm_${p}`} defaultChecked={u.finance_perms.includes(p) || (p === "pos" && u.role === "staff")} className="h-5 w-5" /> {PERM_LABEL[p]}</label>)}
                 </div>
-                <button className="mt-2 min-h-11 rounded-[var(--radius-sm)] bg-accent px-4 text-sm font-semibold text-white">Save access</button>
+                <button className="mt-2 min-h-11 rounded-[var(--radius-sm)] bg-ink px-4 text-sm font-semibold text-white">Save access</button>
               </form>
             ))}
           </div>
         </section>
       </div>
-      <KeepForm action={createStaffAction} className="h-fit space-y-3 rounded-[var(--radius-md)] border border-line bg-surface p-4">
+      <KeepForm action={createStaffAction} className="h-fit space-y-3 border border-line bg-surface p-4">
         <h2 className="font-bold">Add staff member</h2>
         <Field label="Name" id="u-name"><input id="u-name" name="name" required className={inputCls} /></Field>
         <Field label="Email" id="u-email"><input id="u-email" name="email" type="email" required className={inputCls} /></Field>

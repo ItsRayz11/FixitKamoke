@@ -30,7 +30,7 @@ export default async function Purchases({ searchParams }: { searchParams: Promis
       <div>
         <PageHead title="Purchases" note="Stock goes up when you receive a purchase, not when you save it. Cost per unit is worked out for you, including transport and discount." />
         <Banner ok={sp.ok} error={sp.error} />
-        <div className="overflow-x-auto rounded-[var(--radius-md)] border border-line bg-surface">
+        <div className="overflow-x-auto border border-line bg-surface">
           <table className="w-full min-w-[40rem]">
             <thead className="border-b border-line"><tr><th className={th}>Date</th><th className={th}>Supplier</th><th className={th}>Invoice</th><th className={th}>Units</th><th className={th}>Total</th><th className={th}>Still owed</th><th className={th}>Action</th></tr></thead>
             <tbody className="divide-y divide-line">
@@ -52,7 +52,7 @@ export default async function Purchases({ searchParams }: { searchParams: Promis
                       <form action={payPurchaseAction} className="flex gap-2"><input type="hidden" name="id" value={p.id} /><input type="hidden" name="key" value={`${p.id}-${p.paid_amount}`} />
                         <input name="amount" inputMode="numeric" defaultValue={p.total_cost - p.paid_amount} aria-label="Amount to pay" className={`${inputCls} !mt-0 w-24`} />
                         <select name="account" aria-label="Pay from" className={`${selectCls} !mt-0 w-32`}>{accounts.map((a) => <option key={a.id} value={a.code}>{a.name}</option>)}</select>
-                        <button className="min-h-11 rounded-[var(--radius-sm)] bg-accent px-3 text-sm font-semibold text-white">Pay</button></form>
+                        <button className="min-h-11 rounded-[var(--radius-sm)] bg-ink px-3 text-sm font-semibold text-white">Pay</button></form>
                     )}
                   </td>
                 </tr>
@@ -61,7 +61,7 @@ export default async function Purchases({ searchParams }: { searchParams: Promis
           </table>
         </div>
       </div>
-      <KeepForm action={createPurchaseAction} className="h-fit space-y-3 rounded-[var(--radius-md)] border border-line bg-surface p-4">
+      <KeepForm action={createPurchaseAction} className="h-fit space-y-3 border border-line bg-surface p-4">
         <h2 className="font-bold">New purchase</h2>
         <input type="hidden" name="key" value={key} />
         <Field label="Supplier" id="p-sup"><select id="p-sup" name="supplier" className={selectCls}><option value="">No supplier</option>{suppliers.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select></Field>

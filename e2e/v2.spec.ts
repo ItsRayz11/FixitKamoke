@@ -144,12 +144,14 @@ test("reduced motion: the homepage motion is off and everything remains usable",
   const ctx = await browser.newContext({ reducedMotion: "reduce", baseURL: `http://localhost:${process.env.E2E_PORT || 3100}` });
   const page = await ctx.newPage();
   await page.goto("/");
-  // The hero price tag swing, the scroll reveals and the repair stamp must not animate at all.
-  for (const sel of [".tag-swing", ".reveal", ".stamp-in"]) {
-    const names = await page.locator(sel).evaluateAll((els) => els.map((el) => getComputedStyle(el).animationName));
-    expect(names.length, `${sel} is on the homepage`).toBeGreaterThan(0);
-    expect(names.every((n) => n === "none"), `${sel} animates under reduced motion`).toBeTruthy();
+  // The readout's rolling digits and the scroll reveals must not move at all: no transition, and every block in place.
+  expect(await page.evaluate(() => document.documentElement.classList.contains("rv-on")), "motion switched on under reduced motion").toBeFalsy();
+  for (const sel of [".roll .strip", ".reveal"]) {
+    const t = await page.locator(sel).evaluateAll((els) => els.map((el) => getComputedStyle(el).transitionDuration));
+    expect(t.length, `${sel} is on the homepage`).toBeGreaterThan(0);
+    expect(t.every((d) => d.split(",").every((x) => parseFloat(x) < 0.001)), `${sel} moves under reduced motion`).toBeTruthy();
   }
+  expect(await page.locator(".reveal").evaluateAll((els) => els.every((el) => getComputedStyle(el).opacity === "1")), "a block is hidden").toBeTruthy();
   await page.goto("/product/demo-stand-titanium");
   await page.getByRole("radio", { name: /Silver/ }).click();
   await page.getByRole("button", { name: "Add to cart" }).first().click();
@@ -161,17 +163,17 @@ test("homepage follows the mobile order and shows only real data", async ({ page
   await page.goto("/");
   const headings = await page.getByRole("heading").allTextContents();
   const idx = (t: string) => headings.findIndex((h) => h.includes(t));
-  expect(idx("dependable repairs")).toBe(0);
-  expect(idx("Shop by category")).toBeGreaterThan(idx("Phone repairs"));
-  expect(idx("Available now")).toBeGreaterThan(idx("Shop by category"));
-  expect(idx("Repairs, confirmed")).toBeGreaterThan(idx("Available now"));
-  expect(idx("Delivery")).toBeGreaterThan(idx("Repairs, confirmed"));
-  // The hero text is white, so its panel must really be dark (guards against a style-layer regression making it invisible).
-  const heroBg = await page.getByRole("heading", { level: 1 }).evaluate((h) => getComputedStyle(h.closest("section")!).backgroundColor);
-  const [r, g, b] = heroBg.match(/\d+/g)!.map(Number);
+  expect(idx("Know what you plug in")).toBe(0);
+  expect(idx("Shop by kind")).toBeGreaterThan(0);
+  expect(idx("In stock now")).toBeGreaterThan(idx("Shop by kind"));
+  expect(idx("A repair waits for your yes")).toBeGreaterThan(idx("In stock now"));
+  expect(idx("Delivery")).toBeGreaterThan(idx("A repair waits for your yes"));
+  // The repair band's text is white, so its panel must really be dark (guards against a style-layer regression making it invisible).
+  const bandBg = await page.getByRole("heading", { name: "A repair waits for your yes." }).evaluate((h) => getComputedStyle(h.closest("section")!).backgroundColor);
+  const [r, g, b] = bandBg.match(/\d+/g)!.map(Number);
   expect((r + g + b) / 3).toBeLessThan(60);
-  await expect(page.getByRole("link", { name: "Shop now" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Book a repair" }).first()).toBeVisible();
+  await expect(page.getByRole("link", { name: "Shop accessories" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Get a repair quote" }).first()).toBeVisible();
   // Finish families appear once, with real finish dots, not once per colour.
   await expect(page.getByRole("heading", { name: "DEMO Aluminium Phone Stand" })).toHaveCount(1);
   await expect(page.getByText(/\d+ in stock/).first()).toBeVisible();
@@ -208,7 +210,7 @@ test("admin phone preview frames the storefront and switches widths", async ({ p
   await page.getByRole("button", { name: "320", exact: true }).click();
   await expect(frame).toHaveAttribute("title", /320px/);
   expect(await frame.evaluate((f) => f.getBoundingClientRect().width)).toBe(320);
-  await expect(page.frameLocator("iframe").getByRole("heading", { level: 1 })).toContainText("dependable repairs");
+  await expect(page.frameLocator("iframe").getByRole("heading", { level: 1 })).toContainText("Know what you plug in");
   await page.getByLabel(/Compare 320/).check();
   await expect(page.locator("iframe")).toHaveCount(2);
 });

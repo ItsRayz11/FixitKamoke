@@ -37,7 +37,7 @@ export default async function Expenses({ searchParams }: { searchParams: Promise
           </Card>
           <Card title="Last 6 months" id="trend"><div className="mt-2"><Bars label="Total expenses per month" data={months.map((m) => ({ label: `${m}-01`, value: trend.filter((t) => t.month === m).reduce((s, t) => s + Number(t.total), 0) }))} /></div></Card>
         </div>
-        <div className="mt-4 overflow-x-auto rounded-[var(--radius-md)] border border-line bg-surface">
+        <div className="mt-4 overflow-x-auto border border-line bg-surface">
           <table className="w-full min-w-[36rem]">
             <thead className="border-b border-line"><tr><th className={th}>Date</th><th className={th}>Category</th><th className={th}>Details</th><th className={th}>Paid from</th><th className={th}>Amount</th><th className={th}></th></tr></thead>
             <tbody className="divide-y divide-line">
@@ -55,7 +55,7 @@ export default async function Expenses({ searchParams }: { searchParams: Promise
         </div>
       </div>
       <div className="space-y-6">
-        <KeepForm action={addExpenseAction} className="space-y-3 rounded-[var(--radius-md)] border border-line bg-surface p-4">
+        <KeepForm action={addExpenseAction} className="space-y-3 border border-line bg-surface p-4">
           <h2 className="font-bold">Add expense</h2>
           <input type="hidden" name="key" value={key} />
           <Field label="Date" id="x-date"><input id="x-date" name="date" type="date" defaultValue={today()} className={inputCls} /></Field>
@@ -70,7 +70,7 @@ export default async function Expenses({ searchParams }: { searchParams: Promise
           <Field label="Receipt link" id="x-r" hint="Optional. Paste a link to a photo of the receipt."><input id="x-r" name="receipt" type="url" className={inputCls} /></Field>
           <Submit>Save expense</Submit>
         </KeepForm>
-        <KeepForm action={saveTemplateAction} className="space-y-3 rounded-[var(--radius-md)] border border-line bg-surface p-4">
+        <KeepForm action={saveTemplateAction} className="space-y-3 border border-line bg-surface p-4">
           <h2 className="font-bold">Recurring expense</h2>
           <Field label="Name" id="t-n"><input id="t-n" name="name" placeholder="Shop rent" required className={inputCls} /></Field>
           <Field label="Category" id="t-c"><select id="t-c" name="category" className={selectCls}>{cats.map((c) => <option key={c.code} value={c.code}>{c.name}</option>)}</select></Field>

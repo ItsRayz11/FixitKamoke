@@ -23,15 +23,15 @@ export default async function MessagesAdmin({ searchParams }: { searchParams: Pr
     "select id, name, phone, email, message, handled, created_at from contact_messages order by handled, created_at desc limit 200");
   return (
     <div className="max-w-3xl">
-      <h1 className="text-2xl font-semibold">Contact messages</h1>
+      <h1 className="text-[1.75rem] font-semibold sm:text-[2rem]">Contact messages</h1>
       <div className="mt-4"><Banner ok={sp.ok} error={sp.error} /></div>
-      {rows.length === 0 && <p className="rounded-[var(--radius-md)] border border-dashed border-line bg-surface p-8 text-center text-muted">No messages yet.</p>}
+      {rows.length === 0 && <p className="border border-dashed border-line bg-surface p-8 text-center text-muted">No messages yet.</p>}
       <ul className="space-y-3">
         {rows.map((m) => (
-          <li key={m.id} className={`rounded-[var(--radius-md)] border border-line bg-surface p-4 ${m.handled ? "opacity-60" : ""}`}>
+          <li key={m.id} className={`border border-line bg-surface p-4 ${m.handled ? "opacity-60" : ""}`}>
             <p className="text-sm"><strong>{m.name}</strong> · {m.phone ?? "no phone"}{m.email && <> · {m.email}</>} · {fmtDate(m.created_at)}</p>
             <p className="mt-2 whitespace-pre-wrap text-sm">{m.message}</p>
-            <form action={markHandled} className="mt-3"><input type="hidden" name="id" value={m.id} /><button className="min-h-11 text-sm font-semibold text-accent underline">{m.handled ? "Mark as open" : "Mark as handled"}</button></form>
+            <form action={markHandled} className="mt-3"><input type="hidden" name="id" value={m.id} /><button className="min-h-11 text-sm font-semibold underline underline-offset-4">{m.handled ? "Mark as open" : "Mark as handled"}</button></form>
           </li>
         ))}
       </ul>
