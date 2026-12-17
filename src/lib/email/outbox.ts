@@ -89,7 +89,7 @@ async function render(db: Db, row: OutboxRow, ctx: EmailContext): Promise<Render
   return null;
 }
 
-export interface ProcessResult { configured: boolean; sent: number; failed: number; expired: number; skipped: number }
+export interface ProcessResult { configured: boolean; sent: number; failed: number; expired: number; skipped: number; restocked: number }
 
 /**
  * Sends pending notifications. Safe to run concurrently and repeatedly: rows are claimed with SKIP LOCKED,
@@ -97,8 +97,8 @@ export interface ProcessResult { configured: boolean; sent: number; failed: numb
  * and a failure never affects the order or repair that queued the email.
  */
 export async function processOutbox(db: Db, ctx: EmailContext, send: SendFn | null, limit = 20): Promise<ProcessResult> {
-  const result: ProcessResult = { configured: send !== null, sent: 0, failed: 0, expired: 0, skipped: 0 };
-  await expireUnpaidOnlineOrders(db).catch(() => 0); // housekeeping that runs whenever the queue runs, even with email switched off
+  const result: ProcessResult = { configured: send !== null, sent: 0, failed: 0, expired: 0, skipped: 0, restocked: 0 };
+  result.restocked = await expireUnpaidOnlineOrders(db).catch(() => 0); // housekeeping that runs whenever the queue runs, even with email switched off
   if (!send) return result; // not configured: leave everything queued, never pretend to send
 
   await releaseRestockedAlerts(db); // catches any restock that happened without going through an admin page

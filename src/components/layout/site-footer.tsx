@@ -29,7 +29,7 @@ const linkCls = "text-sm leading-[21px] text-text-2 transition-colors duration-5
 
 /**
  * From ref-227 #12, on the counter's light plastic: four plain columns, one lit sign as the only colour (the status light
- * and "Open on WhatsApp"), a bottom line under a hairline. Its giant name is left out on purpose (a habit, not a reason).
+ * beside "Open on WhatsApp", a plain link here: the header and the home page's last section already carry the big buttons), a bottom line under a hairline. Its giant name is left out on purpose (a habit, not a reason).
  */
 export async function SiteFooter() {
   const store = await getStore();
@@ -45,7 +45,7 @@ export async function SiteFooter() {
             {store.openingHours && <p className="text-sm leading-[21px] text-text-2">{store.openingHours}</p>}
             {store.mapsUrl && <a href={store.mapsUrl} target="_blank" rel="noopener noreferrer" className={`${linkCls} underline underline-offset-[3px]`}>Directions</a>}
             {wa && (
-              <a href={wa} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex min-h-11 items-center gap-2.5 rounded-[6px] border border-ink bg-surface px-3 text-sm font-semibold transition-colors hover:bg-ink hover:text-white">
+              <a href={wa} target="_blank" rel="noopener noreferrer" className={`${linkCls} inline-flex min-h-11 items-center gap-2.5 font-semibold !text-text underline underline-offset-[3px]`}>
                 <span aria-hidden="true" className="lamp" data-state="ok" />Open on WhatsApp
               </a>
             )}

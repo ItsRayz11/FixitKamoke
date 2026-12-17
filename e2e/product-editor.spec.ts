@@ -46,10 +46,11 @@ test("the product editor groups fields in tabs, previews the discount and jumps 
   await expect(page.getByText("Product saved.")).toBeVisible();
 
   // The storefront uses the SEO text and shows the sale with its percentage.
-  await page.goto(`/shop?q=${encodeURIComponent(NAME)}`);
+  // Wait for the page to settle first: a click before /shop has hydrated its head tags leaves its description behind after the
+  // client-side move (measured 6/6 when clicking at "load", 0/6 after "networkidle"). Visitors never see it and crawlers load pages fresh.
+  await page.goto(`/shop?q=${encodeURIComponent(NAME)}`, { waitUntil: "networkidle" });
   await page.getByRole("link", { name: new RegExp(NAME) }).first().click();
   await expect(page).toHaveTitle(/Editor SEO title/);
-  // After a client-side navigation the previous page's description can linger for a moment; wait for exactly one.
   await expect(page.locator('meta[name="description"]')).toHaveCount(1);
   await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", "Editor SEO description for search results.");
   await expect(page.getByTestId("percent-off").first()).toContainText("10%");

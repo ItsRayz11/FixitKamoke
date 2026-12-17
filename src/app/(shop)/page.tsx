@@ -153,10 +153,10 @@ export default async function HomePage() {
 
       {/* Kinds of product (ref-236 #3's restraint): equal tiles, the label under, a count in mono, no hover fight. */}
       {categories.length > 0 && (
-        <section className="border-t border-line py-16 sm:py-24" aria-labelledby="cats">
+        <section className="border-t border-line pb-16 pt-12 sm:pb-24 sm:pt-16" aria-labelledby="cats">
           <div className="container-x">
-            <h2 id="cats" className="text-center text-xs font-semibold uppercase tracking-[0.1em] text-muted">Shop by kind</h2>
-            <ul className="reveal mt-10 grid grid-cols-2 gap-x-4 gap-y-8 sm:mt-14 sm:gap-6 lg:grid-cols-4">
+            <SectionHead id="cats" title="Shop by kind" />
+            <ul className="reveal mt-8 grid grid-cols-2 gap-x-4 gap-y-8 sm:mt-10 sm:gap-6 lg:grid-cols-4">
               {categories.map((c) => (
                 <li key={c.id}>
                   <Link href={`/category/${c.slug}`} className="group block text-center">

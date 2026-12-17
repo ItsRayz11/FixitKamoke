@@ -8,3 +8,14 @@ import { revalidatePath } from "next/cache";
 export function refreshStorefront() {
   revalidatePath("/", "layout");
 }
+
+/**
+ * Only the pages that show stock: home, category and product pages. For changes that are about stock alone (an order placed,
+ * an unpaid order cancelled), so a busy day of orders does not also rebuild the guides, policies and other pages each time.
+ */
+export function refreshStock() {
+  // Route patterns must include the route group, or they match nothing (measured: without "(shop)" the product page kept its old stock).
+  revalidatePath("/");
+  revalidatePath("/(shop)/category/[slug]", "page");
+  revalidatePath("/(shop)/product/[slug]", "page");
+}

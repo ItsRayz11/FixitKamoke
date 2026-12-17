@@ -1,6 +1,6 @@
 "use server";
 
-import { refreshStorefront } from "@/lib/storefront-cache";
+import { refreshStock } from "@/lib/storefront-cache";
 import { headers } from "next/headers";
 import { clientIp } from "@/lib/client-ip";
 import { z } from "zod";
@@ -142,7 +142,7 @@ export async function placeOrder(input: unknown): Promise<PlaceOrderResult> {
       return { ok: false, code: "duplicate", message: `Your order ${order.orderNumber} was already received. Please check your confirmation or contact us.` };
     }
     sendQueuedEmailSoon();
-    refreshStorefront(); // stock went down
+    refreshStock(); // stock went down
     return { ok: true, orderNumber: order.orderNumber, token: order.trackingToken };
   } catch (e) {
     if (e instanceof CheckoutError) return { ok: false, code: e.code, message: e.message };

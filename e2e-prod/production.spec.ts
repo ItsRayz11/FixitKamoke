@@ -44,7 +44,8 @@ test("a brand-new shop shows honest empty states, not fake data", async ({ page 
   await page.goto("/shop");
   await expect(page.getByText("No products have been added yet.")).toBeVisible();
   await page.goto("/contact");
-  await expect(page.getByText("The map will appear here once the shop location is confirmed.")).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await expect(page.locator("iframe")).toHaveCount(0); // no map until the owner sets a real location: no placeholder either
   // No delivery zones yet, so an order cannot be placed.
   await page.goto("/policies/shipping");
   await expect(page.getByText("Delivery fees are being set up")).toBeVisible();
@@ -93,6 +94,7 @@ test("the owner configures delivery, a category and a product; a guest buys it; 
 
   const guest = await (await browser.newContext({ baseURL: "http://localhost:3200" })).newPage();
   await guest.goto("/product/prod-test-charger");
+  await expect(guest.getByRole("main")).toContainText("Only 3 left");
   await guest.getByRole("button", { name: "Add to cart" }).first().click();
   await guest.goto("/checkout");
   await guest.getByLabel("Full name").fill("Guest Buyer");
@@ -104,6 +106,12 @@ test("the owner configures delivery, a category and a product; a guest buys it; 
   await guest.getByRole("button", { name: "Place order" }).click();
   await guest.waitForURL(/\/order\/FX-/);
   const number = (await guest.getByTestId("order-number").textContent())!;
+
+  // The product page is cached (ISR); placing the order must refresh it, not leave the old stock up for 15 minutes.
+  await expect.poll(async () => {
+    await guest.goto("/product/prod-test-charger");
+    return (await guest.getByRole("main").textContent()) ?? "";
+  }, { timeout: 20_000 }).toContain("Only 2 left");
 
   await page.goto(`/admin/orders?q=${number}`);
   await expect(page.getByRole("link", { name: number })).toBeVisible();

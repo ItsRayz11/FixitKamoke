@@ -2,25 +2,22 @@
 
 import { Roll } from "@/components/ui/readout";
 import Link from "next/link";
-import { Suspense, useEffect, useRef, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { useCartView } from "@/components/cart/use-cart-view";
 import { formatPKR } from "@/lib/domain/money";
 import { Steps } from "@/components/checkout/steps";
 import { track } from "@/lib/track";
 
 export default function CartPage() {
-  // The page is static; reading ?add= (reorder links) needs a Suspense boundary so the rest still prerenders.
-  return <Suspense fallback={null}><Cart /></Suspense>;
-}
-
-function Cart() {
   const { cart, view, loading, failed } = useCartView();
   const router = useRouter();
-  const addParam = useSearchParams().get("add");
   const seeded = useRef(false);
   // "Order again" arrives as ?add=<id>:<qty>,... : validate strictly, add to the browser cart once, then clean the URL.
+  // Read from window.location inside the effect, not useSearchParams: that hook would need a Suspense boundary, and an empty
+  // fallback made the whole cart pop in after load (CLS 0.34 on a slow phone).
   useEffect(() => {
+    const addParam = new URLSearchParams(window.location.search).get("add");
     if (!addParam || seeded.current || !cart.ready) return;
     seeded.current = true;
     for (const part of addParam.split(",").slice(0, 20)) {
@@ -29,7 +26,7 @@ function Cart() {
       if (/^[0-9a-f-]{36}$/i.test(id) && Number.isInteger(qty) && qty >= 1 && qty <= 50) cart.add(id, qty);
     }
     router.replace("/cart");
-  }, [addParam, cart, router]);
+  }, [cart, router]);
   const [confirmClear, setConfirmClear] = useState(false);
   useEffect(() => { track("cart_view"); }, []);
 
