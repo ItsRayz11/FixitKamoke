@@ -5,7 +5,8 @@ import { kindVisual } from "@/lib/domain/kind-visuals";
 import { FAULTS } from "@/lib/domain/repair-faults";
 import Link from "next/link";
 import { optimizeImageUrl } from "@/lib/domain/images";
-import { collapseFinishes, listProducts, popularCategories } from "@/lib/catalog";
+import { collapseFinishes, listProducts, popularCategories, shelfPrices } from "@/lib/catalog";
+import { lowestPrice, offerFacts } from "@/lib/domain/shelf";
 import { ProductCard } from "@/components/product/product-card";
 import { getStore } from "@/lib/settings";
 import { whatsappLink } from "@/lib/whatsapp";
@@ -16,7 +17,7 @@ import { listPublishedPosts } from "@/lib/blog";
 import { getShippingConfig } from "@/lib/orders/create-order";
 import { getPaymentOptions } from "@/lib/payments";
 import { formatPKR } from "@/lib/domain/money";
-import { markdownToText } from "@/lib/markdown";
+import { markdownToText, withoutTitle } from "@/lib/markdown";
 import { CategoryIcon } from "@/components/home/category-icon";
 import { businessJsonLd } from "@/lib/business-jsonld";
 import { Readout, readingsFor } from "@/components/ui/readout";
@@ -59,7 +60,7 @@ function Stars({ rating }: { rating: number }) {
 
 export default async function HomePage() {
   const db = await getDb();
-  const [categories, featuredRaw, reviews, guides, shipping, store, pay] = await Promise.all([
+  const [categories, featuredRaw, reviews, guides, shipping, store, pay, shelf] = await Promise.all([
     popularCategories(8),
     listProducts({ inStock: true, limit: 100 }),
     latestApprovedReviews(db, 3),
@@ -67,6 +68,7 @@ export default async function HomePage() {
     getShippingConfig(db),
     getStore(),
     getPaymentOptions(db),
+    shelfPrices(),
   ]);
   const collapsed = collapseFinishes(featuredRaw);
   // Only products whose sale price is genuinely in force right now. The first gets the large block; the list skips it.
@@ -77,12 +79,12 @@ export default async function HomePage() {
   const rest = [...pool.filter((p) => p.image), ...pool.filter((p) => !p.image)].slice(0, 8);
   // Whole rows only: 4 a row on desktop (2 on phones), so a lone card never hangs on a last row.
   const featured = rest.length >= 4 ? rest.slice(0, rest.length - (rest.length % 4)) : rest;
-  const now = (p: (typeof collapsed)[number]) => p.salePrice ?? p.price;
+  const shelfNow = shelf.map((p) => p.salePrice ?? p.price);
 
   // Quick ways in, each shown only when it leads to something in stock.
   const budgets = [1000, 2500, 5000].filter((max, i, all) => {
-    const count = collapsed.filter((p) => now(p) <= max).length;
-    return count > 0 && (i === 0 || count > collapsed.filter((p) => now(p) <= all[i - 1]).length);
+    const count = shelfNow.filter((p) => p <= max).length;
+    return count > 0 && (i === 0 || count > shelfNow.filter((p) => p <= all[i - 1]).length);
   });
   const phones = ["iPhone", "Samsung", "Infinix", "Tecno", "Redmi", "Oppo", "Vivo", "Realme"]
     .filter((b) => collapsed.some((p) => p.compatibleDevices.some((d) => d.toLowerCase().includes(b.toLowerCase())))).slice(0, 4);
@@ -90,13 +92,13 @@ export default async function HomePage() {
   // Banners: the kinds on the shelf today with their real lowest price, repairs second (half of what the shop does), offers last.
   const kinds: Slide[] = categories.flatMap((c) => {
     const v = kindVisual(c.name, c.slug);
-    const prices = collapsed.filter((p) => p.categorySlug === c.slug).map(now);
-    return v && prices.length ? [{ id: c.slug, label: c.name, title: v.title, text: v.text, href: `/category/${c.slug}`, cta: `Shop ${c.name.toLowerCase()}`, image: v.banner, ground: v.ground, dark: v.dark, reading: `from ${formatPKR(Math.min(...prices))}` }] : [];
+    const low = lowestPrice(shelf, c.slug);
+    return v && low ? [{ id: c.slug, label: c.name, title: v.title, text: v.text, href: `/category/${c.slug}`, cta: `Shop ${c.name.toLowerCase()}`, image: v.banner, ground: v.ground, dark: v.dark, reading: `from ${formatPKR(low.price)}`, exactUntil: low.until }] : [];
   }).slice(0, 4);
   const repairSlide: Slide = { id: "repair", label: "Phone repair", title: "Fix it. Price first.", text: "Tell us the fault. You get an estimate, and no work starts until you say yes.", href: "/repairs", cta: "Start a repair", image: "repair", ground: "#111727", dark: true, reading: null };
-  const cut = offers.length ? Math.max(...offers.map((p) => Math.round(((p.price - p.salePrice!) / p.price) * 100))) : 0;
-  const offerSlide: Slide[] = offers.length > 1
-    ? [{ id: "offers", label: "On offer", title: `${offers.length} prices down.`, text: "Lower prices on things in stock right now. The old price stays beside the new one.", href: "#offer", cta: "See the offers", image: "offers", ground: "#84bfff", dark: false, reading: cut ? `up to \u2212${cut}%` : null }]
+  const sale = offerFacts(shelf);
+  const offerSlide: Slide[] = sale.count > 1
+    ? [{ id: "offers", label: "On offer", title: `${sale.count} prices down.`, laterTitle: "Prices are down.", text: "Lower prices on things in stock right now. The old price stays beside the new one.", href: "/shop?sale=1&stock=1", cta: "See the offers", image: "offers", ground: "#84bfff", dark: false, reading: sale.cut ? `up to \u2212${sale.cut}%` : null, exactUntil: sale.exactUntil, overAt: sale.overAt }]
     : [];
   const slides: Slide[] = [...kinds.slice(0, 1), repairSlide, ...kinds.slice(1), ...offerSlide];
   const wa = whatsappLink({ kind: "general" }, store.whatsappNumber);
@@ -225,7 +227,7 @@ export default async function HomePage() {
             <div className="flex flex-col items-start justify-center gap-6 px-6 py-10 sm:px-12 lg:gap-7 lg:px-20">
               <p className="font-mono text-xs uppercase tracking-[0.06em] text-muted">{deal.sku ?? deal.categoryName ?? "Offer"}</p>
               <h2 id="deal" className="text-[2rem] leading-none tracking-[-0.03em] sm:text-[2.75rem] lg:text-[3.5rem]">{deal.name}</h2>
-              {deal.description && <p className="max-w-[31rem] leading-relaxed text-text-2">{markdownToText(deal.description, 150)}</p>}
+              {deal.description && <p className="max-w-[31rem] leading-relaxed text-text-2">{markdownToText(withoutTitle(deal.description, deal.name), 150)}</p>}
               <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1 font-mono" data-testid="offer-price">
                 <span className="text-[1.75rem] font-medium tracking-[-0.02em]"><span className="sr-only">Now </span>{formatPKR(deal.salePrice!)}</span>
                 <span className="text-sm text-muted line-through"><span className="sr-only">was </span>{formatPKR(deal.price)}</span>
@@ -235,7 +237,7 @@ export default async function HomePage() {
               {deal.saleEndsAt !== null && deal.saleCountdown && <SaleTimer endsAt={deal.saleEndsAt} />}
               <div className="flex flex-wrap items-center gap-x-6 gap-y-3 pt-2">
                 <Link href={`/product/${deal.slug}`} className="btn btn-primary !min-h-12 px-7">See the offer</Link>
-                {offers.length > 1 && <Link href="/shop" className="text-sm font-semibold underline underline-offset-4">{offers.length - 1} more on offer in the shop</Link>}
+                {sale.count > 1 && <Link href="/shop?sale=1&stock=1" className="text-sm font-semibold underline underline-offset-4">{sale.count - 1} more on offer in the shop</Link>}
               </div>
             </div>
           </div>

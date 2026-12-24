@@ -46,7 +46,7 @@ export async function seedDemo(db: Db): Promise<{ products: number }> {
        values ($1,$2,'DEMO',$3,$4,$5,$6,$1,$7,true,$8,$9,null)
        on conflict (slug) do update set price = excluded.price, sale_price = excluded.sale_price, stock = excluded.stock, published = true`,
       [slug, name, catId[cat], "Placeholder demo product used for development and tests. Not a real item.", price, sale, stock,
-        JSON.stringify({ "Demo spec": "Placeholder value" }), devices],
+        JSON.stringify({ "Demo spec": "Placeholder value", ...(slug === "demo-power-bank-10000" && { Capacity: "10000 mAh" }) }), devices],
     );
   }
   // Finish families. Each finish is its own product with its own stock and its own (demo) picture.

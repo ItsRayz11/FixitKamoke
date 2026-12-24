@@ -1,5 +1,6 @@
 import { saleEndSql, saleNowSql, saleTimerEndSql } from "@/lib/domain/sale";
-import { resolvePhoto, resolvePhotos, type ProductImage } from "@/lib/domain/sample-photos";
+import { DRAWING_LAST_SQL, resolvePhoto, resolvePhotos, type ProductImage } from "@/lib/domain/sample-photos";
+import type { ShelfPrice } from "@/lib/domain/shelf";
 import { getDb } from "@/lib/db";
 
 export interface Product {
@@ -52,8 +53,8 @@ interface Row {
 const SELECT = `select p.id, p.slug, p.name, p.brand, p.category_id, c.name as category_name, c.slug as category_slug,
   p.description, p.price, ${saleNowSql()} as sale_price, ${saleEndSql()} as sale_end, (${saleTimerEndSql()} is not null) as sale_countdown, p.sku, p.stock, p.specs, p.compatible_devices, p.warranty_info,
   p.variant_group, p.variant_label, p.variant_hex, p.variant_required, p.seo_title, p.seo_description,
-  (select url from product_images i where i.product_id = p.id and i.kind = 'photo' order by sort_order limit 1) as image_url,
-  (select alt from product_images i where i.product_id = p.id and i.kind = 'photo' order by sort_order limit 1) as image_alt
+  (select url from product_images i where i.product_id = p.id and i.kind = 'photo' order by ${DRAWING_LAST_SQL}, sort_order limit 1) as image_url,
+  (select alt from product_images i where i.product_id = p.id and i.kind = 'photo' order by ${DRAWING_LAST_SQL}, sort_order limit 1) as image_alt
   from products p left join categories c on c.id = p.category_id`;
 /** Time left until a sale ends, from the server clock now. Null when there is no timer. */
 /** The sale's end as epoch ms. An end time (not time left) so a cached page still counts down correctly. */
@@ -74,6 +75,8 @@ export interface ProductFilter {
   min?: number;
   max?: number;
   inStock?: boolean;
+  /** Only products whose sale price is in force now. */
+  onSale?: boolean;
   sort?: "newest" | "price_asc" | "price_desc" | "name";
   limit?: number;
   /** Show each finish group once (storefront listings). Leave off for admin and cart lookups. */
@@ -97,6 +100,7 @@ export async function listProducts(f: ProductFilter = {}): Promise<Product[]> {
   if (Number.isFinite(f.min)) where.push(`coalesce(${saleNowSql()}, p.price) >= ${add(f.min)}`);
   if (Number.isFinite(f.max)) where.push(`coalesce(${saleNowSql()}, p.price) <= ${add(f.max)}`);
   if (f.inStock) where.push("p.stock > 0");
+  if (f.onSale) where.push(`${saleNowSql()} is not null`);
 
   const order = {
     newest: "p.created_at desc",
@@ -130,6 +134,14 @@ export function collapseFinishes(list: Product[]): Product[] {
     }
   }
   return out;
+}
+
+/** The price facts of everything in stock (every finish, no limit), for the home page's "from" prices and offer count. */
+export async function shelfPrices(): Promise<ShelfPrice[]> {
+  const rows = await (await getDb()).query<{ item: string; category_slug: string | null; price: number; sale_price: number | null; sale_end: Date | string | null }>(
+    `select coalesce(p.variant_group, p.id::text) as item, c.slug as category_slug, p.price, ${saleNowSql()} as sale_price, ${saleEndSql()} as sale_end
+     from products p left join categories c on c.id = p.category_id where p.published and p.stock > 0`);
+  return rows.map((r) => ({ item: r.item, categorySlug: r.category_slug, price: r.price, salePrice: r.sale_price, saleEndsAt: endsAt(r.sale_end) }));
 }
 
 export async function getProductBySlug(slug: string): Promise<Product | null> {

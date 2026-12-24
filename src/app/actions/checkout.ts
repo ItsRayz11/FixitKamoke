@@ -23,7 +23,7 @@ import { ZodError } from "zod";
 const linesSchema = z.array(z.object({ productId: z.string().uuid(), quantity: z.number().int().min(1).max(50) })).max(50);
 
 export interface CartView {
-  lines: { productId: string; slug: string; name: string; image: string | null; unitPrice: number; regularPrice: number; quantity: number; stock: number; lineTotal: number; problem: string | null }[];
+  lines: { productId: string; slug: string; name: string; image: string | null; sampleImage: boolean; unitPrice: number; regularPrice: number; quantity: number; stock: number; lineTotal: number; problem: string | null }[];
   subtotal: number;
   /** What the same items would cost with no sale prices, and the difference. Zero when nothing is on sale. */
   regularTotal: number;
@@ -45,7 +45,7 @@ export async function getCartView(input: unknown): Promise<CartView> {
     if (!p) { missing.push(l.productId); continue; }
     const unitPrice = effectivePrice(p);
     const problem = p.stock <= 0 ? "Out of stock" : l.quantity > p.stock ? `Only ${p.stock} available` : null;
-    lines.push({ productId: p.id, slug: p.slug, name: displayName(p.name, p.variantLabel), image: p.image?.url ?? null, unitPrice, regularPrice: p.price, quantity: l.quantity, stock: p.stock, lineTotal: unitPrice * l.quantity, problem });
+    lines.push({ productId: p.id, slug: p.slug, name: displayName(p.name, p.variantLabel), image: p.image?.url ?? null, sampleImage: p.image?.sample ?? false, unitPrice, regularPrice: p.price, quantity: l.quantity, stock: p.stock, lineTotal: unitPrice * l.quantity, problem });
   }
   const subtotal = lines.reduce((s, l) => s + l.lineTotal, 0);
   const regularTotal = lines.reduce((s, l) => s + l.regularPrice * l.quantity, 0);

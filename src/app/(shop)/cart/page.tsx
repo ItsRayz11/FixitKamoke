@@ -76,6 +76,7 @@ export default function CartPage() {
                 <div className="min-w-0 flex-1 basis-40">
                   <Link href={`/product/${l.slug}`} className="font-semibold underline-offset-4 hover:underline">{l.name}</Link>
                   <p className="font-mono text-xs text-muted">{formatPKR(l.unitPrice)} each</p>
+                  {l.sampleImage && <p className="text-xs text-muted">Sample photo</p>}
                   {l.problem && <p role="alert" className="mt-1 text-sm font-semibold text-danger">{l.problem}. Please adjust the quantity.</p>}
                   <div className="mt-2 flex items-center gap-3">
                     <div className="inline-flex items-center rounded-[var(--radius-sm)] border border-line-strong" role="group" aria-label={`Quantity for ${l.name}`}>

@@ -43,6 +43,12 @@ export function markdownToText(src: string, max = 160): string {
   return `${cut.slice(0, Math.max(cut.lastIndexOf(" "), max - 25)).trimEnd()}…`;
 }
 
+/** Drops a first line that only repeats the product's name (as text or a heading), so a blurb under the title does not say it twice. */
+export function withoutTitle(src: string, title: string): string {
+  const [first, ...rest] = src.trimStart().split(/\r?\n/);
+  return markdownToText(first, 1000).toLowerCase() === title.trim().toLowerCase() ? rest.join("\n") : src;
+}
+
 export function renderMarkdown(src: string): ReactNode[] {
   const blocks: ReactNode[] = [];
   const lines = src.replace(/\r\n?/g, "\n").split("\n");

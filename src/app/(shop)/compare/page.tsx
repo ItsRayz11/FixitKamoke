@@ -48,6 +48,7 @@ export default function ComparePage() {
                         {/* eslint-disable-next-line @next/next/no-img-element -- owner-supplied remote URL */}
                         {i.image && <img src={i.image} alt="" width={96} height={96} className="h-full w-full object-contain p-1" />}
                       </div>
+                      {i.sampleImage && <span className="mb-1 block text-xs font-normal text-muted">Sample photo</span>}
                       <Link href={`/product/${i.slug}`} className="font-bold hover:text-accent">{i.name}</Link>
                       <button type="button" onClick={() => remove(i.id)} className="mt-1 block min-h-11 text-xs font-semibold text-danger underline">Remove</button>
                     </th>

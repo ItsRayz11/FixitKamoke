@@ -16,6 +16,10 @@ describe("sample photos", () => {
     expect(resolvePhotos([own, { url: "/products/bluetooth-neckband.svg", alt: "x" }])).toEqual([own]);
     expect(resolvePhoto("/demo/stand-silver.svg", "d")).toEqual({ url: "/demo/stand-silver.svg", alt: "d" });
   });
+  it("drops the samples once one real photo exists, wherever it stands", () => {
+    const own = { url: "https://res.cloudinary.com/a/image/upload/v1/x.jpg", alt: "Mine" };
+    expect(resolvePhotos([{ url: "/products/wireless-mouse.svg", alt: "x" }, own])).toEqual([own]);
+  });
   it("hides brands that say nothing", () => {
     expect(shownBrand("Generic")).toBeNull();
     expect(shownBrand("Anker")).toBe("Anker");

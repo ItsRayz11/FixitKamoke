@@ -13,7 +13,8 @@ const SENTINELS = {
   JAZZCASH_PASSWORD: "SENTINEL_JAZZCASH_PASSWORD_55",
 };
 const env = { ...process.env, ...SENTINELS };
-const r = spawnSync("npx", ["next", "build"], { env, stdio: "inherit", shell: process.platform === "win32" });
+// Compile only: the client files are complete after that, and prerendering would need the (made-up) database to answer.
+const r = spawnSync("npx", ["next", "build", "--experimental-build-mode", "compile"], { env, stdio: "inherit", shell: process.platform === "win32" });
 if (r.status !== 0) process.exit(r.status ?? 1);
 
 const needles = Object.values(SENTINELS).flatMap((v) => [v, v.split("@")[0], v.replace(/^.*:\/\//, "")]).filter((v) => v.length > 12);

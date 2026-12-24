@@ -11,7 +11,7 @@ import { SpinViewer } from "@/components/product/spin-viewer";
 import { StockAlertForm } from "@/components/product/stock-alert-form";
 import { displayName } from "@/lib/domain/display";
 import { formatPKR } from "@/lib/domain/money";
-import { markdownToText } from "@/lib/markdown";
+import { markdownToText, withoutTitle } from "@/lib/markdown";
 import { shownBrand, type ProductImage } from "@/lib/domain/sample-photos";
 import { NoPhoto } from "@/components/product/no-photo";
 
@@ -178,7 +178,7 @@ export function ProductShowcase({ base, variants, required, specsSlot, afterBuyS
         {/* 5: name and concise description */}
         {shownBrand(base.brand) && <p className="font-mono text-xs uppercase tracking-[0.06em] text-muted">{base.brand}</p>}
         <h1 className="mt-2 text-[2rem] leading-[1.02] sm:text-[2.75rem]">{base.name}</h1>
-        {base.description && <p className="mt-3 max-w-prose text-[0.9375rem] leading-relaxed text-text-2">{markdownToText(base.description, 200 + base.name.length).replace(base.name, "").trim()}</p>}
+        {base.description && <p className="mt-3 max-w-prose text-[0.9375rem] leading-relaxed text-text-2">{markdownToText(withoutTitle(base.description, base.name), 200)}</p>}
 
         {/* 6: price and verified availability */}
         <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2">

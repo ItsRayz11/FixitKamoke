@@ -28,10 +28,10 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
   const category = one(sp.category).slice(0, 60);
   const sortRaw = one(sp.sort);
   const sort = (["newest", "price_asc", "price_desc", "name"] as const).find((s) => s === sortRaw) ?? "newest";
-  const filter: ProductFilter = { q, category: category || undefined, min: num(one(sp.min)), max: num(one(sp.max)), inStock: one(sp.stock) === "1", sort, collapse: true };
+  const filter: ProductFilter = { q, category: category || undefined, min: num(one(sp.min)), max: num(one(sp.max)), inStock: one(sp.stock) === "1", onSale: one(sp.sale) === "1", sort, collapse: true };
 
   const [categories, products] = await Promise.all([listCategories(), listProducts(filter)]);
-  const active = Boolean(q || category || filter.min !== undefined || filter.max !== undefined || filter.inStock);
+  const active = Boolean(q || category || filter.min !== undefined || filter.max !== undefined || filter.inStock || filter.onSale);
 
   const input = "mt-1 h-11 w-full rounded-[var(--radius-sm)] border border-line-strong bg-surface px-3 text-sm";
   const filters = (px: string) => (
@@ -52,6 +52,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
         <div><label htmlFor={`${px}f-max`} className="text-sm font-semibold">Max (Rs.)</label><input id={`${px}f-max`} name="max" inputMode="numeric" defaultValue={one(sp.max)} className={input} /></div>
       </div>
       <label className="flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" name="stock" value="1" defaultChecked={filter.inStock} className="h-5 w-5" /> In stock only</label>
+      <label className="flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" name="sale" value="1" defaultChecked={filter.onSale} className="h-5 w-5" /> On sale only</label>
       <div>
         <label htmlFor={`${px}f-sort`} className="text-sm font-semibold">Sort by</label>
         <select id={`${px}f-sort`} name="sort" defaultValue={sort} className={input}>

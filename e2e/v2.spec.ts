@@ -143,12 +143,13 @@ test("touch targets: primary controls are at least 44px tall on the product page
 test("reduced motion: the homepage motion is off and everything remains usable", async ({ browser }) => {
   const ctx = await browser.newContext({ reducedMotion: "reduce", baseURL: `http://localhost:${process.env.E2E_PORT || 3100}` });
   const page = await ctx.newPage();
-  await page.goto("/");
-  // The readout's rolling digits and the scroll reveals must not move at all: no transition, and every block in place.
-  expect(await page.evaluate(() => document.documentElement.classList.contains("rv-on")), "motion switched on under reduced motion").toBeFalsy();
-  for (const sel of [".roll .strip", ".reveal"]) {
+  // The scroll reveals and the readout's rolling digits must not move at all: no transition, and every block in place.
+  // The digits are checked on a product with specs: the home page rolls them only when its newest offer has specs.
+  for (const [path, sel] of [["/product/demo-power-bank-10000", ".roll .strip"], ["/", ".reveal"]]) {
+    await page.goto(path);
+    expect(await page.evaluate(() => document.documentElement.classList.contains("rv-on")), "motion switched on under reduced motion").toBeFalsy();
     const t = await page.locator(sel).evaluateAll((els) => els.map((el) => getComputedStyle(el).transitionDuration));
-    expect(t.length, `${sel} is on the homepage`).toBeGreaterThan(0);
+    expect(t.length, `${sel} is on ${path}`).toBeGreaterThan(0);
     expect(t.every((d) => d.split(",").every((x) => parseFloat(x) < 0.001)), `${sel} moves under reduced motion`).toBeTruthy();
   }
   expect(await page.locator(".reveal").evaluateAll((els) => els.every((el) => getComputedStyle(el).opacity === "1")), "a block is hidden").toBeTruthy();

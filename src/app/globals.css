@@ -368,7 +368,7 @@ body {
 
 /* Product card (ref-236 #5): a hairline frame drawn over the whole card. With a mouse, the add bar rises over the foot of the
    photo on hover or focus; on touch it sits under the price, so it never covers the photo. */
-.card { display: grid; grid-template-rows: auto 1fr auto; }
+.card { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr auto; }
 .card::after { content: ""; position: absolute; inset: 0; border: 1px solid var(--color-line); pointer-events: none; transition: border-color 0.4s var(--ease-out); }
 .card:hover::after { border-color: var(--color-line-strong); }
 .card-bar { position: relative; padding: 0 10px 10px; }

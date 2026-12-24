@@ -42,3 +42,26 @@ test("a fault picked on the home page is already chosen in the repair form and i
   await expect(page).toHaveURL(/\/repairs\/status\//);
   await expect(page.getByRole("main")).toContainText("Cracked screen, Battery drains fast");
 });
+
+test("the banner holds while a link in it has keyboard focus, even when the mouse leaves", async ({ page }) => {
+  await page.goto("/");
+  const banner = page.getByRole("region", { name: "What we sell and repair" });
+  await page.waitForLoadState("networkidle");
+  await banner.hover();
+  await page.keyboard.press("Tab");
+  for (let i = 0; i < 25 && !(await banner.locator("a:focus").count()); i++) await page.keyboard.press("Tab");
+  const first = await banner.locator(current).getAttribute("aria-label");
+  await page.mouse.move(5, 5);
+  await page.waitForTimeout(7500);
+  await expect(banner.locator(current)).toHaveAttribute("aria-label", first!);
+  await expect(banner.locator("a:focus")).toHaveCount(1);
+});
+
+test("the on-sale list shows only reduced products, and the filter stays ticked", async ({ page }) => {
+  await page.goto("/shop?sale=1&stock=1");
+  const cards = page.getByRole("region", { name: "Products" }).locator("article");
+  const n = await cards.count();
+  expect(n).toBeGreaterThan(0);
+  await expect(cards.filter({ hasText: "Original price" })).toHaveCount(n);
+  await expect(page.locator("aside").getByLabel("On sale only")).toBeChecked();
+});

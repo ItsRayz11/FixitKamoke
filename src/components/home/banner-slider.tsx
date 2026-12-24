@@ -13,6 +13,12 @@ export interface Slide {
   dark: boolean;
   /** A real reading from the catalogue, such as "from Rs. 749". */
   reading: string | null;
+  /** The page is cached, so a slide carries its own end (epoch ms): from here its numbers may be out of date and are dropped. */
+  exactUntil?: number | null;
+  /** The title without a number, used once `exactUntil` has passed. */
+  laterTitle?: string;
+  /** From here the slide is no longer true at all and is left out. */
+  overAt?: number | null;
 }
 
 const MOTION = "(prefers-reduced-motion: reduce)";
@@ -24,11 +30,18 @@ const watchMotion = (cb: () => void) => { const m = matchMedia(MOTION); m.addEve
  * pointed at, focused, off screen or in a hidden tab, stops once someone picks a slide, and never starts with reduced motion.
  * Swipe on touch. Later photos load only when their slide is next.
  */
-export function BannerSlider({ slides }: { slides: Slide[] }) {
+export function BannerSlider({ slides: all }: { slides: Slide[] }) {
+  const [clock, setClock] = useState(0); // 0 until the first end passes, so the first paint matches the cached page
+  const slides = all.filter((s) => !s.overAt || s.overAt > clock)
+    .map((s) => (s.exactUntil && s.exactUntil <= clock ? { ...s, title: s.laterTitle ?? s.title, reading: null } : s));
+  const nextEnd = Math.min(...all.flatMap((s) => [s.exactUntil, s.overAt]).filter((t): t is number => !!t && t > clock));
   const n = slides.length;
-  const [{ cur, prev, back }, setPos] = useState<{ cur: number; prev: number | null; back: boolean }>({ cur: 0, prev: null, back: false });
+  const [{ cur: at, prev, back }, setPos] = useState<{ cur: number; prev: number | null; back: boolean }>({ cur: 0, prev: null, back: false });
   const [playing, setPlaying] = useState(true);
-  const [held, setHeld] = useState(false);
+  const cur = at < n ? at : 0; // the slide it stood on may just have been left out
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const held = hovered || focused;
   const [away, setAway] = useState(false);
   const still = useSyncExternalStore(watchMotion, () => matchMedia(MOTION).matches, () => true);
   const [warm, setWarm] = useState(false); // the next photo waits until the page itself has loaded
@@ -51,6 +64,13 @@ export function BannerSlider({ slides }: { slides: Slide[] }) {
     return () => clearTimeout(t);
   }, []);
 
+  useEffect(() => {
+    const left = Math.max(0, nextEnd - Date.now());
+    if (left > 2_147_000_000) return; // none, or beyond setTimeout's range; the page is rebuilt long before then
+    const t = setTimeout(() => setClock(Math.max(nextEnd, Date.now())), left);
+    return () => clearTimeout(t);
+  }, [nextEnd]);
+
   const go = (to: number, isBack = false) => setPos((p) => (to === p.cur ? p : { cur: (to + n) % n, prev: p.cur, back: isBack }));
   const pick = (to: number, isBack = false) => { setPlaying(false); go(to, isBack); };
   const auto = n > 1 && playing && !still;
@@ -59,8 +79,8 @@ export function BannerSlider({ slides }: { slides: Slide[] }) {
   return (
     <section
       ref={box} className="banner" aria-roledescription="carousel" aria-label="What we sell and repair"
-      onPointerEnter={(e) => e.pointerType === "mouse" && setHeld(true)} onPointerLeave={() => setHeld(false)}
-      onFocus={(e) => e.target.matches(":focus-visible") && setHeld(true)} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setHeld(false); }}
+      onPointerEnter={(e) => e.pointerType === "mouse" && setHovered(true)} onPointerLeave={() => setHovered(false)}
+      onFocus={(e) => e.target.matches(":focus-visible") && setFocused(true)} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setFocused(false); }}
     >
       <div
         className="banner-stage" aria-live={auto ? "off" : "polite"}

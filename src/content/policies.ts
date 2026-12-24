@@ -63,13 +63,19 @@ Repairs are handled separately. See [repairs](/repairs). The price of a repair i
     specifics: "warrantyTerms",
     body: `
 ## Products
-Warranty terms differ between products. When we have confirmed a warranty for a product it is shown on that product's page. If no warranty is shown, none is implied.
+Each product has its own warranty terms, shown under "Warranty" on its page. If you see no warranty there or further down this page, ask us before you order.
+
+## Items marked "no warranty"
+Check these when you receive them: look for damage, switch the item on, and try the sound, charging and buttons. If something is wrong, tell us straight away. A damaged or wrong item is handled under our [returns policy](/policies/returns), which is separate from a warranty.
+
+## How to make a claim
+1. [Contact us](/contact) with your order number or repair reference.
+2. Tell us what is wrong and when it started. A clear photo or short video helps.
+3. Keep the item, its box and your proof of purchase.
+4. We check the item and the terms shown for it, then tell you what we can do before you pay for anything.
 
 ## Repairs
 We confirm any warranty on a repair with you before the work starts. An estimate is not a final price and not a promise of a repair result.
-
-## Claims
-To make a claim, contact us with your order number or repair reference. Keep your packaging and proof of purchase where you can.
 `,
   },
   {
