@@ -1,5 +1,6 @@
 import { site } from "@/config/site";
 import { whatsappLink } from "@/lib/whatsapp";
+import { listPublishedPosts } from "@/lib/blog";
 import { getStore } from "@/lib/settings";
 import { CartToast } from "@/components/cart/cart-toast";
 import { SiteHeader } from "@/components/layout/site-header";
@@ -15,7 +16,8 @@ export const revalidate = 3600;
  * the header learns whether someone is signed in from a readable hint cookie, in the browser.
  */
 export default async function ShopLayout({ children }: { children: React.ReactNode }) {
-  const store = await getStore();
+  const [store, posts] = await Promise.all([getStore(), listPublishedPosts(1).catch(() => null)]);
+  const hasGuides = posts === null || posts.length > 0; // no menu link to an empty page; a database hiccup must not take the page down
   return (
     <>
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded-md focus:bg-white focus:px-3 focus:py-2 focus:text-text">
@@ -29,9 +31,9 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
       {store.announcement && (
         <div className="bg-ink px-4 py-2 text-center text-sm font-medium text-white">{store.announcement}</div>
       )}
-      <SiteHeader whatsapp={whatsappLink({ kind: "general" }, store.whatsappNumber)} hours={store.openingHours} />
+      <SiteHeader whatsapp={whatsappLink({ kind: "general" }, store.whatsappNumber)} hours={store.openingHours} hasGuides={hasGuides} />
       <main id="main" className="flex-1">{children}</main>
-      <SiteFooter />
+      <SiteFooter hasGuides={hasGuides} />
       <CartToast />
       <RevealScript />
     </>

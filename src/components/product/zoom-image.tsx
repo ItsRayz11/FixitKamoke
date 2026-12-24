@@ -9,7 +9,7 @@ import { optimizeImageUrl } from "@/lib/domain/images";
  * The main product photo with two ways to look closer. A mouse hover magnifies under the pointer (devices with a precise
  * pointer only, never for people who asked for reduced motion). A "Zoom photo" button opens the photo large for touch and keyboard.
  */
-export function ZoomImage({ url, alt, name }: { url: string; alt: string; name: string }) {
+export function ZoomImage({ url, alt, name, cover = false }: { url: string; alt: string; name: string; cover?: boolean }) {
   const [open, setOpen] = useState(false);
   const [origin, setOrigin] = useState("50% 50%");
   const move = (e: MouseEvent<HTMLDivElement>) => {
@@ -20,7 +20,7 @@ export function ZoomImage({ url, alt, name }: { url: string; alt: string; name: 
     <div className="zoom-box relative h-full w-full overflow-hidden" onMouseMove={move}>
       {/* eslint-disable-next-line @next/next/no-img-element -- owner-supplied remote URL; size reserved by the aspect box to avoid layout shift */}
       <img key={url} src={optimizeImageUrl(url, 1000)} alt={alt || name} width={800} height={800} fetchPriority="high" decoding="async" style={{ transformOrigin: origin }}
-        className="zoom-img gallery-fade h-full w-full object-contain p-3 sm:p-6" />
+        className={`zoom-img gallery-fade h-full w-full ${cover ? "object-cover" : "object-contain p-3 sm:p-6"}`} />
       <Sheet
         open={open} onOpenChange={setOpen} title={`${name}: photo`} description="Use the close button or Escape to go back."
         trigger={<Icon name="zoom" size={20} />} triggerLabel="Zoom photo"

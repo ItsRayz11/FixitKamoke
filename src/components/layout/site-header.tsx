@@ -35,7 +35,7 @@ function CartBadge() {
  * ink, and an outlined button that fills on hover (here: the cart). WhatsApp stays in the bar at every width (ref-241 #1:
  * the contact people come for is always visible). Below 1024 px a full-screen menu under the bar.
  */
-export function SiteHeader({ whatsapp, hours }: { whatsapp: string | null; hours?: string | null }) {
+export function SiteHeader({ whatsapp, hours, hasGuides = true }: { whatsapp: string | null; hours?: string | null; hasGuides?: boolean }) {
   const pathname = usePathname();
   const account = useSignedIn();
   // An overlay is open only for the page it was opened on, so navigating always closes it.
@@ -76,7 +76,7 @@ export function SiteHeader({ whatsapp, hours }: { whatsapp: string | null; hours
               <div className="container-x flex flex-1 flex-col pb-[calc(2rem+var(--safe-bottom))] pt-6">
                 <nav aria-label="Main mobile">
                   <ul className="flex flex-col gap-[18px]">
-                    {links.map(([l, h]) => (
+                    {links.filter(([, h]) => hasGuides || h !== "/blog").map(([l, h]) => (
                       <li key={h}><Link href={h} aria-current={active(h) ? "page" : undefined} className="inline-flex min-h-8 items-center text-[1.25rem] font-semibold leading-6 aria-[current=page]:underline aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-[6px]">{l}</Link></li>
                     ))}
                     <li><Link href={account ? "/account" : "/account/login"} className="inline-flex min-h-8 items-center text-[1.25rem] font-semibold leading-6">{account ? "My account" : "Sign in"}</Link></li>
@@ -95,7 +95,7 @@ export function SiteHeader({ whatsapp, hours }: { whatsapp: string | null; hours
         <Link href="/" className="rounded-md px-0.5 lg:-ml-0.5"><Logo /><span className="sr-only"> home</span></Link>
 
         <nav aria-label="Main" className="ml-10 hidden items-center gap-[30px] lg:flex">
-          {barLinks.map(([l, h]) => (
+          {barLinks.filter(([, h]) => hasGuides || h !== "/blog").map(([l, h]) => (
             <Link key={h} href={h} aria-current={active(h) ? "page" : undefined}
               className={`relative inline-flex min-h-11 items-center text-[0.9375rem] font-semibold leading-[18px] transition-colors duration-500 ease-[cubic-bezier(.12,.23,.17,.99)] hover:text-text ${active(h) ? "text-text" : "text-muted"}`}>
               {l}

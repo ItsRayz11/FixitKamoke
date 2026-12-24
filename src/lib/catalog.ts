@@ -1,4 +1,5 @@
 import { saleEndSql, saleNowSql, saleTimerEndSql } from "@/lib/domain/sale";
+import { resolvePhoto, resolvePhotos, type ProductImage } from "@/lib/domain/sample-photos";
 import { getDb } from "@/lib/db";
 
 export interface Product {
@@ -21,7 +22,7 @@ export interface Product {
   specs: Record<string, string>;
   compatibleDevices: string[];
   warrantyInfo: string | null;
-  image: { url: string; alt: string } | null;
+  image: ProductImage | null;
   /** Finish/colour options: products sharing variantGroup are the same item in different finishes. */
   variantGroup: string | null;
   variantLabel: string | null;
@@ -62,7 +63,7 @@ const map = (r: Row): Product => ({
   id: r.id, slug: r.slug, name: r.name, brand: r.brand, categoryId: r.category_id, categoryName: r.category_name,
   categorySlug: r.category_slug, description: r.description, price: r.price, salePrice: r.sale_price, saleEndsAt: endsAt(r.sale_end), saleCountdown: Boolean(r.sale_countdown), sku: r.sku,
   stock: r.stock, specs: r.specs ?? {}, compatibleDevices: r.compatible_devices ?? [], warrantyInfo: r.warranty_info,
-  image: r.image_url ? { url: r.image_url, alt: r.image_alt ?? r.name } : null,
+  image: r.image_url ? resolvePhoto(r.image_url, r.image_alt ?? r.name) : null,
   variantGroup: r.variant_group, variantLabel: r.variant_label, variantHex: r.variant_hex, variantRequired: r.variant_required,
   seoTitle: r.seo_title, seoDescription: r.seo_description,
 });
@@ -170,9 +171,9 @@ export async function compatibleProducts(p: Product, limit = 4): Promise<Product
 }
 
 /** Every photo for a product, in the order the owner set. */
-export async function getProductImages(productId: string): Promise<{ url: string; alt: string }[]> {
+export async function getProductImages(productId: string): Promise<ProductImage[]> {
   const db = await getDb();
-  return db.query<{ url: string; alt: string }>("select url, alt from product_images where product_id = $1 and kind = 'photo' order by sort_order", [productId]);
+  return resolvePhotos(await db.query<{ url: string; alt: string }>("select url, alt from product_images where product_id = $1 and kind = 'photo' order by sort_order", [productId]));
 }
 
 /** Turntable frames (kind "spin") for the 360-degree viewer, in rotation order. Empty when the owner has not added any. */
@@ -188,7 +189,7 @@ export async function getSpinFrames(productIds: string[]): Promise<Record<string
 
 export interface Variant {
   id: string; slug: string; label: string; hex: string | null; price: number; salePrice: number | null; saleEndsAt: number | null; saleCountdown: boolean; stock: number; sku: string | null;
-  images: { url: string; alt: string }[];
+  images: ProductImage[];
 }
 
 /** Every published finish of this product's group (including itself), with its own real photos. Empty when the product has no finishes. */
@@ -201,7 +202,7 @@ export async function getVariants(p: Product): Promise<Variant[]> {
     "select product_id, url, alt from product_images where product_id = any($1::uuid[]) and kind = 'photo' order by sort_order", [rows.map((r) => r.id)]);
   return rows.map((r) => ({
     id: r.id, slug: r.slug, label: r.variant_label ?? "", hex: r.variant_hex, price: r.price, salePrice: r.sale_price, saleEndsAt: endsAt(r.sale_end), saleCountdown: Boolean(r.sale_countdown), stock: r.stock, sku: r.sku,
-    images: imgs.filter((i) => i.product_id === r.id).map((i) => ({ url: i.url, alt: i.alt })),
+    images: resolvePhotos(imgs.filter((i) => i.product_id === r.id)),
   }));
 }
 

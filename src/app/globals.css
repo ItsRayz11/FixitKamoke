@@ -366,14 +366,74 @@ body {
 }
 .mark[data-state="ok"] .mark-i::after { background: var(--green); }
 
-/* Product card (ref-236 #5): a hairline frame drawn over the whole card; the add bar waits under the photo and rises on
-   hover or focus. Where there is no hover (touch), it simply sits in place. */
+/* Product card (ref-236 #5): a hairline frame drawn over the whole card. With a mouse, the add bar rises over the foot of the
+   photo on hover or focus; on touch it sits under the price, so it never covers the photo. */
+.card { display: grid; grid-template-rows: auto 1fr auto; }
 .card::after { content: ""; position: absolute; inset: 0; border: 1px solid var(--color-line); pointer-events: none; transition: border-color 0.4s var(--ease-out); }
 .card:hover::after { border-color: var(--color-line-strong); }
+.card-bar { position: relative; padding: 0 10px 10px; }
 .card-bar .btn { min-height: 46px; }
 @media (hover: hover) and (pointer: fine) and (min-width: 640px) {
-  .card-bar { transform: translateY(calc(100% + 14px)); transition: transform 0.65s var(--ease-out); }
-  .card:hover .card-bar, .card:focus-within .card-bar { transform: none; }
+  .card { grid-template-rows: auto 1fr; }
+  .card-photo, .card-bar { grid-area: 1 / 1; }
+  .card-bar { align-self: end; padding: 0 12px 12px; opacity: 0; transform: translateY(10px); transition: transform 0.45s var(--ease-out), opacity 0.25s var(--ease-out); }
+  .card:hover .card-bar, .card:focus-within .card-bar { opacity: 1; transform: none; }
+}
+
+/* ---------- Banner slider ----------
+   Each banner is the colour of its own photo; the photo melts into it through a mask (left edge on wide screens, top edge on
+   phones). A change is a wipe: the new banner is uncovered from the side it comes from while its photo settles. */
+.banner-stage { position: relative; display: grid; overflow: hidden; touch-action: pan-y; }
+.banner-slide { grid-area: 1 / 1; position: relative; display: flex; min-height: 540px; background: var(--ground); color: var(--color-ink); visibility: hidden; }
+.banner-slide[data-dark] { color: #fff; }
+.banner-slide[data-dark] :focus-visible { outline-color: var(--on-dark); }
+.banner-slide:is([data-state="first"], [data-state^="in"], [data-state="out"]) { visibility: visible; }
+.banner-slide[data-state="out"] { z-index: 0; }
+.banner-slide:is([data-state="first"], [data-state^="in"]) { z-index: 1; }
+.banner-photo { position: absolute; inset: auto 0 0 0; height: 60%; -webkit-mask-image: linear-gradient(to bottom, transparent, #000 32%); mask-image: linear-gradient(to bottom, transparent, #000 32%); }
+.banner-photo img { width: 100%; height: 100%; object-fit: cover; object-position: 70% 50%; }
+.banner-copy { position: relative; padding-top: 32px; }
+.banner-title { font-family: var(--font-display); font-weight: 720; letter-spacing: -0.035em; font-size: 2.5rem; line-height: 0.95; max-width: 11ch; text-wrap: balance; }
+.banner-text { margin-top: 12px; max-width: 30ch; line-height: 1.45; font-weight: 500; }
+.banner-act { margin-top: 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+@media (min-width: 768px) {
+  .banner-slide { min-height: clamp(440px, 60vh, 640px); align-items: center; }
+  .banner-photo { inset: 0 0 0 auto; width: 66%; height: 100%; -webkit-mask-image: linear-gradient(to right, transparent, #000 38%); mask-image: linear-gradient(to right, transparent, #000 38%); }
+  .banner-copy { padding-block: 48px; }
+  .banner-title { font-size: clamp(3.5rem, 6.4vw, 6rem); line-height: 0.92; max-width: 9ch; }
+  .banner-text { margin-top: 20px; font-size: 1.125rem; }
+  .banner-act { margin-top: 30px; }
+}
+.banner-tab { display: flex; width: 100%; min-height: 44px; flex-direction: column; justify-content: center; gap: 9px; text-align: left; font-size: 0.875rem; font-weight: 600; color: var(--color-muted); cursor: pointer; transition: color var(--dur-base) var(--ease-out); }
+.banner-tab:hover, .banner-tab[aria-current="true"] { color: var(--color-text); }
+.banner-bar { display: block; height: 3px; border-radius: 999px; background: var(--color-line-strong); overflow: hidden; }
+.banner-bar > span { display: block; height: 100%; border-radius: inherit; background: var(--color-ink); }
+@media (min-width: 768px) { .banner-tab { min-height: 64px; } }
+
+/* A door: one half of the shop, a photo with its words at the foot. */
+.door { position: relative; isolation: isolate; display: flex; min-height: 380px; align-items: flex-end; overflow: hidden; background: var(--color-ink); padding: 24px; }
+.door > img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; transition: transform 1s var(--ease-out); }
+.door::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to top, rgb(18 20 18 / 0.94) 8%, rgb(18 20 18 / 0.72) 45%, rgb(18 20 18 / 0.05)); }
+.door :focus-visible { outline-color: var(--on-dark); }
+@media (min-width: 640px) { .door { min-height: 500px; padding: 36px; } }
+
+/* The repair, start to finish: a line with a light at each step. */
+.journey { --j-line: var(--color-line-strong); --j-ground: var(--color-surface); display: grid; }
+.journey[data-dark] { --j-line: rgb(238 240 236 / 0.22); --j-ground: var(--color-ink); color: #fff; }
+.journey > li { position: relative; display: grid; grid-template-columns: 19px 1fr; gap: 22px; padding-bottom: 32px; }
+.journey > li:last-child { padding-bottom: 0; }
+.journey > li:not(:last-child)::before, .journey > li:not(:last-child)::after { content: ""; position: absolute; left: 9px; top: 6px; bottom: -6px; width: 1px; background: var(--j-line); }
+.journey > li:not(:last-child)::after { background: currentColor; transform-origin: 0 0; }
+.journey-lamp { position: relative; z-index: 1; display: block; height: 19px; padding-top: 6px; line-height: 0; }
+.journey-lamp .lamp { box-shadow: 0 0 0 4px var(--j-ground), 0 0 0 5px var(--j-line); }
+.journey-who { font-family: var(--font-mono); font-size: 0.75rem; color: var(--color-muted); }
+.journey-text { margin-top: 6px; font-size: 0.875rem; line-height: 1.6; color: var(--color-text-2); }
+.journey[data-dark] :is(.journey-who, .journey-text) { color: var(--on-dark-2); }
+@media (min-width: 1024px) {
+  .journey { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .journey > li { display: block; padding: 0 24px 0 0; }
+  .journey-lamp { margin-bottom: 22px; padding-left: 5px; }
+  .journey > li:not(:last-child)::before, .journey > li:not(:last-child)::after { left: 5px; right: -5px; top: 9px; bottom: auto; width: auto; height: 1px; }
 }
 
 /* Filter chip: a stadium like the port; the chosen one is filled ink. */
@@ -471,6 +531,30 @@ body {
   html.rv-on .reveal:not(.is-in) { opacity: 0; transform: translateY(16px); }
   html.rv-on .reveal { transition: opacity 0.6s var(--ease-out), transform 0.6s var(--ease-out); transition-delay: calc(var(--i, 0) * 60ms); }
 }
+
+/* Banner and repair line in motion. Without these rules (reduced motion, no script) everything is at rest and complete. */
+@keyframes banner-in { from { clip-path: inset(0 0 0 100%); } to { clip-path: inset(0); } }
+@keyframes banner-in-back { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+@keyframes banner-settle { from { transform: scale(1.1); } to { transform: none; } }
+@keyframes banner-rise { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: none; } }
+@keyframes banner-time { from { transform: scaleX(0); } to { transform: none; } }
+@keyframes journey-line { from { transform: var(--j-from); } to { transform: none; } }
+@keyframes journey-light { from { background-color: var(--j-line); } }
+@media (prefers-reduced-motion: no-preference) {
+  .banner-slide[data-state="in"] { animation: banner-in 0.9s var(--ease-out); }
+  .banner-slide[data-state="in-back"] { animation: banner-in-back 0.9s var(--ease-out); }
+  .banner-slide[data-state^="in"] .banner-photo img { animation: banner-settle 1.4s var(--ease-out); }
+  .banner-slide[data-state^="in"] .banner-copy > * { animation: banner-rise 0.7s var(--ease-out) 0.2s both; }
+  .banner-slide[data-state^="in"] .banner-copy > :nth-child(2) { animation-delay: 0.28s; }
+  .banner-slide[data-state^="in"] .banner-copy > :nth-child(3) { animation-delay: 0.36s; }
+  .banner-bar > .is-timed { transform-origin: 0 50%; animation: banner-time 6.5s linear forwards; }
+  .door:hover > img { transform: scale(1.04); }
+  .journey { --j-from: scaleY(0); }
+  html.rv-on .journey:not(.is-in) > li::after { transform: var(--j-from); }
+  html.rv-on .journey.is-in > li::after { animation: journey-line 0.5s linear calc(0.3s + var(--n) * 0.5s) both; }
+  html.rv-on .journey.is-in .lamp { animation: journey-light 0.4s var(--ease-out) calc(0.3s + var(--n) * 0.5s) backwards; }
+}
+@media (prefers-reduced-motion: no-preference) and (min-width: 1024px) { .journey { --j-from: scaleX(0); } }
 
 /* Signature moment: a readout settling. Its digits roll up once into their value (each digit column is a strip 0-9),
    the way a meter's numbers find the reading. Only behind .rv-on, with no loop; reduced motion shows the value at rest. */

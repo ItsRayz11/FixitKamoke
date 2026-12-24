@@ -7,11 +7,13 @@ import { StockBadge } from "@/components/product/stock-badge";
 import { AddToCartButton } from "@/components/cart/add-to-cart";
 import { optimizeImageUrl } from "@/lib/domain/images";
 import { markdownToText } from "@/lib/markdown";
+import type { ProductImage } from "@/lib/domain/sample-photos";
+import { SampleTag } from "@/components/product/sample-tag";
 import { NoPhoto } from "@/components/product/no-photo";
 
 export interface QuickViewProduct {
   id: string; slug: string; name: string; brand: string | null; description: string; price: number; salePrice: number | null; saleEndsAt: number | null; saleCountdown: boolean; stock: number;
-  image: { url: string; alt: string } | null; hasFinishes: boolean;
+  image: ProductImage | null; hasFinishes: boolean;
   categoryName?: string | null; categorySlug?: string | null;
 }
 
@@ -33,8 +35,9 @@ export function QuickView({ p, iconOnly = false }: { p: QuickViewProduct; iconOn
         <div className="stage aspect-square min-w-0">
           {p.image
             // eslint-disable-next-line @next/next/no-img-element -- owner-supplied remote URL; the box reserves the size
-            ? <img src={optimizeImageUrl(p.image.url, 600)} alt={p.image.alt} width={480} height={480} loading="lazy" decoding="async" className="h-full w-full object-contain p-2" />
+            ? <img src={optimizeImageUrl(p.image.url, 600)} alt={p.image.alt} width={480} height={480} loading="lazy" decoding="async" className={`h-full w-full ${p.image.sample ? "object-cover" : "object-contain p-2"}`} />
             : <NoPhoto categoryName={p.categoryName} categorySlug={p.categorySlug} />}
+          {p.image?.sample && <SampleTag />}
         </div>
         <div className="min-w-0 space-y-3">
           <Price price={p.price} salePrice={p.salePrice} saleEndsAt={p.saleEndsAt} saleCountdown={p.saleCountdown} size="lg" />

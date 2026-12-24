@@ -1,4 +1,8 @@
 import Image from "next/image";
+import { BannerSlider, type Slide } from "@/components/home/banner-slider";
+import { RepairJourney } from "@/components/repairs/repair-journey";
+import { kindVisual } from "@/lib/domain/kind-visuals";
+import { FAULTS } from "@/lib/domain/repair-faults";
 import Link from "next/link";
 import { optimizeImageUrl } from "@/lib/domain/images";
 import { collapseFinishes, listProducts, popularCategories } from "@/lib/catalog";
@@ -15,26 +19,16 @@ import { formatPKR } from "@/lib/domain/money";
 import { markdownToText } from "@/lib/markdown";
 import { CategoryIcon } from "@/components/home/category-icon";
 import { businessJsonLd } from "@/lib/business-jsonld";
-import { AddToCartButton } from "@/components/cart/add-to-cart";
-import { Readout, Roll, readingsFor } from "@/components/ui/readout";
+import { Readout, readingsFor } from "@/components/ui/readout";
 import { Icon, WhatsAppMark } from "@/components/ui/icon";
 import { SaleTimer } from "@/components/ui/sale-timer";
 import { Until } from "@/components/ui/until";
+import { SampleTag } from "@/components/product/sample-tag";
 import { NoPhoto } from "@/components/product/no-photo";
-import repairHands from "../../../public/images/repair-hands.jpg";
 import repairBench from "../../../public/images/repair-bench.jpg";
 
 // Cached for everyone (ISR), refreshed at most every 15 minutes and at once after admin changes (refreshStorefront).
 export const revalidate = 900;
-
-/* The repair as a reading (ref-241 #10): who acts at each step, and the light that shows whose turn it is. No invented
-   durations: the shop has not given any, so each step says who acts, not how long. */
-const STEPS = [
-  { t: "Tell us the phone and the fault", d: "A short form or a WhatsApp message. Nothing to\u00a0pay.", who: "Your part", lamp: "off" },
-  { t: "We check it and send an\u00a0estimate", d: "The fault we found and a price in rupees. An estimate is not final until we confirm it.", who: "Our part", lamp: "off" },
-  { t: "The light waits for your yes", d: "No work starts until you approve the price. Questions first? Ask us.", who: "Amber: waiting for you", lamp: "wait" },
-  { t: "Approved, then repaired", d: "We fix it and you follow every step with your reference number.", who: "Green: you approved", lamp: "ok" },
-] as const;
 
 const PAY_LABEL = { cod: "Cash on delivery", bank: "Bank transfer", jazzcash_manual: "JazzCash", easypaisa_manual: "Easypaisa" } as const;
 
@@ -66,8 +60,8 @@ function Stars({ rating }: { rating: number }) {
 export default async function HomePage() {
   const db = await getDb();
   const [categories, featuredRaw, reviews, guides, shipping, store, pay] = await Promise.all([
-    popularCategories(4),
-    listProducts({ inStock: true, limit: 24 }),
+    popularCategories(8),
+    listProducts({ inStock: true, limit: 100 }),
     latestApprovedReviews(db, 3),
     listPublishedPosts(3),
     getShippingConfig(db),
@@ -78,12 +72,33 @@ export default async function HomePage() {
   // Only products whose sale price is genuinely in force right now. The first gets the large block; the list skips it.
   const offers = collapsed.filter((p) => p.salePrice !== null);
   const deal = offers[0] ?? null;
-  // The hero product: in stock, with a photo, and preferably with numbers to read.
-  const withPhoto = collapsed.filter((p) => p.image && p.id !== deal?.id);
-  const spot = withPhoto.find((p) => readingsFor(p).length >= 2) ?? withPhoto[0] ?? null;
-  const rest = collapsed.filter((p) => p.id !== deal?.id && p.id !== spot?.id).slice(0, 8);
+  // Products with a photo lead; the order inside each group stays newest first.
+  const pool = collapsed.filter((p) => p.id !== deal?.id);
+  const rest = [...pool.filter((p) => p.image), ...pool.filter((p) => !p.image)].slice(0, 8);
   // Whole rows only: 4 a row on desktop (2 on phones), so a lone card never hangs on a last row.
   const featured = rest.length >= 4 ? rest.slice(0, rest.length - (rest.length % 4)) : rest;
+  const now = (p: (typeof collapsed)[number]) => p.salePrice ?? p.price;
+
+  // Quick ways in, each shown only when it leads to something in stock.
+  const budgets = [1000, 2500, 5000].filter((max, i, all) => {
+    const count = collapsed.filter((p) => now(p) <= max).length;
+    return count > 0 && (i === 0 || count > collapsed.filter((p) => now(p) <= all[i - 1]).length);
+  });
+  const phones = ["iPhone", "Samsung", "Infinix", "Tecno", "Redmi", "Oppo", "Vivo", "Realme"]
+    .filter((b) => collapsed.some((p) => p.compatibleDevices.some((d) => d.toLowerCase().includes(b.toLowerCase())))).slice(0, 4);
+
+  // Banners: the kinds on the shelf today with their real lowest price, repairs second (half of what the shop does), offers last.
+  const kinds: Slide[] = categories.flatMap((c) => {
+    const v = kindVisual(c.name, c.slug);
+    const prices = collapsed.filter((p) => p.categorySlug === c.slug).map(now);
+    return v && prices.length ? [{ id: c.slug, label: c.name, title: v.title, text: v.text, href: `/category/${c.slug}`, cta: `Shop ${c.name.toLowerCase()}`, image: v.banner, ground: v.ground, dark: v.dark, reading: `from ${formatPKR(Math.min(...prices))}` }] : [];
+  }).slice(0, 4);
+  const repairSlide: Slide = { id: "repair", label: "Phone repair", title: "Fix it. Price first.", text: "Tell us the fault. You get an estimate, and no work starts until you say yes.", href: "/repairs", cta: "Start a repair", image: "repair", ground: "#111727", dark: true, reading: null };
+  const cut = offers.length ? Math.max(...offers.map((p) => Math.round(((p.price - p.salePrice!) / p.price) * 100))) : 0;
+  const offerSlide: Slide[] = offers.length > 1
+    ? [{ id: "offers", label: "On offer", title: `${offers.length} prices down.`, text: "Lower prices on things in stock right now. The old price stays beside the new one.", href: "#offer", cta: "See the offers", image: "offers", ground: "#84bfff", dark: false, reading: cut ? `up to \u2212${cut}%` : null }]
+    : [];
+  const slides: Slide[] = [...kinds.slice(0, 1), repairSlide, ...kinds.slice(1), ...offerSlide];
   const wa = whatsappLink({ kind: "general" }, store.whatsappNumber);
   const zones = (shipping?.zones ?? []).filter((z) => z.active !== false).slice(0, 4);
   const minFee = zones.length ? Math.min(...zones.map((z) => z.fee)) : null;
@@ -106,68 +121,69 @@ export default async function HomePage() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(businessJsonLd(store)).replace(/</g, "\\u003c") }} />
 
-      {/* Hero (ref-227 #2 without its torch): a big short title over a fact row; beside it, a product read like a meter. */}
-      <section className="container-x grid gap-10 pb-16 pt-10 sm:pt-14 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:items-end lg:gap-14 lg:pb-24 lg:pt-20" aria-labelledby="hero-title">
-        <div className="flex flex-col">
-          <h1 id="hero-title" className="max-w-[11ch] text-[2.75rem] leading-[0.92] sm:text-[4.5rem] lg:text-[5.75rem] xl:text-[6.5rem]">
+      <BannerSlider slides={slides} />
+
+      {/* What the shop is, in one line, then its two halves: buy something, or have a phone fixed. */}
+      <section className="container-x pb-16 pt-12 sm:pb-24 sm:pt-20" aria-labelledby="hero-title">
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-end lg:gap-14">
+          <h1 id="hero-title" className="max-w-[13ch] text-[2.75rem] leading-[0.94] sm:text-[4rem] lg:text-[5rem]">
             {store.heroTitle ?? "Know what you plug in."}
           </h1>
-          <p className="mt-6 max-w-[33rem] text-[1.0625rem] leading-relaxed text-text-2 sm:text-lg">
-            {store.heroSubtitle ?? "Phone accessories and repairs in Kamoki. Every charger, cable and power bank shows its real numbers and its exact price in\u00a0rupees."}
-          </p>
-          <div className="mt-8 grid gap-3 sm:flex">
-            <Link href="/shop" className="btn btn-primary !min-h-[52px] sm:px-7">Shop accessories</Link>
-            <Link href="/repairs" className="btn btn-ti !min-h-[52px] sm:px-7">Get a repair quote</Link>
+          <div>
+            <p className="max-w-[33rem] text-[1.0625rem] leading-relaxed text-text-2 sm:text-lg">
+              {store.heroSubtitle ?? "Phone accessories and repairs in Kamoki. Every charger, cable and power bank shows its real numbers and its exact price in\u00a0rupees."}
+            </p>
+            <ul className="mt-5 flex flex-wrap gap-x-7 gap-y-2.5 text-sm font-medium text-text-2">
+              {facts.map((f) => <li key={f} className="flex items-center gap-2.5"><span aria-hidden="true" className="lamp" data-state="ok" />{f}</li>)}
+            </ul>
           </div>
-          <ul className="mt-9 flex flex-wrap gap-x-8 gap-y-2.5 border-t border-line-strong pb-1 pt-[22px] text-sm font-medium text-text-2 max-sm:flex-col">
-            {facts.map((f, i) => (
-              <li key={f} className={`flex items-center gap-2.5 ${i > 1 ? "max-sm:hidden" : ""}`}>
-                {f}
-              </li>
-            ))}
-          </ul>
         </div>
-
-        {spot && (
-          <article className="relative border border-line bg-surface" aria-label={`From today's stock: ${spot.name}`}>
-            <Link href={`/product/${spot.slug}`} className="block bg-[var(--stage)]" tabIndex={-1} aria-hidden="true">
-              {/* eslint-disable-next-line @next/next/no-img-element -- owner-supplied remote URL; size reserved by the aspect box */}
-              <img src={optimizeImageUrl(spot.image!.url, 900)} alt="" width={640} height={480} fetchPriority="high" decoding="async" className="aspect-[4/3] h-auto w-full object-contain p-8 sm:p-10" />
-            </Link>
-            <div className="flex flex-col gap-4 border-t border-line p-4 sm:p-5">
-              <div className="flex items-start justify-between gap-4">
-                <div className="min-w-0">
-                  <p className="font-mono text-xs text-muted">{spot.sku ? `${spot.sku} · ` : ""}from today&rsquo;s stock</p>
-                  <h2 className="mt-1 text-lg leading-snug tracking-[-0.01em]"><Link href={`/product/${spot.slug}`} className="hover:underline hover:underline-offset-4">{spot.name}</Link></h2>
-                </div>
-                <p className="flex-none pt-4 font-mono text-[1.375rem] font-medium leading-none tracking-[-0.02em]" data-roll="">
-                  <span className="mr-1 text-[0.55em] text-muted">Rs.</span><Roll value={(spot.salePrice ?? spot.price).toLocaleString("en-PK")} />
-                </p>
+        <div className="reveal mt-10 grid gap-3 sm:mt-14 sm:gap-6 md:grid-cols-2">
+          {[
+            { id: "accessories", title: "Accessories", text: "Sound, power and cables, in stock and priced.", href: "/shop", cta: "Shop accessories", pos: "50% 30%" },
+            { id: "technician", title: "Repairs", text: "Tell us the fault, approve the price, follow the work.", href: "/repairs", cta: "Get a repair quote", pos: "60% 35%" },
+          ].map((d) => (
+            <div key={d.id} className="door group">
+              {/* eslint-disable-next-line @next/next/no-img-element -- sized in advance; the door reserves the space */}
+              <img src={`/images/kinds/${d.id}.webp`} alt="" width={1000} height={1000} loading="lazy" decoding="async" style={{ objectPosition: d.pos }} />
+              <div className="relative">
+                <h2 className="text-[2rem] leading-none text-white sm:text-[2.75rem]">{d.title}</h2>
+                <p className="mt-3 max-w-[26rem] leading-relaxed text-white/85">{d.text}</p>
+                <Link href={d.href} className="btn btn-light mt-6 !min-h-[52px] px-7 after:absolute after:inset-0 after:content-['']">{d.cta}</Link>
               </div>
-              <Readout readings={readingsFor(spot, 3)} roll />
-              <AddToCartButton productId={spot.id} name={spot.name} disabled={spot.stock <= 0} compact />
             </div>
-          </article>
-        )}
+          ))}
+        </div>
       </section>
 
-      {/* Kinds of product (ref-236 #3's restraint): equal tiles, the label under, a count in mono, no hover fight. */}
+      {/* Kinds of product: a photo each, the name and a count under it. A kind with no photo keeps its icon. */}
       {categories.length > 0 && (
         <section className="border-t border-line pb-16 pt-12 sm:pb-24 sm:pt-16" aria-labelledby="cats">
           <div className="container-x">
             <SectionHead id="cats" title="Shop by kind" />
-            <ul className="reveal mt-8 grid grid-cols-2 gap-x-4 gap-y-8 sm:mt-10 sm:gap-6 lg:grid-cols-4">
-              {categories.map((c) => (
-                <li key={c.id}>
-                  <Link href={`/category/${c.slug}`} className="group block text-center">
-                    <span className="flex aspect-[4/3] items-center justify-center bg-raised transition-colors duration-500 group-hover:bg-[#e4e7e0]">
-                      <CategoryIcon name={c.name} slug={c.slug} size={44} className="text-text" />
-                    </span>
-                    <span className="mt-[18px] block text-[0.9375rem] font-semibold">{c.name}</span>
-                    <span className="mt-0.5 block font-mono text-xs text-muted">{c.inStock > 0 ? `${c.inStock} in stock` : "sold out"}</span>
-                  </Link>
-                </li>
-              ))}
+            <ul className="reveal mt-8 grid grid-cols-2 gap-x-3 gap-y-7 sm:mt-10 sm:gap-6 lg:grid-cols-4">
+              {categories.map((c) => {
+                const v = kindVisual(c.name, c.slug);
+                return (
+                  <li key={c.id}>
+                    <Link href={`/category/${c.slug}`} className="group block">
+                      <span className="flex aspect-square items-center justify-center overflow-hidden bg-raised">
+                        {v
+                          // eslint-disable-next-line @next/next/no-img-element -- sized in advance; the square reserves the space
+                          ? <img src={`/images/kinds/${v.tile}.webp`} alt="" width={600} height={600} loading="lazy" decoding="async" className="h-full w-full object-cover transition-transform duration-700 ease-[var(--ease-out)] motion-safe:group-hover:scale-[1.05]" />
+                          : <CategoryIcon name={c.name} slug={c.slug} size={44} className="text-text" />}
+                      </span>
+                      <span className="mt-3.5 flex items-start justify-between gap-2">
+                        <span>
+                          <span className="block text-[0.9375rem] font-semibold leading-5 sm:text-lg sm:leading-6">{c.name}</span>
+                          <span className="mt-0.5 block font-mono text-xs text-muted">{c.inStock > 0 ? `${c.inStock} in stock` : "sold out"}</span>
+                        </span>
+                        <Icon name="arrow" size={18} className="mt-0.5 flex-none text-muted transition-transform duration-300 group-hover:translate-x-1 group-hover:text-text" />
+                      </span>
+                    </Link>
+                  </li>
+                );
+              })}
             </ul>
           </div>
         </section>
@@ -176,12 +192,18 @@ export default async function HomePage() {
       {/* In stock now (ref-236 #5): title left, quiet link right, four columns of framed cards. */}
       <section className="container-x pb-16 sm:pb-24" aria-labelledby="featured">
         <SectionHead id="featured" title="In stock now" link={{ href: "/shop", label: "All products" }} />
+        {(budgets.length > 0 || phones.length > 0) && (
+          <ul className="-mx-4 mt-5 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0" aria-label="Quick ways to shop">
+            {budgets.map((b) => <li key={b}><Link href={`/shop?max=${b}`} className="chip">Under {formatPKR(b)}</Link></li>)}
+            {phones.map((b) => <li key={b}><Link href={`/shop?q=${b}`} className="chip">For {b}</Link></li>)}
+          </ul>
+        )}
         {featured.length === 0 ? (
           <p className="mt-8 border border-dashed border-line-strong bg-surface p-8 text-center text-text-2">
             Products are being added. Please check back soon, or message us to ask about an item.
           </p>
         ) : (
-          <ul className="reveal mt-8 grid grid-cols-2 gap-3 sm:mt-14 sm:gap-6 md:grid-cols-3 lg:grid-cols-4">
+          <ul className="reveal mt-8 grid grid-cols-2 gap-3 sm:mt-10 sm:gap-6 md:grid-cols-3 lg:grid-cols-4">
             {/* Whole rows at every width: up to six on phones and tablets, eight on desktop. */}
             {featured.map((p, i) => <li key={p.id} className={i >= 6 ? "max-lg:hidden" : i >= 4 && featured.length < 6 ? "md:max-lg:hidden" : undefined}><ProductCard product={p} /></li>)}
           </ul>
@@ -191,12 +213,13 @@ export default async function HomePage() {
       {/* The offer (ref-236 #4): one product large, its hallmark (SKU), the struck price, the real % and the end. */}
       {deal && (
         <Until at={deal.saleEndsAt}>
-        <section className="container-x pb-16 sm:pb-24" aria-label="On offer">
+        <section id="offer" className="container-x scroll-mt-24 pb-16 sm:pb-24" aria-label="On offer">
           <div className="reveal grid bg-raised md:grid-cols-[minmax(0,0.43fr)_minmax(0,0.57fr)] lg:grid-cols-2">
-            <Link href={`/product/${deal.slug}`} className="block bg-[var(--stage)]" tabIndex={-1} aria-hidden="true">
+            <Link href={`/product/${deal.slug}`} className="relative block bg-[var(--stage)]" tabIndex={-1} aria-hidden="true">
+              {deal.image?.sample && <SampleTag />}
               {deal.image
                 // eslint-disable-next-line @next/next/no-img-element -- owner-supplied remote URL; size reserved by the aspect box
-                ? <img src={optimizeImageUrl(deal.image.url, 900)} alt="" width={700} height={840} loading="lazy" decoding="async" className="aspect-[5/6] h-full w-full object-contain p-10" />
+                ? <img src={optimizeImageUrl(deal.image.url, 900)} alt="" width={700} height={840} loading="lazy" decoding="async" className={`aspect-square h-full w-full md:aspect-[5/6] ${deal.image.sample ? "object-cover" : "object-contain p-10"}`} />
                 : <div className="aspect-[5/6]"><NoPhoto categoryName={deal.categoryName} categorySlug={deal.categorySlug} /></div>}
             </Link>
             <div className="flex flex-col items-start justify-center gap-6 px-6 py-10 sm:px-12 lg:gap-7 lg:px-20">
@@ -208,6 +231,7 @@ export default async function HomePage() {
                 <span className="text-sm text-muted line-through"><span className="sr-only">was </span>{formatPKR(deal.price)}</span>
                 <span className="text-sm font-semibold text-accent" data-testid="percent-off">−{Math.round(((deal.price - deal.salePrice!) / deal.price) * 100)}%</span>
               </p>
+              {readingsFor(deal).length > 0 && <Readout readings={readingsFor(deal)} roll className="w-full max-w-md" />}
               {deal.saleEndsAt !== null && deal.saleCountdown && <SaleTimer endsAt={deal.saleEndsAt} />}
               <div className="flex flex-wrap items-center gap-x-6 gap-y-3 pt-2">
                 <Link href={`/product/${deal.slug}`} className="btn btn-primary !min-h-12 px-7">See the offer</Link>
@@ -221,36 +245,35 @@ export default async function HomePage() {
 
       <RecentlyViewed />
 
-      {/* Repairs (ref-241 #10 in the one dark band): the photo, then four steps split by hairlines; each says who acts and
-          shows the light of that moment: amber while it waits for you, green once approved. */}
+      {/* Repairs, the shop's other half, in the one dark band: pick the fault, then see the whole job from message to collection.
+          The line fills and each light comes on in turn as the steps arrive; amber is the moment that waits for the customer. */}
       <section className="bg-ink py-16 text-on-dark sm:py-24" aria-labelledby="repair">
         <div className="container-x">
-          <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-end lg:gap-16">
-            <div>
+          <div className="grid gap-10 lg:grid-cols-2 lg:gap-16">
+            <div className="relative aspect-[4/3] overflow-hidden lg:aspect-auto lg:min-h-[480px]">
+              {/* eslint-disable-next-line @next/next/no-img-element -- sized in advance; the box reserves the space */}
+              <img src="/images/kinds/bench.webp" alt="Hands opening a phone with a fine tool" width={1000} height={1000} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
+            </div>
+            <div className="flex flex-col justify-center">
               <h2 id="repair" className="section-title max-w-[16ch] !text-[2rem] text-white sm:!text-[3rem]">A repair waits for your yes.</h2>
-              <p className="mt-5 max-w-[30rem] leading-relaxed text-on-dark-2">We tell you the fault and the price first. Each repair has a status light: it stays amber until you approve, and only then does the work start.</p>
+              <p className="mt-5 max-w-[32rem] leading-relaxed text-on-dark-2">We tell you the fault and the price first. The light on your repair stays amber until you approve, and only then does the work start.</p>
+              <h3 className="mt-9 text-[1.0625rem] text-white">What is wrong with your phone?</h3>
+              <ul className="mt-3 grid grid-cols-1 border-t border-white/15 sm:grid-cols-2 sm:gap-x-8">
+                {FAULTS.map((f) => (
+                  <li key={f.id} className="border-b border-white/15">
+                    <Link href={`/repairs?fault=${f.id}#req`} className="group flex min-h-12 items-center justify-between gap-3 font-medium text-on-dark transition-colors hover:text-white">
+                      {f.label}<Icon name="arrow" size={16} className="text-on-dark-2 transition-transform duration-300 group-hover:translate-x-1 group-hover:text-white" />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
               <div className="mt-8 flex flex-wrap gap-3">
                 <Link href="/repairs" className="btn btn-light !min-h-12 px-7">Get a repair quote</Link>
-                <Link href="/track" className="btn btn-glass !min-h-12 px-6">Check a repair</Link>
+                <Link href="/repairs/track" className="btn btn-glass !min-h-12 px-6">Check a repair</Link>
               </div>
             </div>
-            <div className="relative aspect-[3/2] overflow-hidden">
-              <Image src={repairHands} alt="Hands opening a phone on a repair mat" fill sizes="(min-width: 1024px) 600px, 100vw" className="object-cover" placeholder="blur" />
-            </div>
           </div>
-          <ol className="reveal mt-14 grid gap-10 sm:mt-16 md:grid-cols-2 md:gap-y-12 lg:grid-cols-4 lg:gap-0">
-            {STEPS.map((s, i) => (
-              <li key={s.t} className="flex flex-col border-l border-white/15 pl-6 lg:pr-6 lg:[&:first-child]:border-l-0 lg:[&:first-child]:pl-0">
-                <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.15em] text-on-dark-2">Step {String(i + 1).padStart(2, "0")}</p>
-                <p className="mt-3 text-[1.0625rem] font-semibold leading-snug text-white">{s.t}</p>
-                <p className="mt-2 text-sm leading-[1.6] text-on-dark-2">{s.d}</p>
-                <p className="mt-auto flex items-center gap-2.5 pt-4 font-mono text-xs uppercase tracking-[0.06em] text-on-dark-2">
-                  <span aria-hidden="true" className="lamp !shadow-[0_0_0_2px_#121412,0_0_0_3px_rgb(238_240_236/0.25)]" data-state={s.lamp === "wait" ? undefined : s.lamp} />
-                  {s.who}
-                </p>
-              </li>
-            ))}
-          </ol>
+          <div className="mt-14 sm:mt-20"><RepairJourney dark /></div>
         </div>
       </section>
 

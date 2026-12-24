@@ -12,15 +12,16 @@ import { StockAlertForm } from "@/components/product/stock-alert-form";
 import { displayName } from "@/lib/domain/display";
 import { formatPKR } from "@/lib/domain/money";
 import { markdownToText } from "@/lib/markdown";
+import { shownBrand, type ProductImage } from "@/lib/domain/sample-photos";
 import { NoPhoto } from "@/components/product/no-photo";
 
 export interface ShowcaseVariant {
   id: string; slug: string; label: string; hex: string | null; price: number; salePrice: number | null; saleEndsAt: number | null; saleCountdown: boolean; stock: number;
-  images: { url: string; alt: string }[]; spin: string[];
+  images: ProductImage[]; spin: string[];
 }
 export interface ShowcaseBase {
   id: string; slug: string; name: string; brand: string | null; description: string; price: number; salePrice: number | null; saleEndsAt: number | null; saleCountdown: boolean; stock: number;
-  images: { url: string; alt: string }[]; spin: string[];
+  images: ProductImage[]; spin: string[];
   categoryName?: string | null; categorySlug?: string | null;
 }
 
@@ -134,7 +135,7 @@ export function ProductShowcase({ base, variants, required, specsSlot, afterBuyS
           <SpinViewer key={view.id} frames={frames} name={displayName(base.name, label)} />
         ) : images.length === 0 ? (
           <div className="stage aspect-[4/5] sm:aspect-square">
-            <NoPhoto categoryName={base.categoryName} categorySlug={base.categorySlug} label={selected ? `No photo of the ${selected.label} finish yet` : "No photo yet"} caption={selected ? `No photo of the ${selected.label} finish yet` : undefined} />
+            <NoPhoto categoryName={base.categoryName} categorySlug={base.categorySlug} label={selected ? `No photo of the ${selected.label} finish yet` : "No photo yet"} caption={selected ? `No photo of the ${selected.label} finish yet` : "Photo coming soon"} />
           </div>
         ) : (
           <div>
@@ -148,8 +149,9 @@ export function ProductShowcase({ base, variants, required, specsSlot, afterBuyS
                 if (x0 !== null && x1 !== undefined && Math.abs(x1 - x0) > 48) shifted(x1 < x0 ? 1 : -1);
               }}
             >
-              <ZoomImage url={cur.url} alt={cur.alt} name={base.name} />
+              <ZoomImage url={cur.url} alt={cur.alt} name={base.name} cover={cur.sample} />
             </div>
+            {cur.sample && <p className="mt-2.5 text-sm text-muted">Sample photo. The item you receive can look different: <a href="/contact" className="underline underline-offset-4">ask us for a picture</a> before you order.</p>}
           </div>
         )}
         {canSpin && (
@@ -174,9 +176,9 @@ export function ProductShowcase({ base, variants, required, specsSlot, afterBuyS
 
       <div className="mt-5 lg:mt-0">
         {/* 5: name and concise description */}
-        {base.brand && <p className="font-mono text-xs uppercase tracking-[0.06em] text-muted">{base.brand}</p>}
+        {shownBrand(base.brand) && <p className="font-mono text-xs uppercase tracking-[0.06em] text-muted">{base.brand}</p>}
         <h1 className="mt-2 text-[2rem] leading-[1.02] sm:text-[2.75rem]">{base.name}</h1>
-        {base.description && <p className="mt-3 max-w-prose text-[0.9375rem] leading-relaxed text-text-2">{markdownToText(base.description, 200)}</p>}
+        {base.description && <p className="mt-3 max-w-prose text-[0.9375rem] leading-relaxed text-text-2">{markdownToText(base.description, 200 + base.name.length).replace(base.name, "").trim()}</p>}
 
         {/* 6: price and verified availability */}
         <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2">

@@ -18,6 +18,7 @@ import { markdownToText, renderMarkdown } from "@/lib/markdown";
 import { policiesForProduct } from "@/lib/policies";
 import { Suspense } from "react";
 import { ReviewArea, WishlistButton } from "@/components/product/product-personal";
+import { shownBrand } from "@/lib/domain/sample-photos";
 import { Roll } from "@/components/ui/readout";
 
 // Cached for everyone (ISR): built on the first visit, then refreshed at most every 15 minutes, and at once when the
@@ -33,7 +34,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     title,
     description: p.seoDescription?.trim() || markdownToText(p.description, 155) || `${p.name} at Fixit.`,
     alternates: { canonical: `/product/${p.slug}` },
-    openGraph: { title, images: p.image ? [p.image.url] : undefined },
+    openGraph: { title, images: p.image && !p.image.sample ? [p.image.url] : undefined },
   };
 }
 
@@ -61,15 +62,16 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   const a = availability(p.stock);
 
   // Structured data uses only real catalogue facts. No ratings or review counts are ever emitted.
+  const ownPhotos = images.filter((i) => !i.sample); // a sample photo is never given to search engines as this product
   const productLd = {
     "@context": "https://schema.org",
     "@type": "Product",
     name: p.variantLabel ? `${p.name} — ${p.variantLabel}` : p.name,
     sku: p.sku ?? undefined,
-    brand: p.brand ? { "@type": "Brand", name: p.brand } : undefined,
+    brand: shownBrand(p.brand) ? { "@type": "Brand", name: p.brand } : undefined,
     color: p.variantLabel ?? undefined,
     description: markdownToText(p.description, 500) || undefined,
-    image: images.length ? images.map((i) => i.url) : undefined,
+    image: ownPhotos.length ? ownPhotos.map((i) => i.url) : undefined,
     offers: {
       "@type": "Offer",
       url,
@@ -99,7 +101,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   const keySpecs = specs.slice(0, 4);
   const moreSpecs = specs.slice(4);
   const shownDevices = p.compatibleDevices.slice(0, 6);
-  const hasMore = moreSpecs.length > 0 || Boolean(p.sku) || Boolean(p.brand) || p.compatibleDevices.length > shownDevices.length;
+  const hasMore = moreSpecs.length > 0 || Boolean(p.sku) || Boolean(shownBrand(p.brand)) || p.compatibleDevices.length > shownDevices.length;
   const zones = (shipping?.zones ?? []).slice(0, 3);
 
   // The readout (the site's signature): the product's real specs as a meter shows them, digits settling once; then the
@@ -227,7 +229,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
           </summary>
           <div className="border-t border-line px-4 py-3 text-sm">
             <dl className="divide-y divide-line">
-              {p.brand && <div className={`${SPEC_ROW} py-2`}><dt className="text-muted">Brand</dt><dd>{p.brand}</dd></div>}
+              {shownBrand(p.brand) && <div className={`${SPEC_ROW} py-2`}><dt className="text-muted">Brand</dt><dd>{p.brand}</dd></div>}
               {p.sku && <div className={`${SPEC_ROW} py-2`}><dt className="text-muted">SKU</dt><dd>{p.sku}</dd></div>}
               {moreSpecs.map(([k, v]) => <div key={k} className={`${SPEC_ROW} py-2`}><dt className="text-muted">{k}</dt><dd>{v}</dd></div>)}
               {p.compatibleDevices.length > shownDevices.length && (
@@ -271,21 +273,17 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
         </section>
       )}
 
-      <section className="mt-10 grid gap-4 md:grid-cols-2" aria-labelledby="help">
+      <section className={`mt-10 grid gap-4 ${guides.length > 0 ? "md:grid-cols-2" : ""}`} aria-labelledby="help">
         <h2 id="help" className="sr-only">Buying advice and support</h2>
-        <div className="border border-line bg-surface p-4">
+        {guides.length > 0 && <div className="border border-line bg-surface p-4">
           <h3 className="font-bold">Buying advice</h3>
-          {guides.length > 0 ? (
             <ul className="mt-2 space-y-2 text-sm">
               {guides.map((g) => (
                 <li key={g.id}><Link href={`/blog/${g.slug}`} className="font-semibold underline underline-offset-4">{g.title}</Link>{g.excerpt && <span className="block text-muted">{g.excerpt}</span>}</li>
               ))}
             </ul>
-          ) : (
-            <p className="mt-2 text-sm text-muted">Guides will appear here as we publish them.</p>
-          )}
           <Link href="/blog" className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold underline underline-offset-4">All buying guides</Link>
-        </div>
+        </div>}
         <div className="ti-surface p-4">
           <h3 className="font-bold">Need a hand choosing?</h3>
           <p className="mt-1 text-sm">Ask us before you order, or book a repair if your phone needs fixing.</p>

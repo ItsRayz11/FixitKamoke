@@ -31,7 +31,7 @@ const linkCls = "text-sm leading-[21px] text-text-2 transition-colors duration-5
  * From ref-227 #12, on the counter's light plastic: four plain columns, one lit sign as the only colour (the status light
  * beside "Open on WhatsApp", a plain link here: the header and the home page's last section already carry the big buttons), a bottom line under a hairline. Its giant name is left out on purpose (a habit, not a reason).
  */
-export async function SiteFooter() {
+export async function SiteFooter({ hasGuides = true }: { hasGuides?: boolean }) {
   const store = await getStore();
   const wa = whatsappLink({ kind: "general" }, store.whatsappNumber);
   const socials = (Object.entries({ Facebook: store.facebook, Instagram: store.instagram, TikTok: store.tiktok, YouTube: store.youtube }).filter(([, v]) => v)) as [string, string][];
@@ -52,7 +52,7 @@ export async function SiteFooter() {
           </div>
           <nav aria-label="Shop" className="flex flex-col items-start gap-2.5">
             <h2 className={head}>Shop</h2>
-            {shop.map(([l, h]) => <Link key={h} href={h} className={linkCls}>{l}</Link>)}
+            {shop.filter(([, h]) => hasGuides || h !== "/blog").map(([l, h]) => <Link key={h} href={h} className={linkCls}>{l}</Link>)}
           </nav>
           <nav aria-label="Help" className="flex flex-col items-start gap-2.5">
             <h2 className={head}>Help</h2>

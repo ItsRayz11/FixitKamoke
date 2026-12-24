@@ -47,14 +47,25 @@ No gradients (except the photo shade), no glows, no coloured shadows.
 
 - Buttons: `.btn` + `.btn-primary` (matte ink, press sinks 1 px), `.btn-ti` (white, outline), `.btn-light` / `.btn-glass` on dark.
 - `.chip`: filter and category stadium; `aria-current` or `aria-pressed` fills it ink.
-- Product card (`.card`, `.card-bar`): hairline frame, add bar inside the photo, rising on hover/focus; at rest on touch and under 640 px.
+- Product card (`.card`, `.card-bar`): hairline frame, add bar rising over the photo on hover/focus; under the price on touch and under 640 px.
 - Icons: Carbon only, through `<Icon name>` in `src/components/ui/icon.tsx`. WhatsApp's own mark via `<WhatsAppMark>` only where the link opens WhatsApp.
 - Corners: controls 10 px, cards and photo stages square (hairline framed), dialogs keep 18 px.
+
+## Photos and banners (2026-12-24)
+
+- **Banner slider** (`BannerSlider`, home): one solid-colour photo per kind of product, repairs second, offers last. The words, colour
+  and photo of a kind live in `src/lib/domain/kind-visuals.ts`; a kind with no entry gets no banner and an icon tile. Prices on banners are
+  the real lowest price in stock. Files: `public/images/banners/<name>-800.webp` and `-1400.webp`.
+- **Doors**: the two halves of the shop, Accessories and Repairs, under the banner.
+- **Sample photos** (`src/lib/domain/sample-photos.ts`): stock photos that stand in for the old drawings, always labelled "Sample photo",
+  never sent to search engines. A photo uploaded in Admin > Products replaces one at once.
+- **Repair journey** (`RepairJourney`): five steps on a line whose lights come on in turn. Faults to pick: `src/lib/domain/repair-faults.ts`.
+- All stock photos are from Pixabay (Pixabay Content License) and are sized in advance, so they use no image-optimisation quota.
 
 ## Motion
 
 Curve `cubic-bezier(.22,1,.36,1)`. Blocks marked `.reveal` rise 16 px over 0.6 s once (only below the fold, only with JS).
-Nothing loops. `prefers-reduced-motion` shows everything at rest.
+Nothing loops, except the home banner: it moves on every 6.5 s, holds on hover, focus or off screen, has a pause button and stays still with reduced motion. `prefers-reduced-motion` shows everything at rest.
 
 ## Legacy names
 

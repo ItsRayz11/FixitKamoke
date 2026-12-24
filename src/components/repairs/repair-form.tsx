@@ -1,15 +1,21 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState, useSyncExternalStore, useTransition } from "react";
+import { FAULTS, faultFromSearch } from "@/lib/domain/repair-faults";
 import { useRouter } from "next/navigation";
 import { submitRepair } from "@/app/actions/repairs";
 import { repairPhotoTicket } from "@/app/actions/uploads";
 import { PhotoPicker, type PickedPhoto } from "@/components/upload/photo-picker";
 
+const noWatch = () => () => {};
 const field = "mt-1 h-12 w-full rounded-[var(--radius-sm)] border border-line bg-surface px-3 text-base";
 
 export function RepairForm({ services, canUpload = false }: { services: string[]; canUpload?: boolean }) {
   const [photos, setPhotos] = useState<PickedPhoto[]>([]);
+  // A fault chosen on the home page arrives in the address; from the first tap here, the person's own choice takes over.
+  const fromUrl = useSyncExternalStore(noWatch, () => faultFromSearch(window.location.search), () => null);
+  const [picked, setPicked] = useState<string[] | null>(null);
+  const faults = picked ?? (fromUrl ? [fromUrl] : []);
   const router = useRouter();
   const [error, setError] = useState<{ message: string; fields?: Record<string, string> } | null>(null);
   const [pending, start] = useTransition();
@@ -27,11 +33,12 @@ export function RepairForm({ services, canUpload = false }: { services: string[]
         const s = (k: string) => String(f.get(k) ?? "").trim();
         const service = s("service");
         const detail = s("issue");
+        const said = [service, faults.join(", "), detail].filter(Boolean).join(" \u2014 ");
         setError(null);
         start(async () => {
           const r = await submitRepair({
             customerName: s("customerName"), phone: s("phone"), email: s("email"), deviceBrand: s("deviceBrand"), deviceModel: s("deviceModel"),
-            issue: service ? `${service}${detail ? ` — ${detail}` : ""}` : detail, preferredContact: s("preferredContact"), appointmentPreference: s("appointmentPreference"),
+            issue: said, preferredContact: s("preferredContact"), appointmentPreference: s("appointmentPreference"),
             photos: photos.length ? photos.map((x) => x.url) : undefined,
           });
           if (r.ok) router.push(`/repairs/status/${r.reference}?t=${encodeURIComponent(r.token)}`);
@@ -53,7 +60,16 @@ export function RepairForm({ services, canUpload = false }: { services: string[]
           </select>
         </div>
       )}
-      <div><label htmlFor="issue" className="font-semibold">Describe the problem</label><textarea id="issue" name="issue" required rows={4} className={`${field} h-auto py-2`} placeholder="What happens, when it started, any drops or water contact…" />{err("issue")}</div>
+      <fieldset>
+        <legend className="font-semibold">What is wrong? <span className="font-normal text-muted">(choose any that fit)</span></legend>
+        <div className="mt-2 flex flex-wrap gap-2">
+          {FAULTS.map((f) => {
+            const on = faults.includes(f.label);
+            return <button key={f.id} type="button" aria-pressed={on} onClick={() => setPicked(on ? faults.filter((x) => x !== f.label) : [...faults, f.label])} className="chip !px-4">{f.label}</button>;
+          })}
+        </div>
+      </fieldset>
+      <div><label htmlFor="issue" className="font-semibold">Describe the problem{faults.length > 0 && <span className="font-normal text-muted"> (optional)</span>}</label><textarea id="issue" name="issue" required={faults.length === 0} rows={4} className={`${field} h-auto py-2`} placeholder="What happens, when it started, any drops or water contact…" />{err("issue")}</div>
       {canUpload && <PhotoPicker inputId="repair-photos" label="Pictures of the phone (optional)" hint="Up to 3 pictures of the damage or the screen help us estimate faster." getTicket={repairPhotoTicket} onChange={setPhotos} />}
       <div className="grid gap-4 sm:grid-cols-2">
         <div><label htmlFor="customerName" className="font-semibold">Your name</label><input id="customerName" name="customerName" required autoComplete="name" className={field} />{err("customerName")}</div>
