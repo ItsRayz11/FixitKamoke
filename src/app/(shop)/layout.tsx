@@ -2,6 +2,7 @@ import { site } from "@/config/site";
 import { whatsappLink } from "@/lib/whatsapp";
 import { listPublishedPosts } from "@/lib/blog";
 import { getStore } from "@/lib/settings";
+import { CartSheet } from "@/components/cart/cart-sheet";
 import { CartToast } from "@/components/cart/cart-toast";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
@@ -35,6 +36,7 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
       <main id="main" className="flex-1">{children}</main>
       <SiteFooter hasGuides={hasGuides} />
       <CartToast />
+      <CartSheet />
       <RevealScript />
     </>
   );

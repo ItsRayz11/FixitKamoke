@@ -45,6 +45,11 @@ No gradients (except the photo shade), no glows, no coloured shadows.
 
 ## Components
 
+- Cart sheet (`<CartSheet>`): the header cart button opens it over the page (bottom on phones, right-hand panel from 768 px);
+  `/cart` stays the full page and the link still works without JS. Rows come from `<CartLines>` in both. It asks the server only while open.
+- Stepper (`.stepper`): the card and quick-view add button once the product is in the cart (− count +), same size, no jump.
+- Added message (`<CartToast>`): product picture, "View cart" and "Checkout"; 6 s, held while pointed at or focused.
+- Order tick (`.order-tick`): draws once when an order got through; never on unpaid online, cancelled or returned orders.
 - Buttons: `.btn` + `.btn-primary` (matte ink, press sinks 1 px), `.btn-ti` (white, outline), `.btn-light` / `.btn-glass` on dark.
 - `.chip`: filter and category stadium; `aria-current` or `aria-pressed` fills it ink.
 - Product card (`.card`, `.card-bar`): hairline frame, add bar rising over the photo on hover/focus; under the price on touch and under 640 px.

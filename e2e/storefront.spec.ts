@@ -38,7 +38,10 @@ test("quick view shows the real price and stock and adds to the cart without lea
   await expect(dialog).toContainText("Rs. 450");
   await expect(dialog).toContainText("Rs. 600"); // the original price, shown only because the discount is real
   await dialog.getByRole("button", { name: "Add to cart" }).click();
-  await expect(dialog.getByRole("button", { name: "Added" })).toBeVisible();
+  // The button becomes − 1 +, and the keyboard focus moves onto it.
+  const stepper = dialog.getByRole("group", { name: /in your cart/ });
+  await expect(stepper).toContainText("1 in cart");
+  await expect(stepper.getByRole("button", { name: /Add one more/ })).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
   await expect(page).toHaveURL(/\/shop/);

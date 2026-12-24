@@ -69,7 +69,7 @@ export function ProductCard({ product: p }: { product: Product }) {
       <div className="card-bar z-10">
         {many
           ? <TrackedLink event="product_click" href={`/product/${p.slug}`} className="btn btn-primary w-full">Choose a finish<span className="sr-only">: {p.name}</span></TrackedLink>
-          : <AddToCartButton productId={p.id} name={label} disabled={p.stock <= 0} compact />}
+          : <AddToCartButton productId={p.id} name={label} image={p.image} disabled={p.stock <= 0} max={p.stock} />}
       </div>
     </article>
   );

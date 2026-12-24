@@ -40,9 +40,18 @@ export function SiteHeader({ whatsapp, hours, hasGuides = true }: { whatsapp: st
   const account = useSignedIn();
   // An overlay is open only for the page it was opened on, so navigating always closes it.
   const [open, setOpen] = useState<{ kind: "menu" | "search"; path: string } | null>(null);
+  if (open && open.path !== pathname) setOpen(null); // forgotten on leaving, or going back would open it again
   const menu = open?.kind === "menu" && open.path === pathname;
   const search = open?.kind === "search" && open.path === pathname;
   const toggle = (kind: "menu" | "search") => (o: boolean) => setOpen(o ? { kind, path: pathname } : null);
+  const { openSheet } = useCart();
+  // The cart button is a real link to /cart; a plain click opens the cart over this page instead.
+  const onCart = pathname === "/cart";
+  const peek = (e: React.MouseEvent) => {
+    if (onCart || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    openSheet();
+  };
   const active = (h: string) => pathname === h || pathname.startsWith(`${h}/`);
   const iconBtn = "inline-flex min-h-11 min-w-11 items-center justify-center rounded-[var(--radius-sm)] text-text transition-colors hover:bg-raised";
 
@@ -123,7 +132,7 @@ export function SiteHeader({ whatsapp, hours, hasGuides = true }: { whatsapp: st
           <Link href={account ? "/account" : "/account/login"} aria-label={account ? "Account" : "Sign in"} className={`${iconBtn} max-sm:hidden`}>
             <Icon name="user" size={20} />
           </Link>
-          <Link href="/cart" className="btn ml-1 !min-h-11 !gap-2 border-line-strong !px-3 transition-colors duration-500 hover:border-ink hover:bg-ink hover:text-white">
+          <Link id="header-cart" href="/cart" onClick={peek} aria-haspopup={onCart ? undefined : "dialog"} className="btn ml-1 !min-h-11 !gap-2 border-line-strong !px-3 transition-colors duration-500 hover:border-ink hover:bg-ink hover:text-white">
             <Icon name="cart" size={18} />
             <CartBadge />
             <span className="sr-only"> items in cart</span>
@@ -131,10 +140,10 @@ export function SiteHeader({ whatsapp, hours, hasGuides = true }: { whatsapp: st
         </div>
       </div>
 
-      <Sheet side="top" open={search} onOpenChange={toggle("search")} title="Search products" hideTitle>
+      <Sheet side="top" open={search} onOpenChange={toggle("search")} title="Search products" hideTitle initialFocusId="m-search">
         <form action="/shop" role="search" className="flex gap-2">
           <label htmlFor="m-search" className="sr-only">Search products</label>
-          <input id="m-search" name="q" type="search" autoFocus placeholder="Charger, case, phone model" className="h-12 min-w-0 flex-1 rounded-[var(--radius-sm)] border border-line-strong bg-surface px-4 text-base" />
+          <input id="m-search" name="q" type="search" placeholder="Charger, case, phone model" className="h-12 min-w-0 flex-1 rounded-[var(--radius-sm)] border border-line-strong bg-surface px-4 text-base" />
           <button className="btn btn-primary">Search</button>
         </form>
         <p className="mt-3 text-sm text-muted">Search by phone model, such as “iPhone 13”, to see accessories that fit it.</p>

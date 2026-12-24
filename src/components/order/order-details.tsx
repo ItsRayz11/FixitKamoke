@@ -1,6 +1,7 @@
 import { paymentLabel } from "@/lib/domain/payment-label";
 import { formatPKR } from "@/lib/domain/money";
 import { STATUS_LABEL, orderLamp, type OrderView } from "@/lib/orders/lookup";
+import { orderClosed, paymentWord } from "@/lib/domain/order-head";
 import { StatusLamp } from "@/components/ui/status-lamp";
 
 /** `payHint`: shown on pages reached without the private confirmation link, where the payment instructions are not displayed. */
@@ -31,10 +32,10 @@ export function OrderDetails({ order, payHint = false }: { order: OrderView; pay
       {order.carrier && (
         <p className="mt-3 text-sm" data-testid="tracking-info"><strong>Courier:</strong> {order.carrier}{order.trackingNumber && <> · <strong>Tracking number:</strong> <span className="break-all font-mono">{order.trackingNumber}</span></>}</p>
       )}
-      {payHint && order.paymentMethod === "cod" && order.advanceRequired > order.advancePaid && (
+      {payHint && !orderClosed(order.status) && order.status !== "delivered" && order.paymentMethod === "cod" && order.advanceRequired > order.advancePaid && (
         <p className="mt-3 rounded-[var(--radius-sm)] border border-line bg-accent-soft p-3 text-sm" data-testid="pay-hint">Your advance has not been confirmed yet. The payment details are on the page you saw right after ordering (open the link from your confirmation). If you cannot find it, message us and we will send them.</p>
       )}
-      <p className="mt-3 text-sm text-muted">Payment: {paymentLabel(order.paymentMethod, order.paymentProvider)}{order.paymentMethod === "online" ? (order.paymentStatus === "paid" ? ", paid" : ", awaiting payment") : ""} · Deliver to: {order.city}</p>
+      <p className="mt-3 text-sm text-muted">Payment: {paymentLabel(order.paymentMethod, order.paymentProvider)}{order.paymentMethod === "online" ? `, ${paymentWord(order.status, order.paymentStatus)}` : ""} · Deliver to: {order.city}</p>
       <ol className="mt-4 space-y-1 text-sm">
         {order.history.map((h, i) => (
           <li key={i}><span className="font-semibold">{STATUS_LABEL[h.status] ?? h.status}</span> <span className="text-muted">· {new Date(h.at).toLocaleString("en-PK", { dateStyle: "medium", timeStyle: "short" })}</span></li>

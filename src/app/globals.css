@@ -372,7 +372,15 @@ body {
 .card::after { content: ""; position: absolute; inset: 0; border: 1px solid var(--color-line); pointer-events: none; transition: border-color 0.4s var(--ease-out); }
 .card:hover::after { border-color: var(--color-line-strong); }
 .card-bar { position: relative; padding: 0 10px 10px; }
-.card-bar .btn { min-height: 46px; }
+.card-bar .btn, .card-bar .stepper { min-height: 46px; }
+/* The add button once the product is in the cart: the same bar with − count + in it, so nothing around it moves. */
+.stepper { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: stretch; width: 100%; min-height: 44px; border-radius: var(--radius-sm); color: #fff; background: var(--color-ink); box-shadow: inset 0 -2px 0 rgb(0 0 0 / 0.35); }
+.stepper button { border-radius: inherit; font-size: 1.25rem; line-height: 1; cursor: pointer; user-select: none; touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: background-color var(--dur-fast) var(--ease-out); }
+.stepper button:hover { background: #2a2e2a; }
+.stepper button:active { background: #3a3f3a; }
+.stepper button[aria-disabled="true"] { background: none; opacity: 0.4; cursor: not-allowed; }
+.stepper p { display: flex; flex-wrap: wrap; align-content: center; align-items: baseline; justify-content: center; column-gap: 6px; line-height: 1.15; }
+.stepper small { font-size: 0.75rem; white-space: nowrap; }
 @media (hover: hover) and (pointer: fine) and (min-width: 640px) {
   .card { grid-template-rows: auto 1fr; }
   .card-photo, .card-bar { grid-area: 1 / 1; }
@@ -502,6 +510,7 @@ body {
 @keyframes dialog-out { from { opacity: 1; transform: translate(-50%, -50%) scale(1); } to { opacity: 0; transform: translate(-50%, -49%) scale(0.98); } }
 @keyframes cart-bump { 0% { transform: scale(1); } 40% { transform: scale(1.28); } 100% { transform: scale(1); } }
 @keyframes check-pop { 0% { transform: scale(0.4); opacity: 0; } 60% { transform: scale(1.15); opacity: 1; } 100% { transform: scale(1); } }
+@keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @keyframes swatch-fade { from { opacity: 0.35; transform: scale(0.985); } to { opacity: 1; transform: scale(1); } }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -518,6 +527,9 @@ body {
   .menu-full[data-state="open"] { animation: overlay-in 220ms var(--ease-out); }
   .menu-full[data-state="closed"] { animation: overlay-out 140ms ease-in forwards; }
   .bump { animation: cart-bump 380ms var(--ease-spring); }
+  /* The tick of a placed order draws itself once: the ring, then the stroke. */
+  .order-tick > * { stroke-dasharray: 1; animation: draw 520ms var(--ease-out) 120ms both; }
+  .order-tick > path { animation-duration: 320ms; animation-delay: 520ms; }
   .check-pop { animation: check-pop 320ms var(--ease-spring); }
   .swap-fade { animation: swatch-fade 220ms var(--ease-out); }
 }

@@ -74,16 +74,18 @@ test("finish choice is keyboard operable (arrow keys move the choice)", async ({
   await expect(page.getByRole("radio", { name: /Silver/ })).toBeChecked();
 });
 
-test("cart confirmation offers both next steps: continue shopping or open the cart", async ({ page }) => {
+test("cart confirmation shows the product and offers both next steps: look at the cart or check out", async ({ page }) => {
   await page.goto("/product/demo-usb-c-cable");
   await page.getByRole("button", { name: "Add to cart" }).first().click();
   const toast = page.getByText("Added “DEMO USB-C Cable 1m” to cart");
   await expect(toast).toBeVisible();
-  await page.getByRole("button", { name: "Continue shopping" }).click();
+  await page.getByRole("button", { name: "View cart" }).click();
+  await expect(page.getByRole("dialog", { name: "Your cart" })).toBeVisible();
   await expect(toast).toBeHidden();
+  await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "Add to cart" }).first().click();
-  await page.getByRole("link", { name: "Open cart" }).click();
-  await expect(page).toHaveURL(/\/cart$/);
+  await page.getByRole("status").getByRole("link", { name: "Checkout" }).click();
+  await expect(page).toHaveURL(/\/checkout$/);
 });
 
 test("phone: the purchase bar appears while the main button is off screen and never on desktop", async ({ page, isMobile }) => {

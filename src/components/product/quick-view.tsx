@@ -45,7 +45,7 @@ export function QuickView({ p, iconOnly = false }: { p: QuickViewProduct; iconOn
           {blurb && <p className="text-sm leading-relaxed text-text-2">{blurb}</p>}
           {p.hasFinishes
             ? <Link href={`/product/${p.slug}`} className="btn btn-primary w-full">Choose a finish</Link>
-            : <AddToCartButton productId={p.id} name={p.name} disabled={p.stock <= 0} max={p.stock} compact />}
+            : <AddToCartButton productId={p.id} name={p.name} image={p.image} disabled={p.stock <= 0} max={p.stock} />}
           <Link href={`/product/${p.slug}`} className="inline-flex min-h-11 items-center text-sm font-medium underline underline-offset-4">See full details</Link>
         </div>
       </div>

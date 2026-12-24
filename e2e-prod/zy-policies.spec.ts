@@ -28,6 +28,8 @@ test("owner writes return and warranty policies, picks one per product, and cust
     if (isDefault) await form.getByLabel("Use as the default").check();
     await form.getByRole("button", { name: `Add ${kind} policy` }).click();
     await expect(page.getByText(`${kind === "return" ? "Return" : "Warranty"} policy saved.`)).toBeVisible();
+    // The message can still be the one from the save before, so wait for this policy to be in the list.
+    await expect(page.locator("summary", { hasText: name })).toBeVisible();
   };
   await add("return", "7-day return", "Return within 7 days if unused.", "## Seven days\n\nBring it back **unused** in its box.\n\n- Keep the receipt", true);
   await add("return", "No return", "Check the item when it arrives.", "No returns on this item. Please check it on delivery.", false);

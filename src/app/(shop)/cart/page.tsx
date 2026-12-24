@@ -1,13 +1,14 @@
 "use client";
 
-import { Roll } from "@/components/ui/readout";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { CartLines } from "@/components/cart/cart-lines";
 import { useCartView } from "@/components/cart/use-cart-view";
+import { cartBlocked } from "@/lib/domain/cart";
 import { formatPKR } from "@/lib/domain/money";
 import { Steps } from "@/components/checkout/steps";
-import { track } from "@/lib/track";
+import { trackCartView } from "@/lib/track";
 
 export default function CartPage() {
   const { cart, view, loading, failed } = useCartView();
@@ -28,12 +29,9 @@ export default function CartPage() {
     router.replace("/cart");
   }, [cart, router]);
   const [confirmClear, setConfirmClear] = useState(false);
-  useEffect(() => { track("cart_view"); }, []);
+  useEffect(() => { trackCartView(); }, []);
 
-  // Drop products the server says no longer exist.
-  const missing = view?.missing ?? [];
-
-  const hasProblem = view?.lines.some((l) => l.problem) ?? false;
+  const filled = view !== null && (view.lines.length > 0 || view.missing.length > 0);
 
   return (
     <div className="container-x has-purchase-bar py-6 sm:py-8 lg:pb-8">
@@ -44,7 +42,7 @@ export default function CartPage() {
       {failed && <p role="alert" className="mt-4 rounded-[var(--radius-sm)] bg-[#fbe9e5] p-3 text-sm text-danger">We could not load current prices. Please check your connection and refresh.</p>}
       {loading && <div className="mt-6 space-y-3" aria-busy="true" aria-label="Loading cart">{[0, 1].map((i) => <div key={i} className="h-24 skeleton" />)}</div>}
 
-      {view && view.lines.length === 0 && !loading && (
+      {view && !filled && (
         <div className="mt-8 flex flex-col items-start gap-4 border-t border-line pt-8">
           <p className="text-xl font-semibold">Your cart is empty.</p>
           <p className="max-w-md text-text-2">Every product in the shop shows its numbers and its exact price, so you can check what fits before you add it.</p>
@@ -55,49 +53,16 @@ export default function CartPage() {
         </div>
       )}
 
-      {missing.length > 0 && (
-        <div role="alert" className="mt-4 rounded-[var(--radius-sm)] bg-amber-pale p-3 text-sm text-warn">
-          {missing.length} item{missing.length > 1 ? " is" : "s are"} no longer available.{" "}
-          <button className="font-semibold underline" onClick={() => missing.forEach((id) => cart.remove(id))}>Remove</button>
-        </div>
-      )}
-
-      {view && view.lines.length > 0 && (
+      {filled && (
         <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_340px]">
-          <ul className="space-y-3">
-            {view.lines.map((l) => (
-              <li key={l.productId} className="flex flex-wrap gap-3 border border-line bg-surface p-3 sm:gap-4 sm:p-4" data-testid="cart-line">
-                <div className="stage h-20 w-20 shrink-0 overflow-hidden !border-0">
-                  {l.image && (
-                    // eslint-disable-next-line @next/next/no-img-element -- owner-supplied remote URL
-                    <img src={l.image} alt="" width={80} height={80} className="h-full w-full object-contain p-1" />
-                  )}
-                </div>
-                <div className="min-w-0 flex-1 basis-40">
-                  <Link href={`/product/${l.slug}`} className="font-semibold underline-offset-4 hover:underline">{l.name}</Link>
-                  <p className="font-mono text-xs text-muted">{formatPKR(l.unitPrice)} each</p>
-                  {l.sampleImage && <p className="text-xs text-muted">Sample photo</p>}
-                  {l.problem && <p role="alert" className="mt-1 text-sm font-semibold text-danger">{l.problem}. Please adjust the quantity.</p>}
-                  <div className="mt-2 flex items-center gap-3">
-                    <div className="inline-flex items-center rounded-[var(--radius-sm)] border border-line-strong" role="group" aria-label={`Quantity for ${l.name}`}>
-                      <button className="min-h-11 w-11 text-lg" aria-label="Decrease quantity" onClick={() => cart.setQuantity(l.productId, l.quantity - 1)}>−</button>
-                      <span className="w-8 text-center font-mono text-sm font-medium"><Roll value={String(l.quantity)} /></span>
-                      <button className="min-h-11 w-11 text-lg" aria-label="Increase quantity" onClick={() => cart.setQuantity(l.productId, Math.min(l.quantity + 1, Math.max(1, l.stock)))} disabled={l.quantity >= l.stock}>+</button>
-                    </div>
-                    <button className="min-h-11 text-sm font-semibold text-danger underline" onClick={() => cart.remove(l.productId)}>Remove</button>
-                  </div>
-                </div>
-                <p className="basis-full text-right font-mono text-sm font-medium sm:basis-auto sm:text-base">{formatPKR(l.lineTotal)}</p>
-              </li>
-            ))}
-          </ul>
+          <div className="min-w-0"><CartLines view={view} /></div>
 
           <aside className="h-fit border border-line bg-surface p-5 lg:sticky lg:top-28" aria-label="Order summary">
             <h2 className="text-lg">Summary</h2>
             {view.saleSavings > 0 && <p className="mt-3 flex justify-between text-sm text-ok"><span>Sale savings</span><strong className="font-mono font-medium" data-testid="cart-savings">−{formatPKR(view.saleSavings)}</strong></p>}
             <p className="mt-3 flex justify-between text-sm"><span>Subtotal</span><strong className="font-mono font-medium" data-testid="cart-subtotal">{formatPKR(view.subtotal)}</strong></p>
             <p className="mt-1 text-xs text-muted">Delivery is added at checkout once you enter your city. You will see the full total before you place the order.</p>
-            {hasProblem ? (
+            {cartBlocked(view) ? (
               <p className="mt-4 text-sm text-danger">Fix the items above to continue.</p>
             ) : (
               <div className="purchase-bar lg:static lg:mt-4 lg:p-0">

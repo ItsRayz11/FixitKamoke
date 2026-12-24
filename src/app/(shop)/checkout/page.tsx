@@ -7,7 +7,7 @@ import { useCartView } from "@/components/cart/use-cart-view";
 import { getAdvanceView, getCheckoutPrefill, previewCoupon, type CouponPreview, getPaymentChoices, getShippingView, placeOrder, type CheckoutPrefill, type ShippingView } from "@/app/actions/checkout";
 import type { PaymentOptions } from "@/lib/payments";
 import { formatPKR } from "@/lib/domain/money";
-import { track } from "@/lib/track";
+import { track, trackCheckoutStart } from "@/lib/track";
 import { Steps } from "@/components/checkout/steps";
 import { ONLINE_HINT, ONLINE_LABEL } from "@/lib/domain/gateways";
 import { launchPayment, rememberToken } from "@/lib/pay-client";
@@ -29,7 +29,7 @@ export default function CheckoutPage() {
   const idem = useRef<string>("");
   useEffect(() => {
     idem.current = crypto.randomUUID() + crypto.randomUUID();
-    track("checkout_start");
+    trackCheckoutStart();
     // Signed-in customers get their details filled in. Only fields that are still empty are touched,
     // so anything the customer has already typed is never overwritten.
     getPaymentChoices().then((m) => {

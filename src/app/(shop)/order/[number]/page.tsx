@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getDb } from "@/lib/db";
-import { findOrderByToken } from "@/lib/orders/lookup";
+import { findOrderByToken, orderLamp, STATUS_LABEL } from "@/lib/orders/lookup";
+import { orderClosed, orderHead, paymentSettled } from "@/lib/domain/order-head";
+import { StatusLamp } from "@/components/ui/status-lamp";
 import { OrderDetails } from "@/components/order/order-details";
 import { whatsappLink } from "@/lib/whatsapp";
 import { getStore } from "@/lib/settings";
@@ -31,27 +33,32 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
   const store = await getStore();
   const wa = whatsappLink({ kind: "order", orderNumber: order.orderNumber }, store.whatsappNumber);
   const hasBank = Boolean(store.bankAccountNumber || store.paymentInstructions);
-  const advanceOpen = order.paymentMethod === "cod" && order.advanceRequired > 0 && order.advancePaid < order.advanceRequired;
-  const manual = isManualMethod(order.paymentMethod);
-  const showBank = (advanceOpen && (hasBank || !(store.jazzcashEnabled && store.jazzcashNumber) && !(store.easypaisaEnabled && store.easypaisaNumber))) || order.paymentMethod === "bank_transfer";
-  const showJazz = (advanceOpen && store.jazzcashEnabled === true && !!store.jazzcashNumber) || order.paymentMethod === "jazzcash_manual";
-  const showEasy = (advanceOpen && store.easypaisaEnabled === true && !!store.easypaisaNumber) || order.paymentMethod === "easypaisa_manual";
+  const closed = orderClosed(order.status);
+  const head = orderHead(order);
+  const settled = paymentSettled(order.paymentStatus);
+  const advanceOpen = !closed && !settled && order.status !== "delivered" && order.paymentMethod === "cod" && order.advanceRequired > 0 && order.advancePaid < order.advanceRequired;
+  const manual = !closed && !settled && isManualMethod(order.paymentMethod);
+  const showBank = (advanceOpen && (hasBank || !(store.jazzcashEnabled && store.jazzcashNumber) && !(store.easypaisaEnabled && store.easypaisaNumber))) || (manual && order.paymentMethod === "bank_transfer");
+  const showJazz = (advanceOpen && store.jazzcashEnabled === true && !!store.jazzcashNumber) || (manual && order.paymentMethod === "jazzcash_manual");
+  const showEasy = (advanceOpen && store.easypaisaEnabled === true && !!store.easypaisaNumber) || (manual && order.paymentMethod === "easypaisa_manual");
   return (
     <div className="container-x max-w-2xl py-8 sm:py-12">
-      {/* The ticket's head: the reference as a reading, and the light that waits (amber) until we confirm the order. */}
+      {/* The ticket's head: the reference as a reading, and a light that follows the order's real status. */}
       <p className="flex flex-wrap items-center gap-3">
         <span className="lcd text-sm"><span className="lcd-dim">Order</span>{order.orderNumber}</span>
-        <span className="inline-flex items-center gap-2 text-sm font-medium text-text-2"><span aria-hidden="true" className="lamp" />Waiting for our confirmation</span>
+        <StatusLamp state={orderLamp(order.status)} className="text-sm text-text-2" testId="order-head-status">{head.waiting ?? STATUS_LABEL[order.status] ?? order.status}</StatusLamp>
       </p>
-      <h1 className="page-title mt-4 !text-[2rem] sm:!text-[2.75rem]">Thank you, {order.customerName.split(" ")[0]}. Your order is received.</h1>
-      <p className="mt-2 text-muted">
-        This is not yet a confirmed order: we will contact you to confirm it{order.shippingStatus === "needs_confirmation" ? " and your delivery fee" : ""}.
-        Save this page or your order number <strong>{order.orderNumber}</strong> to track it later.
-      </p>
+      {head.tick && (
+        <svg className="order-tick mt-6 text-ok" data-testid="order-tick" aria-hidden="true" width="56" height="56" viewBox="0 0 56 56" fill="none" stroke="currentColor" strokeWidth="3">
+          <circle cx="28" cy="28" r="26" pathLength={1} /><path d="M17 28.5l8 8L40 20.5" pathLength={1} />
+        </svg>
+      )}
+      <h1 className="page-title mt-4 !text-[2rem] sm:!text-[2.75rem] break-words">{head.title}</h1>
+      <p className="mt-2 text-muted">{head.note}</p>
       <div className="mt-6"><OrderDetails order={order} /></div>
-      {order.paymentMethod === "online" && order.paymentStatus !== "paid" && t && <PayNow orderNumber={order.orderNumber} token={t} failed={pay === "failed"} />}
-      {order.paymentMethod === "online" && order.paymentStatus === "paid" && <p role="status" className="mt-4 bg-green-pale p-4 text-sm font-semibold text-ok">Payment received. Thank you.</p>}
-      {order.paymentMethod === "cod" && order.advanceRequired > 0 && order.advancePaid >= order.advanceRequired && (
+      {!closed && order.paymentMethod === "online" && !settled && t && <PayNow orderNumber={order.orderNumber} token={t} failed={pay === "failed"} />}
+      {!closed && order.paymentMethod !== "cod" && order.paymentStatus === "paid" && <p role="status" className="mt-4 bg-green-pale p-4 text-sm font-semibold text-ok">Payment received. Thank you.</p>}
+      {!closed && order.status !== "delivered" && order.paymentMethod === "cod" && order.advanceRequired > 0 && order.advancePaid >= order.advanceRequired && (
         <p role="status" className="mt-4 bg-green-pale p-4 text-sm font-semibold text-ok">Advance received. Thank you. The rest is paid when your order is delivered.</p>
       )}
       {(advanceOpen || manual) && (
@@ -72,7 +79,7 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
           {showEasy && <WalletBlock name="Easypaisa" title={store.easypaisaTitle} number={store.easypaisaNumber} orderNumber={order.orderNumber} />}
           {store.paymentInstructions && <p className="mt-3 whitespace-pre-line text-sm"><strong>Other ways to pay:</strong> {store.paymentInstructions}</p>}
           <p className="mt-3 text-xs text-muted">Your order is only prepared once we have confirmed your {order.paymentMethod === "cod" ? "advance" : "payment"}.</p>
-          {t && order.paymentStatus !== "paid" && <TransferReferenceForm orderNumber={order.orderNumber} token={t} alreadySent={order.paymentStatus === "pending"} canUpload={cloudinaryConfig() !== null} receiptCount={order.receiptCount} />}
+          {t && !settled && <TransferReferenceForm orderNumber={order.orderNumber} token={t} alreadySent={order.paymentStatus === "pending"} canUpload={cloudinaryConfig() !== null} receiptCount={order.receiptCount} />}
         </section>
       )}
       <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 border-t border-line pt-6 text-sm font-semibold">

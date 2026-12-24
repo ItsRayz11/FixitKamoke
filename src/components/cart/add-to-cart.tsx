@@ -1,45 +1,40 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { useCart } from "./cart-store";
+import { useEffect, useRef } from "react";
+import { MAX_QTY, useCart, type AddedItem } from "./cart-store";
 
-/** Quick add used on product cards and in lists. The product page has its own richer control (finish choice, purchase bar). */
-export function AddToCartButton({ productId, name, disabled, compact, max }: { productId: string; name: string; disabled?: boolean; compact?: boolean; max?: number }) {
-  const { add, lines } = useCart();
-  const [qty, setQty] = useState(1);
-  const [done, setDone] = useState(false);
-  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  useEffect(() => () => clearTimeout(timer.current), []);
-  const inCart = lines.find((l) => l.productId === productId)?.quantity ?? 0;
-  const limit = max !== undefined ? Math.max(0, max - inCart) : 50;
-  const atLimit = max !== undefined && limit <= 0;
-  const off = disabled || atLimit;
+/**
+ * Quick add used on product cards and in the quick view. Once the product is in the cart the button becomes − 1 +, so the
+ * quantity is changed where it was added. The product page has its own richer control (finish choice, purchase bar).
+ */
+export function AddToCartButton({ productId, name, image, disabled, max }: { productId: string; name: string; image?: AddedItem["image"]; disabled?: boolean; max: number }) {
+  const { add, step, lines, ready } = useCart();
+  const inCart = ready ? lines.find((l) => l.productId === productId)?.quantity ?? 0 : 0;
+  const stepping = inCart > 0 && !disabled;
+  const full = inCart >= Math.min(max, MAX_QTY);
 
-  const button = (
-    <button
-      type="button"
-      className={`btn btn-primary ${done ? "btn-done" : ""} ${compact ? "w-full" : "flex-1"}`}
-      disabled={off}
-      onClick={() => {
-        add(productId, compact ? 1 : Math.min(qty, limit), name);
-        setDone(true);
-        clearTimeout(timer.current);
-        timer.current = setTimeout(() => setDone(false), 1400);
-      }}
-    >
-      {disabled ? "Out of stock" : atLimit ? "Maximum in cart" : done ? "Added" : "Add to cart"}
-    </button>
-  );
-  if (compact) return button;
+  // The button just pressed is replaced by another one: hand the focus over, only for the control that was used.
+  const addBtn = useRef<HTMLButtonElement>(null);
+  const plusBtn = useRef<HTMLButtonElement>(null);
+  const used = useRef(false);
+  useEffect(() => {
+    if (!used.current) return;
+    used.current = false;
+    (stepping ? plusBtn : addBtn).current?.focus({ preventScroll: true });
+  }, [stepping]);
 
+  if (!stepping) {
+    return (
+      <button ref={addBtn} type="button" className="btn btn-primary w-full" disabled={disabled} onClick={() => { used.current = true; add(productId, 1, { name, image }); }}>
+        {disabled ? "Out of stock" : "Add to cart"}
+      </button>
+    );
+  }
   return (
-    <div className="flex items-stretch gap-3">
-      <div className="btn-ti inline-flex items-center rounded-[var(--radius-sm)]" role="group" aria-label="Quantity">
-        <button type="button" className="min-h-11 w-11 text-lg" aria-label="Decrease quantity" onClick={() => setQty((q) => Math.max(1, q - 1))} disabled={disabled}>−</button>
-        <span className="w-8 text-center text-sm font-semibold" aria-live="polite">{Math.min(qty, Math.max(1, limit))}</span>
-        <button type="button" className="min-h-11 w-11 text-lg" aria-label="Increase quantity" onClick={() => setQty((q) => Math.min(Math.max(1, limit), q + 1))} disabled={disabled}>+</button>
-      </div>
-      {button}
+    <div role="group" aria-label={`${name} in your cart`} className="stepper swap-fade">
+      <button type="button" aria-label={inCart === 1 ? `Remove from cart: ${name}` : `Remove one: ${name}`} onClick={() => { if (inCart === 1) used.current = true; step(productId, -1, max); }}>−</button>
+      <p aria-live="polite"><span className="tabular font-mono text-[0.9375rem] font-medium">{inCart}</span> <small>{full ? "max" : "in cart"}</small></p>
+      <button ref={plusBtn} type="button" aria-label={`Add one more: ${name}`} aria-disabled={full} onClick={() => step(productId, 1, max)}>+</button>
     </div>
   );
 }

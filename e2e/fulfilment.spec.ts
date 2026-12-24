@@ -51,6 +51,8 @@ test("a cash-on-delivery order goes from received to paid, with courier details 
   await customer.reload();
   await expect(customer.getByTestId("tracking-info")).toContainText("TCS-778899");
   await expect(customer.getByTestId("order-status")).toHaveText("Out for delivery");
+  await expect(customer.getByTestId("order-head-status")).toHaveText("Out for delivery");
+  await expect(customer.getByRole("heading", { level: 1 })).toHaveText("Fulfil, your order is out for delivery.");
   await expect(customer.getByText("Call before delivery")).toHaveCount(0);
 
   await page.getByLabel("Add a note").fill("Call before delivery");

@@ -10,3 +10,17 @@ export function track(name: TrackName) {
     }
   } catch { /* analytics must never break the page */ }
 }
+
+// Someone can open the cart sheet, then the cart page, or go straight to checkout from the "added" message. Each way counts
+// as one look at the cart per checkout, or the admin's "cart to checkout" rate would mean nothing.
+let cartSeen = false;
+export function trackCartView() {
+  if (cartSeen) return;
+  cartSeen = true;
+  track("cart_view");
+}
+export function trackCheckoutStart() {
+  trackCartView();
+  cartSeen = false;
+  track("checkout_start");
+}

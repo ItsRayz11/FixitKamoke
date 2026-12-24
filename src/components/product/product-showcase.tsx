@@ -116,7 +116,7 @@ export function ProductShowcase({ base, variants, required, specsSlot, afterBuyS
       return;
     }
     if (disabled) return;
-    cart.add(view.id, Math.min(qty, limit), displayName(base.name, label));
+    cart.add(view.id, Math.min(qty, limit), { name: displayName(base.name, label), image: images[0] });
     setDone(true);
     clearTimeout(doneTimer.current);
     doneTimer.current = setTimeout(() => setDone(false), 1600);

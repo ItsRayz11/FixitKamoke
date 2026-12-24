@@ -155,8 +155,9 @@ test("password reset: a link is queued, works once, signs out the old password",
   await page.getByRole("button", { name: "Send reset link" }).click();
   await expect(page.getByText("If an account exists for that email")).toBeVisible();
 
-  const { token } = await (await request.get(`/api/dev/last-reset?email=${B.email}`)).json();
-  expect(token).toBeTruthy();
+  // The message above can still be the one from the first request, so wait for the link itself.
+  let token: string | null = null;
+  await expect.poll(async () => (token = (await (await request.get(`/api/dev/last-reset?email=${B.email}`)).json()).token)).toBeTruthy();
   await page.goto(`/account/reset?token=${token}`);
   await page.getByLabel("New password", { exact: true }).fill("Totally-new-pass-9");
   await page.getByLabel("Confirm new password").fill("Does-not-match-9");

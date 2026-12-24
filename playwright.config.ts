@@ -15,7 +15,7 @@ export default defineConfig({
   use: { baseURL: `http://localhost:${PORT}`, trace: "retain-on-failure" },
   projects: [
     { name: "desktop", use: { ...devices["Desktop Chrome"] } },
-    { name: "mobile", use: { ...devices["Pixel 7"] }, testMatch: /(mobile|ui|v2|admin-mobile)\.spec\.ts/ },
+    { name: "mobile", use: { ...devices["Pixel 7"] }, testMatch: /(mobile|ui|v2|admin-mobile|cart-sheet)\.spec\.ts/ },
   ],
   webServer: {
     command: `npm run dev -- -p ${PORT}`,
