@@ -1,3 +1,4 @@
+import { unstable_cache } from "next/cache";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { listCategories, listProducts, type ProductFilter } from "@/lib/catalog";
@@ -5,7 +6,12 @@ import { TrackView } from "@/components/analytics/track-view";
 import { ProductCard } from "@/components/product/product-card";
 import { Sheet } from "@/components/ui/sheet";
 
-export const dynamic = "force-dynamic";
+// Only cache the standard shelf. Never create an unbounded cache of search terms.
+const defaultShelf = unstable_cache(
+  () => Promise.all([listCategories(), listProducts({ sort: "newest", collapse: true })]),
+  ["standard-shelf-v1", process.env.NEXT_PUBLIC_DEMO_MODE ?? "live"],
+  { revalidate: 300 },
+);
 export async function generateMetadata({ searchParams }: { searchParams: Promise<SP> }): Promise<Metadata> {
   const sp = await searchParams;
   const filtered = Object.keys(sp).length > 0;
@@ -30,7 +36,9 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
   const sort = (["newest", "price_asc", "price_desc", "name"] as const).find((s) => s === sortRaw) ?? "newest";
   const filter: ProductFilter = { q, category: category || undefined, min: num(one(sp.min)), max: num(one(sp.max)), inStock: one(sp.stock) === "1", onSale: one(sp.sale) === "1", sort, collapse: true };
 
-  const [categories, products] = await Promise.all([listCategories(), listProducts(filter)]);
+  const [categories, products] = Object.keys(sp).length === 0 && process.env.NODE_ENV === "production"
+    ? await defaultShelf()
+    : await Promise.all([listCategories(), listProducts(filter)]);
   const active = Boolean(q || category || filter.min !== undefined || filter.max !== undefined || filter.inStock || filter.onSale);
 
   const input = "mt-1 h-11 w-full rounded-[var(--radius-sm)] border border-line-strong bg-surface px-3 text-sm";
@@ -78,7 +86,11 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
           <h1 className="text-[2.5rem] leading-[0.9] sm:text-[4rem] lg:text-[5rem]">{q ? <span className="block max-w-[16ch]">Results for “{q}”</span> : "Shop"}</h1>
           <span className="font-mono text-sm font-normal text-muted max-sm:hidden" aria-hidden="true">({String(products.length).padStart(2, "0")})</span>
         </div>
-        <p className="max-w-[22rem] text-text-2 lg:pb-1">Every product with its real numbers, its stock and its exact price. Search by phone model to see what fits.</p>
+        <form action="/shop" className="flex w-full gap-2 lg:hidden" role="search">
+          <input name="q" defaultValue={q} aria-label="Phone model or accessory" placeholder="Phone model or accessory" className="min-w-0 flex-1 rounded-lg border border-line bg-surface px-3" />
+          {category && <input type="hidden" name="category" value={category} />}
+          <button className="btn btn-primary">Search</button>
+        </form>
       </div>
       {categories.length > 0 && (
         <nav aria-label="Categories" className="-mx-4 mt-5 overflow-x-auto px-4 pb-1">

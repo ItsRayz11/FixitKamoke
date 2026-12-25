@@ -654,3 +654,23 @@ form[aria-busy="true"] .auth-submit .auth-spinner { display: inline-block; anima
 @media (width >= 64rem) {
   .dash-strip > *:not(:last-child) { border-right-width: 1px; }
 }
+
+/* Keep wide reports inside their own scrollers even before row labels hydrate. */
+#admin-main { min-width: 0; max-width: min(100%, var(--container)); overflow-wrap: anywhere; }
+#admin-main :where(form, fieldset, .grid > *, .flex > *, section, article) { min-width: 0; }
+#admin-main :where(input, textarea, select) { max-width: 100%; min-width: 0; }
+#admin-main summary { cursor: pointer; min-height: 44px; padding-block: 11px; font-weight: 600; }
+#admin-main details[open] > summary { margin-bottom: 6px; }
+#admin-main :where(div,section):has(> table) { max-width: 100%; overflow-x: auto; }
+@media (max-width: 639.98px) {
+  #admin-main { width: 100%; max-width: 100vw; }
+  #admin-main table.rtable td:empty { display: none; }
+  #admin-main table.rtable td[data-label]::before { max-width: 42%; }
+  #admin-main table.rtable td { flex-wrap: wrap; gap: 6px 12px; }
+  #admin-main :where(input:not([type=checkbox],[type=radio]), select, textarea) { font-size: 16px; }
+  .banner-slide { min-height: 425px; }
+  .banner-copy { padding-top: 24px; }
+  .banner-text { margin-top: 8px; font-size: .9375rem; }
+  .banner-photo { height: 52%; }
+  .banner-act { margin-top: 12px; }
+}

@@ -17,15 +17,13 @@ export default async function SettingsAdmin({ searchParams }: { searchParams: Pr
   return (
     <div className="max-w-3xl">
       <h1 className="text-[1.75rem] font-semibold sm:text-[2rem]">Store settings</h1>
-      <p className="mt-1 text-sm text-muted">Leave a field empty if it is not confirmed yet. The storefront shows “to be confirmed” instead of guessing.</p>
+
       <div className="mt-4"><Banner ok={sp.ok} error={sp.error} /></div>
       <div className="mb-6">
         <Card title="Website address (domain)" id="domain">
-          <p className="mt-2 text-sm">Right now the shop believes its address is <code className="break-all rounded bg-canvas px-1.5 py-0.5">{site.baseUrl}</code>.</p>
-          {/localhost|127\.0\.0\.1/.test(site.baseUrl)
-            ? <p role="alert" className="mt-2 rounded-[var(--radius-sm)] bg-amber-pale p-3 text-sm font-semibold text-warn">That is a local test address. Before launch, set <code>SITE_URL</code> on your host to your real domain (https://fixitkamoke.xyz). Until then, links in emails, the sitemap, Google results and payment return pages point to the wrong place.</p>
-            : <p className="mt-2 text-sm text-ok font-semibold">Looks like a real address.</p>}
-          <p className="mt-2 text-xs text-muted">The domain is set where the site is hosted, not in this form, because it has to match the domain you bought and connected, and changing it by mistake would break every link. To change it, update <code>SITE_URL</code> in your host&apos;s settings and redeploy.</p>
+          <code className="break-all text-sm">{site.baseUrl}</code>
+          {/localhost|127\.0\.0\.1/.test(site.baseUrl) && <p role="alert" className="mt-2 font-semibold text-warn">Local address. Update SITE_URL before launch.</p>}
+          <details className="mt-2 text-sm text-muted"><summary>How to change it</summary>Set SITE_URL on your host and redeploy. Check email links, the sitemap and payment callbacks.</details>
         </Card>
       </div>
       <KeepForm action={saveStoreAction} className="space-y-8">

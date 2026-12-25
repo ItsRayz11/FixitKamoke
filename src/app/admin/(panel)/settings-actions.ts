@@ -66,7 +66,10 @@ export async function saveShippingAction(form: FormData) {
   const rows = Number(form.get("rows") ?? 0);
   for (let i = 0; i < Math.min(rows, 30); i++) {
     const label = String(form.get(`z${i}_label`) ?? "").trim();
-    if (!label) continue; // clearing the name deletes the zone
+    const existing = form.get(`z${i}_id`);
+    if (existing && form.get(`z${i}_remove`) === "on") continue;
+    if (!label && existing) flash("/admin/shipping", { error: "Name the zone or explicitly select Remove zone." });
+    if (!label) continue;
     const toInt = (k: string) => { const v = String(form.get(k) ?? "").trim(); return v === "" ? null : Number(v); };
     const etaMin = toInt(`z${i}_etaMin`), etaMax = toInt(`z${i}_etaMax`);
     zones.push({

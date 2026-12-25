@@ -1,6 +1,7 @@
 import { paymentLabel } from "@/lib/domain/payment-label";
 import { formatPKR } from "@/lib/domain/money";
-import { STATUS_LABEL, orderLamp, type OrderView } from "@/lib/orders/lookup";
+import type { OrderView } from "@/lib/orders/lookup";
+import { STATUS_LABEL, orderLamp } from "@/lib/domain/order-status";
 import { orderClosed, paymentWord } from "@/lib/domain/order-head";
 import { StatusLamp } from "@/components/ui/status-lamp";
 

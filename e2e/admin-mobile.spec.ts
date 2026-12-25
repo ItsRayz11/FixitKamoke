@@ -6,7 +6,9 @@ const PAGES = [
   "/admin", "/admin/orders", "/admin/repairs", "/admin/messages", "/admin/customers", "/admin/products", "/admin/categories",
   "/admin/inventory", "/admin/coupons", "/admin/reviews", "/admin/shipping", "/admin/blog", "/admin/subscribers",
   "/admin/settings", "/admin/payments", "/admin/email", "/admin/users", "/admin/audit", "/admin/analytics", "/admin/preview",
-  "/admin/products/new", "/admin/security",
+  "/admin/products/new", "/admin/security", "/admin/finance", "/admin/finance/accounts", "/admin/finance/closing",
+  "/admin/finance/counter", "/admin/finance/credit", "/admin/finance/expenses", "/admin/finance/purchases",
+  "/admin/finance/reports", "/admin/finance/suppliers",
 ];
 
 const serious = (r: Awaited<ReturnType<AxeBuilder["analyze"]>>) =>
@@ -84,7 +86,7 @@ test("desktop shows the sidebar, not the phone bars", async ({ page }) => {
   await page.goto("/admin/analytics");
   await expect(page.getByRole("complementary", { name: "Admin sidebar" })).toBeVisible();
   await expect(page.getByRole("navigation", { name: "Admin quick tabs" })).toBeHidden();
-  await expect(page.getByRole("link", { name: "Funnel" })).toHaveAttribute("aria-current", "page");
+  await expect(page.getByRole("link", { name: "Sales and demand" })).toHaveAttribute("aria-current", "page");
   const table = page.locator("main table").first();
   expect(await table.evaluate((e) => getComputedStyle(e).display)).toBe("table"); // cards apply to phones only
 });

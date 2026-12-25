@@ -71,7 +71,9 @@ describe("secret encryption", () => {
   });
   it("returns null for tampered data or a different key", () => {
     const a = seal("JBSWY3DPEHPK3PXP");
-    expect(unseal(a.slice(0, -2) + "AA")).toBeNull();
+    // Always change the first ciphertext character, even if the random output ends in AA.
+    const at = a.lastIndexOf(".") + 1;
+    expect(unseal(a.slice(0, at) + (a[at] === "A" ? "B" : "A") + a.slice(at + 1))).toBeNull();
     expect(unseal("garbage")).toBeNull();
     process.env.TWO_FACTOR_KEY = "a-completely-different-key-0123456789-xyz";
     expect(unseal(a)).toBeNull();

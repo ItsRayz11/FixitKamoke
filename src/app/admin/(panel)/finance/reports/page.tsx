@@ -24,7 +24,7 @@ export default async function Reports({ searchParams }: { searchParams: Promise<
   const q = (r: string) => `?report=${r}&from=${from}&to=${to}${r === "accounts" ? `&account=${account}` : ""}`;
   return (
     <div>
-      <PageHead title="Reports" note="Pick a report and a date range. Sales reports and cash collection reports are separate on purpose: a credit sale is a sale but not cash." />
+      <PageHead title="Reports" note="Credit sales appear in sales. Cash appears when collected." />
       <nav aria-label="Reports" className="mb-4 flex flex-wrap gap-2">
         {allowed.map(([k, d]) => <Link key={k} href={q(k)} aria-current={k === key ? "page" : undefined} className={`min-h-11 rounded-full border px-4 py-2.5 text-sm font-semibold ${k === key ? "border-ink bg-ink text-white" : "border-line bg-surface"}`}>{d.label}</Link>)}
       </nav>

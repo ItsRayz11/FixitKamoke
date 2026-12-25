@@ -18,7 +18,7 @@ export default defineConfig({
     { name: "mobile", use: { ...devices["Pixel 7"] }, testMatch: /(mobile|ui|v2|admin-mobile|cart-sheet)\.spec\.ts/ },
   ],
   webServer: {
-    command: `npm run dev -- -p ${PORT}`,
+    command: `npm run dev -- ${process.env.E2E_WEBPACK === "1" ? "--webpack" : ""} -H 127.0.0.1 -p ${PORT}`,
     url: `http://localhost:${PORT}`,
     reuseExistingServer: false,
     timeout: 180_000,

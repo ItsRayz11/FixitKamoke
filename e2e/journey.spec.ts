@@ -53,7 +53,13 @@ test("checkout in Kamoki: free delivery, server totals, confirmation, tracking",
   await page.goto("/product/demo-usb-c-cable");
   await page.getByRole("button", { name: "Add to cart" }).first().click();
   await page.goto("/checkout");
-  await fill(page, "kamoki");
+  await fill(page, "kamoke");
+  await expect(page.getByTestId("ship-fee")).toHaveText("Free");
+  await page.getByLabel("City").fill("Lahore");
+  await expect(page.getByTestId("ship-fee")).toHaveText("Checking delivery…");
+  await expect(page.getByRole("button", { name: "Place order" })).toBeDisabled();
+  await expect(page.getByTestId("ship-fee")).toHaveText("Rs. 300");
+  await page.getByLabel("City").fill("kamoki");
   await expect(page.getByTestId("ship-fee")).toHaveText("Free");
   await expect(page.getByTestId("order-total")).toHaveText("Rs. 450");
   await page.getByRole("button", { name: "Place order" }).click();

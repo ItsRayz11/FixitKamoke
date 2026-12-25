@@ -19,7 +19,10 @@ async function fillCheckout(page: Page, o: { name: string; phone: string; city: 
   await page.getByLabel("Mobile number").fill(o.phone);
   await page.getByLabel("City").fill(o.city);
   await page.getByLabel("Complete delivery address").fill("House 5, Wiring Street");
-  if (o.coupon) await page.locator("#couponCode").fill(o.coupon);
+  if (o.coupon) {
+    await page.getByText("Add a coupon", { exact: true }).click();
+    await page.locator("#couponCode").fill(o.coupon);
+  }
 }
 
 async function addToCart(page: Page, slug: string) {
@@ -61,6 +64,7 @@ test("a coupon made in the admin form reaches the checkout preview, the order, a
   await addToCart(customer, "demo-earphones");
   await customer.goto("/checkout");
   await fillCheckout(customer, { name: "Wire Customer", phone: "0304 1112221", city: "Lahore", coupon: "WIRE200" });
+  await customer.getByRole("button", { name: "Apply" }).click();
   await customer.getByLabel(/I have read/).check();
   await customer.getByRole("button", { name: "Place order" }).click();
   await expect(customer.getByText(/already used this coupon/)).toBeVisible();

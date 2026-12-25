@@ -1,3 +1,4 @@
+import { storefrontSql } from "@/lib/domain/storefront";
 import { saleEndSql, saleNowSql, saleTimerEndSql } from "@/lib/domain/sale";
 import { DRAWING_LAST_SQL, resolvePhoto, resolvePhotos, type ProductImage } from "@/lib/domain/sample-photos";
 import type { ShelfPrice } from "@/lib/domain/shelf";
@@ -88,7 +89,7 @@ const squash = (s: string) => s.toLowerCase().replace(/[\s\-_/]+/g, "");
 
 export async function listProducts(f: ProductFilter = {}): Promise<Product[]> {
   const db = await getDb();
-  const where = ["p.published"];
+  const where = [storefrontSql()];
   const params: unknown[] = [];
   const add = (v: unknown) => (params.push(v), `$${params.length}`);
 
@@ -140,20 +141,20 @@ export function collapseFinishes(list: Product[]): Product[] {
 export async function shelfPrices(): Promise<ShelfPrice[]> {
   const rows = await (await getDb()).query<{ item: string; category_slug: string | null; price: number; sale_price: number | null; sale_end: Date | string | null }>(
     `select coalesce(p.variant_group, p.id::text) as item, c.slug as category_slug, p.price, ${saleNowSql()} as sale_price, ${saleEndSql()} as sale_end
-     from products p left join categories c on c.id = p.category_id where p.published and p.stock > 0`);
+     from products p left join categories c on c.id = p.category_id where ${storefrontSql()} and p.stock > 0`);
   return rows.map((r) => ({ item: r.item, categorySlug: r.category_slug, price: r.price, salePrice: r.sale_price, saleEndsAt: endsAt(r.sale_end) }));
 }
 
 export async function getProductBySlug(slug: string): Promise<Product | null> {
   const db = await getDb();
-  const rows = await db.query<Row>(`${SELECT} where p.published and p.slug = $1`, [slug]);
+  const rows = await db.query<Row>(`${SELECT} where ${storefrontSql()} and p.slug = $1`, [slug]);
   return rows[0] ? map(rows[0]) : null;
 }
 
 export async function getProductsByIds(ids: string[]): Promise<Product[]> {
   if (!ids.length) return [];
   const db = await getDb();
-  const rows = await db.query<Row>(`${SELECT} where p.published and p.id = any($1::uuid[])`, [ids]);
+  const rows = await db.query<Row>(`${SELECT} where ${storefrontSql()} and p.id = any($1::uuid[])`, [ids]);
   return rows.map(map);
 }
 
@@ -166,7 +167,7 @@ export async function relatedProducts(p: Product, limit = 4): Promise<Product[]>
   if (!p.categoryId) return [];
   const db = await getDb();
   const rows = await db.query<Row>(
-    `${SELECT} where p.published and p.category_id = $1 and p.id <> $2 order by p.stock > 0 desc, p.created_at desc limit ${limit}`,
+    `${SELECT} where ${storefrontSql()} and p.category_id = $1 and p.id <> $2 order by p.stock > 0 desc, p.created_at desc limit ${limit}`,
     [p.categoryId, p.id],
   );
   return rows.map(map);
@@ -177,7 +178,7 @@ export async function compatibleProducts(p: Product, limit = 4): Promise<Product
   if (p.compatibleDevices.length === 0) return [];
   const db = await getDb();
   const rows = await db.query<Row>(
-    `${SELECT} where p.published and p.id <> $1 and p.compatible_devices && $2::text[] order by p.stock > 0 desc, p.created_at desc limit ${limit}`,
+    `${SELECT} where ${storefrontSql()} and p.id <> $1 and p.compatible_devices && $2::text[] order by p.stock > 0 desc, p.created_at desc limit ${limit}`,
     [p.id, p.compatibleDevices]);
   return rows.map(map);
 }
@@ -208,7 +209,7 @@ export interface Variant {
 export async function getVariants(p: Product): Promise<Variant[]> {
   if (!p.variantGroup) return [];
   const db = await getDb();
-  const rows = await db.query<Row>(`${SELECT} where p.published and p.variant_group = $1 order by p.created_at, p.id`, [p.variantGroup]);
+  const rows = await db.query<Row>(`${SELECT} where ${storefrontSql()} and p.variant_group = $1 order by p.created_at, p.id`, [p.variantGroup]);
   if (rows.length === 0) return [];
   const imgs = await db.query<{ product_id: string; url: string; alt: string }>(
     "select product_id, url, alt from product_images where product_id = any($1::uuid[]) and kind = 'photo' order by sort_order", [rows.map((r) => r.id)]);
@@ -233,7 +234,7 @@ export async function popularCategories(limit = 6): Promise<PopularCategory[]> {
       count(p.id) filter (where p.stock > 0)::int as in_stock,
       coalesce(sum(v.views), 0)::int as views
     from categories c
-    join products p on p.category_id = c.id and p.published
+    join products p on p.category_id = c.id and ${storefrontSql()}
     left join (
       select split_part(path, '/', 3) as slug, count(*) as views
       from analytics_events where name = 'product_view' and created_at > now() - interval '30 days' group by 1

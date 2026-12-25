@@ -28,10 +28,10 @@ export default async function Purchases({ searchParams }: { searchParams: Promis
   return (
     <div className="grid gap-8 xl:grid-cols-[1fr_420px]">
       <div>
-        <PageHead title="Purchases" note="Stock goes up when you receive a purchase, not when you save it. Cost per unit is worked out for you, including transport and discount." />
+        <PageHead title="Purchases" note="Receive a purchase to update stock. Unit costs include transport and discounts." />
         <Banner ok={sp.ok} error={sp.error} />
         <div className="overflow-x-auto border border-line bg-surface">
-          <table className="w-full min-w-[40rem]">
+          <table className="rtable w-full min-w-[40rem]">
             <thead className="border-b border-line"><tr><th className={th}>Date</th><th className={th}>Supplier</th><th className={th}>Invoice</th><th className={th}>Units</th><th className={th}>Total</th><th className={th}>Still owed</th><th className={th}>Action</th></tr></thead>
             <tbody className="divide-y divide-line">
               {rows.length === 0 && <tr><td className={td} colSpan={7}>No purchases yet.</td></tr>}
@@ -69,11 +69,11 @@ export default async function Purchases({ searchParams }: { searchParams: Promis
           <Field label="Date" id="p-date"><input id="p-date" name="date" type="date" defaultValue={today()} className={inputCls} /></Field>
           <Field label="Invoice no." id="p-inv"><input id="p-inv" name="invoice" className={inputCls} /></Field>
         </div>
-        <MoreLines>{Array.from({ length: 20 }, (_, i) => i).map((i) => (
+        <MoreLines initial={1}>{Array.from({ length: 20 }, (_, i) => i).map((i) => (
           <fieldset key={i} className="rounded-[var(--radius-sm)] border border-line p-2">
             <legend className="px-1 text-xs font-semibold text-muted">Item {i + 1}</legend>
             <select name={`p${i}`} aria-label={`Product ${i + 1}`} className={selectCls}><option value="">Choose product</option>{opt}</select>
-            <div className="mt-2 grid grid-cols-4 gap-2">
+            <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
               <select name={`t${i}`} aria-label="Bought by" className={selectCls}><option value="unit">Unit</option><option value="box">Box</option></select>
               <input name={`q${i}`} inputMode="numeric" placeholder="Qty" aria-label="Quantity" className={inputCls} />
               <input name={`u${i}`} inputMode="numeric" placeholder="Per box" aria-label="Units per box" className={inputCls} />

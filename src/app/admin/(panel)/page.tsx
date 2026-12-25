@@ -11,6 +11,7 @@ const rate = (a?: number, b?: number) => (b ? `${(((a ?? 0) / b) * 100).toFixed(
 /** A to-do count. Anything above zero is marked so it stands out from the counts that need nothing. */
 function Attention({ label, value, href, note }: { label: string; value: number; href?: string; note?: string }) {
   const due = value > 0;
+  if (!due) return null;
   const inner = (
     <div className={`h-full border bg-surface p-4 transition-colors duration-[var(--dur-fast)] ${due ? "border-line-strong" : "border-line"} ${href ? "group-hover:border-ink" : ""}`}>
       <div className="flex items-center gap-2.5">
@@ -48,15 +49,10 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
     <div>
       <h1 className="text-[1.75rem] font-semibold sm:text-[2rem]">Dashboard</h1>
       {sp.denied && <p role="alert" className="mt-3 rounded-[var(--radius-sm)] bg-amber-pale p-3 text-sm text-[var(--tag-ink)]">Your role does not have access to that page.</p>}
-      <nav aria-label="Quick actions" className="mt-4 flex flex-wrap gap-2">
-        {([["/admin/products/new", "Add product", manager], ["/admin/orders?status=pending_confirmation", "View pending orders", true], ["/admin/coupons", "Create discount", manager], ["/admin/shipping", "Update shipping", manager], ["/admin/payments", "Review payments", owner]] as const).filter(([, , show]) => show).map(([href, label]) => (
-          <Link key={href} href={href} className="btn btn-ti">{label}</Link>
-        ))}
-      </nav>
-
       <h2 className="mt-8 text-lg">Needs attention</h2>
-      <div className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-4" data-testid="kpis">
-        <Attention label="Today's orders" value={s.todayOrders} href="/admin/orders" />
+      {!(s.pendingOrders || s.awaitingAdvance || s.awaitingPayment || s.readyToShip || s.lowStock.length || s.newRepairs || s.openMessages) && <p className="mt-2 text-muted">All caught up.</p>}
+      <div className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-4 [&>*:only-child]:col-span-full" data-testid="kpis">
+
         <Attention label="Pending orders" value={s.pendingOrders} href="/admin/orders?status=pending_confirmation" note="Waiting for you to confirm" />
         <Attention label="Awaiting advance" value={s.awaitingAdvance} href="/admin/orders" note="COD advances not verified" />
         <Attention label="Awaiting payment" value={s.awaitingPayment} href={owner ? "/admin/payments" : "/admin/orders"} note="Transfers and online orders" />
@@ -66,14 +62,22 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
         <Attention label="Unread messages" value={s.openMessages} href="/admin/messages" />
       </div>
 
+      <details className="mt-3"><summary>Quick actions</summary>
+      <nav aria-label="Quick actions" className="mt-4 flex flex-wrap gap-2">
+        {([["/admin/products/new", "Add product", manager], ["/admin/orders?status=pending_confirmation", "View pending orders", true], ["/admin/coupons", "Create discount", manager], ["/admin/shipping", "Update shipping", manager], ["/admin/payments", "Review payments", owner]] as const).filter(([, , show]) => show).map(([href, label]) => (
+          <Link key={href} href={href} className="btn btn-ti">{label}</Link>
+        ))}
+      </nav>
+
+      </details>
       <h2 className="mt-8 text-lg">Last 30 days</h2>
       {/* The readout: the month's figures on the same LCD panel the storefront uses for a product's specs. */}
       <div className="dash-strip mt-3 grid grid-cols-2 overflow-hidden rounded-[10px] bg-lcd text-lcd-ink shadow-[inset_0_0_0_1px_var(--lcd-bezel),inset_0_2px_4px_rgb(29_42_28/0.12)] sm:grid-cols-3 lg:grid-cols-6">
-        <Figure label="Orders" value={s.orders30} />
-        <Figure label="Total sales" value={formatPKR(s.revenue30)} note="Excludes cancelled, rejected and returned" />
-        <Figure label="Average order" value={s.aov30 ? formatPKR(s.aov30) : "—"} />
+        <Figure label="Confirmed orders" value={s.confirmed30} note={`${s.orders30} placed · ${s.delivered30} delivered`} />
+        <Figure label="Delivered value" value={formatPKR(s.revenue30)} note="Gross, before partial refunds" />
+        <Figure label="Average delivered" value={s.aov30 ? formatPKR(s.aov30) : "—"} />
         <Figure label="Cancellation rate" value={pct(s.cancelRate)} />
-        <Figure label="Repeat customers" value={pct(s.repeatRate)} note="Phone numbers with 2+ orders" />
+        <Figure label="Repeat customers" value={pct(s.repeatRate)} note="2+ delivered orders · all time" />
         <Figure label="Emails waiting" value={s.outboxPending} href={owner ? "/admin/email" : undefined} />
       </div>
 

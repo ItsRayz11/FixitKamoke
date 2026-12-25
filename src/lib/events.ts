@@ -9,7 +9,8 @@ export type ClientEvent = (typeof CLIENT_EVENTS)[number];
  */
 export async function recordEvent(db: Db, name: ClientEvent, path: string, device?: string | null): Promise<void> {
   if (!(CLIENT_EVENTS as readonly string[]).includes(name)) return;
-  const clean = path.startsWith("/") ? path.split("?")[0].slice(0, 120) : null;
+  const clean = path.split(/[?#]/)[0];
+  if (!/^\/(?:shop|cart|checkout|compare|repairs|(?:product|category)\/[a-z0-9-]{1,112})?$/.test(clean)) return;
   const dev = device === "mobile" || device === "desktop" ? device : null;
   await db.query("insert into analytics_events(name, path, device) values ($1,$2,$3)", [name, clean, dev]);
 }

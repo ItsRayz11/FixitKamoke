@@ -12,10 +12,11 @@ import { removeAdvanceRuleAction, saveAdvanceAction, saveAdvanceRuleAction, save
 
 export const dynamic = "force-dynamic";
 
-type Status = "Active" | "Off" | "Setup required" | "Testing" | "Error" | "Not available";
+type Status = "Manual" | "Active" | "Off" | "Setup required" | "Testing" | "Error" | "Not available";
 const TONE: Record<Status, string> = {
   Active: "bg-green-pale text-ok",
   Off: "bg-slate-100 text-muted",
+  Manual: "bg-amber-pale text-warn",
   "Setup required": "bg-amber-pale text-warn",
   Testing: "bg-raised text-text",
   Error: "bg-[#fbe9e5] text-danger",
@@ -166,8 +167,8 @@ export default async function PaymentsAdmin({ searchParams }: { searchParams: Pr
         </Card>
 
         <Card id="bank" icon="bank" name="Bank transfer" toggle={{ method: "bank", on: opts.bankTransfer }}
-          status={!opts.bankTransfer ? "Off" : bankReady ? "Active" : "Setup required"}
-          line={!opts.bankTransfer ? "Customers cannot choose it." : bankReady ? "Customers see your account after ordering." : "Add your account so customers know where to pay."}>
+          status={!opts.bankTransfer ? "Off" : bankReady ? "Active" : "Manual"}
+          line={!opts.bankTransfer ? "Customers cannot choose it." : bankReady ? "Customers see your account after ordering." : "Send bank details after each order or configure them here."}>
           <form action={saveBankAction} className="space-y-3">
             <div><label htmlFor="bankName" className="text-sm font-semibold">Bank name</label><input id="bankName" name="bankName" defaultValue={store.bankName ?? ""} maxLength={100} className={inputCls} /></div>
             <div><label htmlFor="bankAccountTitle" className="text-sm font-semibold">Account title</label><input id="bankAccountTitle" name="bankAccountTitle" defaultValue={store.bankAccountTitle ?? ""} maxLength={100} className={inputCls} /></div>

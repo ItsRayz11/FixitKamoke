@@ -16,7 +16,7 @@ export default async function ProductsAdmin({ searchParams }: { searchParams: Pr
   const rows = await (await getDb()).query<{ id: string; name: string; price: number; sale_price: number | null; stock: number; published: boolean; archived: boolean; sku: string | null; variant_label: string | null; image_url: string | null }>(
     // Only a sale price that is in force now; a scheduled or ended sale is not the price customers pay.
     `select id, name, price, ${saleNowSql("")} as sale_price, stock, published, archived, sku, variant_label,
-       (select url from product_images i where i.product_id = products.id and i.kind = 'photo' order by sort_order limit 1) as image_url
+       (select url from product_images i where i.product_id = products.id and i.kind = 'photo' and i.url like 'https://%' order by sort_order limit 1) as image_url
      from products where ($1 = '' or name ilike '%' || $1 || '%' or variant_label ilike '%' || $1 || '%' or sku ilike '%' || $1 || '%') order by created_at desc limit 200`, [q]);
   return (
     <div>
@@ -42,6 +42,7 @@ export default async function ProductsAdmin({ searchParams }: { searchParams: Pr
                         : <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="text-muted"><rect x="3" y="5" width="18" height="14" rx="2" /><circle cx="9" cy="10" r="1.5" /><path d="m21 16-5-5-8 8" /></svg>}
                     </span>
                     <span className="min-w-0">{displayName(p.name, p.variant_label)}</span>
+                    {p.published && !p.image_url && <span className="text-xs text-warn">Photo required for launch</span>}
                   </Link>
                 </td>
                 <td className={`${td} text-text-2`}>{p.sku ?? "—"}</td>

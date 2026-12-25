@@ -18,16 +18,18 @@ export default async function UsersAdmin({ searchParams }: { searchParams: Promi
     <div className="grid gap-8 lg:grid-cols-[1fr_320px]">
       <div>
         <h1 className="text-[1.75rem] font-semibold sm:text-[2rem]">Staff accounts</h1>
-        <p className="mt-1 text-sm text-muted">Staff can handle orders and repairs. Managers can also edit products, stock, coupons, delivery and blog posts. Only owners see settings, staff and the audit log.</p>
+        <details className="text-sm text-muted"><summary>What can each role do?</summary>
+          <p>Staff handle orders and repairs. Managers also edit products, stock, coupons, delivery and posts. Owners manage staff, settings and the audit log.</p>
+        </details>
         <div className="mt-4"><Banner ok={sp.ok} error={sp.error} /></div>
         <div className="overflow-x-auto border border-line bg-surface">
-          <table className="w-full">
+          <table className="rtable w-full">
             <thead className="border-b border-line"><tr><th className={th}>Name</th><th className={th}>Email</th><th className={th}>Role</th><th className={th}>Two-step</th><th className={th}>Created</th><th className={th}><span className="sr-only">Actions</span></th></tr></thead>
             <tbody className="divide-y divide-line">
               {rows.map((u) => (
                 <tr key={u.id}>
-                  <td className={td}>{u.display_name ?? "—"}</td><td className={td}>{u.email}</td><td className={td}>{u.role}{!u.active && " (disabled)"}</td><td className={td}>{u.two_factor ? "On" : "Off"}</td><td className={td}>{fmtDate(u.created_at)}</td>
-                  <td className={td}>
+                  <td data-label="Name" className={td}>{u.display_name ?? "—"}</td><td data-label="Email" className={td}>{u.email}</td><td data-label="Role" className={td}>{u.role}{!u.active && " (disabled)"}</td><td data-label="Two-step" className={td}>{u.two_factor ? "On" : "Off"}</td><td data-label="Created" className={td}>{fmtDate(u.created_at)}</td>
+                  <td data-label="Actions" className={td}>
                     {u.two_factor && u.id !== me.id && (
                       <form action={resetStaffTwoFactorAction}><input type="hidden" name="id" value={u.id} />
                         <button className="min-h-11 text-sm font-semibold underline" aria-label={`Reset two-step sign-in for ${u.email}`}>Reset two-step</button></form>
@@ -44,7 +46,7 @@ export default async function UsersAdmin({ searchParams }: { searchParams: Promi
         </div>
         <section aria-labelledby="fin-perms" className="mt-6 border border-line bg-surface p-4">
           <h2 id="fin-perms" className="font-bold">Finance access</h2>
-          <p className="mt-1 text-sm text-muted">The owner sees everything. Staff can use the shop counter by default and never see costs, profit or balances unless you tick them here. Managers get only what you tick.</p>
+          <p className="mt-1 text-sm text-muted">Staff start with counter access. Grant financial permissions individually.</p>
           <div className="mt-3 space-y-4">
             {rows.filter((u) => u.role !== "owner").map((u) => (
               <form key={u.id} action={setFinancePermsAction} className="rounded border border-line p-3">

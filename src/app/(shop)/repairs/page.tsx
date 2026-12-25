@@ -26,7 +26,7 @@ export default async function RepairsPage() {
       <section className="container-x grid gap-8 pb-10 pt-6 sm:pt-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-end lg:gap-14 lg:pb-14">
         <div>
           <h1 className="text-[2.75rem] leading-[0.92] sm:text-[4.5rem] lg:text-[5rem]">Get a repair quote.</h1>
-          <p className="mt-6 max-w-xl text-lg leading-relaxed text-text-2">Tell us your phone and what is wrong. We review every request, then contact you with an estimate or the next step. Nothing is booked or charged by sending this form.</p>
+          <p className="mt-6 max-w-xl text-lg leading-relaxed text-text-2">Tell us your phone model and the fault. Requesting a quote is free.</p>
           <p className="mt-6 flex items-center gap-3 text-sm font-medium text-text-2"><span aria-hidden="true" className="lamp" />No work starts until you approve the price.</p>
           <div className="mt-7 flex flex-wrap gap-3">
             <a href="#req" className="btn btn-primary !min-h-12 sm:px-6">Start your request</a>
@@ -40,10 +40,10 @@ export default async function RepairsPage() {
       </section>
 
       <TrackView event="repair_start" />
-      <section className="border-y border-line bg-surface py-12 sm:py-16" aria-labelledby="how">
+      <section className="border-y border-line bg-surface py-3" aria-labelledby="how">
         <div className="container-x">
-          <h2 id="how" className="section-title mb-9 sm:mb-12">From your message to a working phone</h2>
-          <RepairJourney />
+          <details><summary id="how" className="cursor-pointer py-3 font-semibold">How repairs work</summary>
+          <RepairJourney /></details>
         </div>
       </section>
       <div className="container-x grid gap-10 py-10 lg:grid-cols-[1fr_340px]">

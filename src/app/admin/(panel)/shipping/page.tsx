@@ -18,7 +18,7 @@ export default async function ShippingAdmin({ searchParams }: { searchParams: Pr
       <h1 className="text-[1.75rem] font-semibold sm:text-[2rem]">Delivery settings</h1>
       <p className="mt-1 text-sm text-muted">Fees and delivery times customers see at checkout.</p>
       {cfg && <p className="mt-2 rounded-[var(--radius-sm)] border border-line bg-raised p-3 text-sm" data-testid="fallback"><strong>Other cities:</strong> {cfg.unlistedCity === "not_serviceable" ? "we do not deliver there." : "we accept the order and agree the delivery fee with the customer first."}</p>}
-      <details className="mt-2 text-sm text-muted"><summary className="cursor-pointer font-semibold text-ink">Help</summary><p className="mt-2">Each city can be in one active zone only. Clear a zone&apos;s name to delete it; its cities then follow the &ldquo;other cities&rdquo; rule. Switching a zone off keeps it saved. No courier system is connected, so staff enter courier and tracking details on each order.</p></details>
+      <details className="mt-2 text-sm text-muted"><summary className="cursor-pointer font-semibold text-ink">Help</summary><p className="mt-2">Each city can be in one active zone only. Removed cities follow the other cities rule. Switching a zone off keeps it saved. No courier system is connected, so staff enter courier and tracking details on each order.</p></details>
       {!cfg && <p role="alert" className="mt-3 rounded-[var(--radius-sm)] bg-amber-pale p-3 text-sm text-[var(--tag-ink)]">No delivery zones are configured, so customers cannot place orders yet.</p>}
       <div className="mt-4"><Banner ok={sp.ok} error={sp.error} /></div>
       <KeepForm action={saveShippingAction} className="space-y-4">
@@ -42,6 +42,13 @@ export default async function ShippingAdmin({ searchParams }: { searchParams: Pr
                 <label className="flex min-h-11 items-center gap-3 text-sm font-semibold"><input type="checkbox" name={`z${i}_cod`} defaultChecked={z?.codAvailable ?? true} className="h-5 w-5" /> Cash on delivery</label>
                 <label className="flex min-h-11 items-center gap-3 text-sm font-semibold"><input type="checkbox" name={`z${i}_adv`} defaultChecked={z?.advance !== false} className="h-5 w-5" /> COD advance applies</label>
               </div>
+              {z && <details className="sm:col-span-2 text-sm">
+                <summary className="cursor-pointer py-2">Remove zone</summary>
+                <label className="flex items-start gap-3 text-danger">
+                  <input type="checkbox" name={`z${i}_remove`} className="h-5 w-5 shrink-0" />
+                  Remove {z.label} when saving. {z.cities.join(", ")} will follow the selected rule for unlisted cities unless reassigned.
+                </label>
+              </details>}
             </fieldset>
           );
         })}

@@ -25,7 +25,7 @@ export function AddToCartButton({ productId, name, image, disabled, max }: { pro
 
   if (!stepping) {
     return (
-      <button ref={addBtn} type="button" className="btn btn-primary w-full" disabled={disabled} onClick={() => { used.current = true; add(productId, 1, { name, image }); }}>
+      <button ref={addBtn} type="button" className="btn btn-primary w-full" disabled={!ready || disabled} onClick={() => { used.current = true; add(productId, 1, { name, image }); }}>
         {disabled ? "Out of stock" : "Add to cart"}
       </button>
     );

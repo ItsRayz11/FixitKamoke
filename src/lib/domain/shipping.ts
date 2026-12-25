@@ -26,7 +26,7 @@ export type ShippingQuote =
   | { status: "needs_confirmation"; version: string }
   | { status: "not_serviceable"; version: string };
 
-const normalizeCity = (c: string) => c.trim().toLowerCase().replace(/\s+/g, " ");
+const normalizeCity = (c: string) => c.trim().toLowerCase().replace(/^kamoke$/, "kamoki").replace(/\s+/g, " ");
 
 export function quoteShipping(config: ShippingConfig, city: string, subtotal: number): ShippingQuote {
   assertRupees(subtotal, "subtotal");

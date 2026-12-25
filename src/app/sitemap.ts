@@ -1,3 +1,4 @@
+import { storefrontSql } from "@/lib/domain/storefront";
 import type { MetadataRoute } from "next";
 import { site } from "@/config/site";
 import { getDb } from "@/lib/db";
@@ -11,9 +12,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = site.baseUrl.replace(/\/$/, "");
   const db = await getDb();
   const [products, posts, cats] = await Promise.all([
-    db.query<{ slug: string; updated_at: Date }>("select slug, updated_at from products where published order by updated_at desc limit 5000"),
+    db.query<{ slug: string; updated_at: Date }>(`select slug, updated_at from products p where ${storefrontSql()} order by updated_at desc limit 5000`),
     db.query<{ slug: string; updated_at: Date }>("select slug, updated_at from blog_posts where status = 'published' order by published_at desc limit 5000"),
-    db.query<{ slug: string }>("select c.slug from categories c where exists (select 1 from products p where p.category_id = c.id and p.published)"),
+    db.query<{ slug: string }>(`select c.slug from categories c where exists (select 1 from products p where p.category_id = c.id and ${storefrontSql()})`),
   ]);
   const fixed: [string, number][] = [["/", 1], ["/shop", 0.9], ["/repairs", 0.9], ["/blog", 0.7], ["/about", 0.5], ["/contact", 0.6], ["/faq", 0.5]];
   return [

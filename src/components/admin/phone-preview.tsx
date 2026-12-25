@@ -69,7 +69,7 @@ function Fit({ natural, children }: { natural: number; children: React.ReactNode
     ro.observe(el);
     return () => ro.disconnect();
   }, [natural]);
-  return <div ref={box} className="mt-6 w-full pb-6"><div style={{ zoom, width: natural }} className="mx-auto">{children}</div></div>;
+  return <div ref={box} className="mt-6 w-full max-w-full overflow-x-auto pb-6"><div style={{ zoom, width: natural }} className="mx-auto">{children}</div></div>;
 }
 
 export function PhonePreview({ pages }: { pages: { path: string; label: string }[] }) {

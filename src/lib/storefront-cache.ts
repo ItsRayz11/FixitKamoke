@@ -16,6 +16,7 @@ export function refreshStorefront() {
 export function refreshStock() {
   // Route patterns must include the route group, or they match nothing (measured: without "(shop)" the product page kept its old stock).
   revalidatePath("/");
+  revalidatePath("/shop");
   revalidatePath("/(shop)/category/[slug]", "page");
   revalidatePath("/(shop)/product/[slug]", "page");
 }

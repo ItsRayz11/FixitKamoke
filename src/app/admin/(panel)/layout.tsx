@@ -8,7 +8,7 @@ import type { FinancePerm } from "@/lib/finance/perms-core";
 
 const NAV: (NavItem & { min: "staff" | "manager" | "owner"; perm?: FinancePerm })[] = [
   { href: "/admin", label: "Dashboard", group: "Overview", min: "staff" },
-  { href: "/admin/analytics", label: "Funnel", group: "Overview", min: "manager" },
+  { href: "/admin/analytics", label: "Sales and demand", group: "Overview", min: "manager" },
   { href: "/admin/preview", label: "Phone preview", group: "Overview", min: "staff" },
   { href: "/admin/finance", label: "Financial overview", group: "Finance", min: "staff", perm: "finance_view" },
   { href: "/admin/finance/purchases", label: "Purchases", group: "Finance", min: "staff", perm: "finance_write" },

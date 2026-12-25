@@ -123,6 +123,10 @@ export default async function HomePage() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(businessJsonLd(store)).replace(/</g, "\\u003c") }} />
 
+      <nav aria-label="Shop or repair" className="container-x grid grid-cols-2 gap-2 py-3 md:hidden">
+        <Link className="btn btn-primary !px-2" href="/shop">Shop accessories</Link>
+        <Link className="btn btn-ti !px-2" href="/repairs">Repair quote</Link>
+      </nav>
       <BannerSlider slides={slides} />
 
       {/* What the shop is, in one line, then its two halves: buy something, or have a phone fixed. */}
@@ -133,7 +137,7 @@ export default async function HomePage() {
           </h1>
           <div>
             <p className="max-w-[33rem] text-[1.0625rem] leading-relaxed text-text-2 sm:text-lg">
-              {store.heroSubtitle ?? "Phone accessories and repairs in Kamoki. Every charger, cable and power bank shows its real numbers and its exact price in\u00a0rupees."}
+              {store.heroSubtitle ?? "Phone accessories and repairs in Kamoki."}
             </p>
             <ul className="mt-5 flex flex-wrap gap-x-7 gap-y-2.5 text-sm font-medium text-text-2">
               {facts.map((f) => <li key={f} className="flex items-center gap-2.5"><span aria-hidden="true" className="lamp" data-state="ok" />{f}</li>)}

@@ -28,7 +28,7 @@ export default async function Expenses({ searchParams }: { searchParams: Promise
   return (
     <div className="grid gap-8 xl:grid-cols-[1fr_380px]">
       <div>
-        <PageHead title="Expenses" note="Rent, bills, salaries and other running costs. Each one comes out of an account you choose." />
+        <PageHead title="Expenses" note="Choose the account that paid each expense." />
         <Banner ok={sp.ok} error={sp.error} />
         <div className="grid gap-4 lg:grid-cols-2">
           <Card title="This month by category" id="bycat">

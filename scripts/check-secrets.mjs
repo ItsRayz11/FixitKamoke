@@ -14,7 +14,7 @@ const SENTINELS = {
 };
 const env = { ...process.env, ...SENTINELS };
 // Compile only: the client files are complete after that, and prerendering would need the (made-up) database to answer.
-const r = spawnSync("npx", ["next", "build", "--experimental-build-mode", "compile"], { env, stdio: "inherit", shell: process.platform === "win32" });
+const r = spawnSync("npx", ["next", "build", ...(process.argv.includes("--webpack") ? ["--webpack"] : []), "--experimental-build-mode", "compile"], { env, stdio: "inherit", shell: process.platform === "win32" });
 if (r.status !== 0) process.exit(r.status ?? 1);
 
 const needles = Object.values(SENTINELS).flatMap((v) => [v, v.split("@")[0], v.replace(/^.*:\/\//, "")]).filter((v) => v.length > 12);

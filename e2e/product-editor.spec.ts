@@ -95,7 +95,9 @@ test("the admin sidebar groups pages, folds groups and shrinks to an icon rail t
 test("the dashboard shows real counts and quick actions, and no chart without orders", async ({ page }) => {
   await ensureOwnerLogin(page);
   await page.goto("/admin");
-  for (const l of ["Today's orders", "Pending orders", "Awaiting advance", "Ready to ship", "Low stock items", "Pending repairs", "Unread messages"]) await expect(page.getByTestId("kpis").getByText(l)).toBeVisible();
+  await expect(page.getByText("Confirmed orders", { exact: true })).toBeVisible();
+  await expect(page.getByText("Delivered value", { exact: true })).toBeVisible();
+  await page.getByText("Quick actions", { exact: true }).click();
   for (const a of ["Add product", "View pending orders", "Create discount", "Update shipping", "Review payments"]) await expect(page.getByRole("navigation", { name: "Quick actions" }).getByRole("link", { name: a })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Orders, last 14 days" })).toBeVisible();
 });

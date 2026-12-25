@@ -1,3 +1,4 @@
+import { storefrontSql } from "@/lib/domain/storefront";
 import crypto from "node:crypto";
 import { z } from "zod";
 import type { Db } from "@/lib/db";
@@ -27,13 +28,15 @@ export const checkoutSchema = z.object({
   paymentMethod: z.enum(["cod", "bank_transfer", "online", "jazzcash_manual", "easypaisa_manual"]),
   /** Which gateway, when paying online. Checked against the gateways that are really live. */
   paymentProvider: z.enum(["safepay", "jazzcash", "easypaisa"]).optional(),
+  // Compare with the server calculation before writing anything. Never price an order from this value.
+  reviewed: z.object({ total: z.number().int(), fee: z.number().int(), advance: z.number().int(), status: z.string() }).optional(),
   couponCode: z.string().trim().max(40).optional(),
   // Only product id + quantity are accepted from the browser. Prices never are.
   items: z.array(z.object({ productId: z.string().uuid(), quantity: z.number().int().min(1).max(50) })).min(1).max(50),
 });
 
 export class CheckoutError extends Error {
-  constructor(public code: "invalid_phone" | "payment_unavailable" | "out_of_stock" | "unavailable" | "not_serviceable" | "cod_unavailable" | "bad_coupon" | "shipping_unconfigured", message: string, public detail?: unknown) {
+  constructor(public code: "quote_changed" | "invalid_phone" | "payment_unavailable" | "out_of_stock" | "unavailable" | "not_serviceable" | "cod_unavailable" | "bad_coupon" | "shipping_unconfigured", message: string, public detail?: unknown) {
     super(message);
   }
 }
@@ -91,11 +94,11 @@ export async function createOrder(db: Db, raw: unknown, opts: { customerId?: str
     for (const [productId, quantity] of qty) {
       // Atomic guard: decrement only if published and enough stock. No oversell possible even under concurrency.
       const rows = await q.query<{ name: string; sku: string | null; price: number; sale_price: number | null; variant_label: string | null; category_id: string | null; stock: number }>(
-        `update products set stock = stock - $2, updated_at = now() where id = $1 and published and stock >= $2 returning name, sku, price, ${saleNowSql("")} as sale_price, variant_label, category_id, stock`,
+        `update products set stock = stock - $2, updated_at = now() where id = $1 and ${storefrontSql("products")} and stock >= $2 returning name, sku, price, ${saleNowSql("")} as sale_price, variant_label, category_id, stock`,
         [productId, quantity],
       );
       if (!rows[0]) {
-        const p = await q.query<{ name: string; stock: number; published: boolean }>("select name, stock, published from products where id = $1", [productId]);
+        const p = await q.query<{ name: string; stock: number; published: boolean }>(`select name, stock, (${storefrontSql("products")}) as published from products where id = $1`, [productId]);
         if (!p[0] || !p[0].published) throw new CheckoutError("unavailable", "A product in your cart is no longer available.", { productId });
         throw new CheckoutError("out_of_stock", `Only ${p[0].stock} of "${p[0].name}" left in stock.`, { productId, available: p[0].stock });
       }
@@ -140,6 +143,12 @@ export async function createOrder(db: Db, raw: unknown, opts: { customerId?: str
     // Advance for cash on delivery, worked out here from the final total. The browser never supplies it.
     // Needs a confirmed delivery fee: an unquoted fee changes the total, and staff recompute the advance when they set it.
     const adv = input.paymentMethod === "cod" && !(quote.status === "quoted" && !quote.advanceApplies) ? advanceForOrder(lines.map((l) => ({ productId: l.productId, categoryId: l.categoryId, lineTotal: l.unitPrice * l.quantity, quantity: l.quantity })), totals.discount, totals.shippingFee, totals.total, await getAdvanceConfig(q)) : { advance: 0, bps: null };
+
+    const reviewed = input.reviewed;
+    if (reviewed && (reviewed.total !== totals.total || reviewed.fee !== totals.shippingFee ||
+        reviewed.advance !== adv.advance || reviewed.status !== quote.status)) {
+      throw new CheckoutError("quote_changed", "Prices or delivery changed. Refresh checkout and review your total.");
+    }
 
     const orderNumber = "FX-" + crypto.randomBytes(5).toString("hex").toUpperCase();
     const token = crypto.randomBytes(24).toString("base64url");

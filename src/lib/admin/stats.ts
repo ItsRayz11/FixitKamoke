@@ -1,7 +1,9 @@
-import { getDb } from "@/lib/db";
+import { getDb, type Queryable } from "@/lib/db";
 import { displayName } from "@/lib/domain/display";
 
 export interface DashboardStats {
+  confirmed30: number;
+  delivered30: number;
   pendingOrders: number;
   orders30: number;
   revenue30: number;
@@ -36,16 +38,20 @@ export async function getAttentionCounts(): Promise<{ orders: number; repairs: n
 }
 
 /** Real numbers only. Anything we cannot compute from stored data is null, never estimated. */
-export async function getDashboardStats(): Promise<DashboardStats> {
-  const db = await getDb();
+export async function getDashboardStats(source?: Queryable): Promise<DashboardStats> {
+  const db = source ?? await getDb();
   const [o] = await db.query<Record<string, unknown>>(`
     select
       count(*) filter (where status = 'pending_confirmation') as pending,
-      count(*) filter (where created_at > now() - interval '30 days') as c30,
-      coalesce(sum(total) filter (where created_at > now() - interval '30 days' and status not in ('cancelled','rejected','returned')), 0) as rev30,
-      count(*) filter (where created_at > now() - interval '30 days' and status not in ('cancelled','rejected','returned')) as valid30,
-      count(*) filter (where created_at > now() - interval '30 days' and status in ('cancelled','rejected')) as cancelled30
-    from orders`);
+      count(*) filter (where first_confirmation >= (date_trunc('day', now() at time zone 'Asia/Karachi') - interval '29 days') at time zone 'Asia/Karachi') as confirmed30,
+      count(*) filter (where created_at >= (date_trunc('day', now() at time zone 'Asia/Karachi') - interval '29 days') at time zone 'Asia/Karachi') as c30,
+      coalesce(sum(total) filter (where delivered_at >= (date_trunc('day', now() at time zone 'Asia/Karachi') - interval '29 days') at time zone 'Asia/Karachi' and status = 'delivered'), 0) as rev30,
+      count(*) filter (where delivered_at >= (date_trunc('day', now() at time zone 'Asia/Karachi') - interval '29 days') at time zone 'Asia/Karachi' and status = 'delivered') as valid30,
+      count(*) filter (where created_at >= (date_trunc('day', now() at time zone 'Asia/Karachi') - interval '29 days') at time zone 'Asia/Karachi' and status in ('cancelled','rejected')) as cancelled30
+    from orders left join (
+      select order_id, min(created_at) as first_confirmation from order_status_history
+      where to_status = 'confirmed' group by order_id
+    ) history on history.order_id = orders.id`);
   const [r] = await db.query<{ c: number }>("select count(*)::int as c from repair_inquiries where status = 'new'");
   const [msg] = await db.query<{ c: number }>("select count(*)::int as c from contact_messages where not handled");
   const [ap] = await db.query<{ c: number }>("select count(*)::int as c from orders where payment_method <> 'cod' and payment_status in ('unpaid','pending','failed') and status not in ('cancelled','rejected','returned')");
@@ -62,12 +68,12 @@ export async function getDashboardStats(): Promise<DashboardStats> {
   const [ob] = await db.query<{ c: number }>("select count(*)::int as c from notification_outbox where status = 'pending'");
   const [rep] = await db.query<{ phones: number; repeaters: number }>(`
     select count(*)::int as phones, count(*) filter (where c > 1)::int as repeaters
-    from (select phone, count(*) c from orders where status not in ('cancelled','rejected') group by phone) t`);
+    from (select phone, count(*) c from orders where status = 'delivered' group by phone) t`);
   const ev = await db.query<{ name: string; c: number }>("select name, count(*)::int as c from analytics_events where created_at > now() - interval '30 days' group by name");
 
   const valid = n(o.valid30), c30 = n(o.c30);
   return {
-    pendingOrders: n(o.pending), orders30: c30, revenue30: n(o.rev30),
+    confirmed30: n(o.confirmed30), delivered30: valid, pendingOrders: n(o.pending), orders30: c30, revenue30: n(o.rev30),
     aov30: valid ? Math.round(n(o.rev30) / valid) : 0,
     newRepairs: r?.c ?? 0, openMessages: msg?.c ?? 0, awaitingPayment: ap?.c ?? 0, awaitingAdvance: adv?.c ?? 0, todayOrders: td?.c ?? 0, readyToShip: rts?.c ?? 0,
     ordersByDay: byDay.map((r) => ({ day: r.day, count: r.c })), lowStock: low, outboxPending: ob?.c ?? 0,

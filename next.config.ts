@@ -36,6 +36,11 @@ const prodHeaders =
 const nextConfig: NextConfig = {
   // Cache Components is intentionally off: DB-driven pages are dynamic and cached explicitly later. See docs/DECISION_LOG.md.
   poweredByHeader: false,
+  // Keep the same Tailwind processing for local webpack checks on Windows.
+  webpack(config) {
+    config.module.rules.push({ test: /globals[.]css$/, enforce: "pre", use: ["@tailwindcss/turbopack"] });
+    return config;
+  },
   serverExternalPackages: ["@electric-sql/pglite", "postgres"],
   // Tailwind v4 is compiled by the Turbopack loader the scaffold shipped with. Do not remove.
   turbopack: {

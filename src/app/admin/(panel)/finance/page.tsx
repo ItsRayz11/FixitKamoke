@@ -36,6 +36,8 @@ export default async function FinanceOverview() {
       <PageHead title="Financial overview" note={`This month so far (${o.month.from} to ${o.month.to}). Sales count when an order is delivered or sold at the counter. Money received in advance is not income yet.`} />
       {setup.some((t) => !t.done) && (
         <Card title="Finish setting up" id="setup">
+          <p className="mt-1 text-sm text-muted">Check opening balances before closing the day.</p>
+          <details><summary className="py-2">{setup.filter(t => t.done).length} of {setup.length} complete · View checklist</summary>
           <ul className="mt-2 space-y-2 text-sm">
             {setup.map((t) => (
               <li key={t.label} className="flex items-start gap-2">
@@ -43,7 +45,7 @@ export default async function FinanceOverview() {
                 <span>{t.done ? <span className="text-muted line-through">{t.label}</span> : <Link className="font-semibold underline" href={t.href}>{t.label}</Link>}{!t.done && <span className="block text-xs text-muted">{t.why}</span>}</span>
               </li>
             ))}
-          </ul>
+          </ul></details>
         </Card>
       )}
       <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">

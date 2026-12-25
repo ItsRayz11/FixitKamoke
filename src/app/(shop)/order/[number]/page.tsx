@@ -33,6 +33,7 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
   const store = await getStore();
   const wa = whatsappLink({ kind: "order", orderNumber: order.orderNumber }, store.whatsappNumber);
   const hasBank = Boolean(store.bankAccountNumber || store.paymentInstructions);
+  const channel = process.env.WHATSAPP_CHANNEL_URL;
   const closed = orderClosed(order.status);
   const head = orderHead(order);
   const settled = paymentSettled(order.paymentStatus);
@@ -43,6 +44,9 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
   const showEasy = (advanceOpen && store.easypaisaEnabled === true && !!store.easypaisaNumber) || (manual && order.paymentMethod === "easypaisa_manual");
   return (
     <div className="container-x max-w-2xl py-8 sm:py-12">
+      {channel && /^https:\/\/www\.whatsapp\.com\/channel\/[a-zA-Z0-9_-]+$/.test(channel) &&
+        ["confirmed","processing","packed","shipped","out_for_delivery","delivered"].includes(order.status) &&
+        <a className="mb-4 inline-flex min-h-11 items-center text-sm underline" href={channel} rel="noreferrer" target="_blank">Follow Kamoke deals on WhatsApp</a>}
       {/* The ticket's head: the reference as a reading, and a light that follows the order's real status. */}
       <p className="flex flex-wrap items-center gap-3">
         <span className="lcd text-sm"><span className="lcd-dim">Order</span>{order.orderNumber}</span>

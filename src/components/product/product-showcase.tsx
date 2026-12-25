@@ -65,7 +65,7 @@ export function ProductShowcase({ base, variants, required, specsSlot, afterBuyS
   const limit = Math.max(0, view.stock - inCart);
   const soldOut = !unselected && view.stock <= 0;
   const atLimit = !unselected && !soldOut && limit <= 0;
-  const disabled = soldOut || atLimit;
+  const disabled = !cart.ready || soldOut || atLimit;
   const lowest = choices.length ? Math.min(...choices.map(eff)) : eff(base);
   const showFrom = unselected && choices.some((c) => eff(c) !== lowest);
 

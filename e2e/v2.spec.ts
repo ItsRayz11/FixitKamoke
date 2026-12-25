@@ -199,9 +199,10 @@ test("funnel events are counted without personal data and read in the admin repo
   await page.waitForURL(/\/product\/demo-earphones/);
   await ensureOwnerLogin(page);
   await page.goto("/admin/analytics");
-  await expect(page.getByRole("heading", { name: "Funnel and retention" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Sales and demand" })).toBeVisible();
   await expect(page.getByText("Not enough data").first()).toBeVisible(); // tiny sample is not dressed up as a rate
-  await expect(page.getByText("No A/B test is running")).toBeVisible();
+  await page.getByText("How we count", { exact: true }).click();
+  await expect(page.getByText(/Each order counts once per product/)).toBeVisible();
 });
 
 test("admin phone preview frames the storefront and switches widths", async ({ page }) => {

@@ -1,4 +1,5 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "git": { "deploymentEnabled": { "launch-readiness-20261225": false } },
   "regions": ["cle1"]
 }
