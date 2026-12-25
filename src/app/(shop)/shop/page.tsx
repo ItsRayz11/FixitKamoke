@@ -1,15 +1,16 @@
 import { unstable_cache } from "next/cache";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { listCategories, listProducts, type ProductFilter } from "@/lib/catalog";
+import { PreviewGrid } from "@/components/product/preview-grid";
+import { listPreviews, listCategories, listProducts, type ProductFilter } from "@/lib/catalog";
 import { TrackView } from "@/components/analytics/track-view";
 import { ProductCard } from "@/components/product/product-card";
 import { Sheet } from "@/components/ui/sheet";
 
 // Only cache the standard shelf. Never create an unbounded cache of search terms.
 const defaultShelf = unstable_cache(
-  () => Promise.all([listCategories(), listProducts({ sort: "newest", collapse: true })]),
-  ["standard-shelf-v1", process.env.NEXT_PUBLIC_DEMO_MODE ?? "live"],
+  () => Promise.all([listCategories(), listProducts({ sort: "newest", collapse: true }), listPreviews()]),
+  ["standard-shelf-v2", process.env.NEXT_PUBLIC_DEMO_MODE ?? "live"],
   { revalidate: 300 },
 );
 export async function generateMetadata({ searchParams }: { searchParams: Promise<SP> }): Promise<Metadata> {
@@ -36,9 +37,9 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
   const sort = (["newest", "price_asc", "price_desc", "name"] as const).find((s) => s === sortRaw) ?? "newest";
   const filter: ProductFilter = { q, category: category || undefined, min: num(one(sp.min)), max: num(one(sp.max)), inStock: one(sp.stock) === "1", onSale: one(sp.sale) === "1", sort, collapse: true };
 
-  const [categories, products] = Object.keys(sp).length === 0 && process.env.NODE_ENV === "production"
+  const [categories, products, previews] = Object.keys(sp).length === 0 && process.env.NODE_ENV === "production"
     ? await defaultShelf()
-    : await Promise.all([listCategories(), listProducts(filter)]);
+    : await Promise.all([listCategories(), listProducts(filter), listPreviews(filter)]);
   const active = Boolean(q || category || filter.min !== undefined || filter.max !== undefined || filter.inStock || filter.onSale);
 
   const input = "mt-1 h-11 w-full rounded-[var(--radius-sm)] border border-line-strong bg-surface px-3 text-sm";
@@ -84,7 +85,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
       <div className="flex flex-col gap-4 border-b border-line pb-7 pt-4 sm:pt-8 lg:flex-row lg:items-end lg:justify-between">
         <div className="flex items-start gap-3">
           <h1 className="text-[2.5rem] leading-[0.9] sm:text-[4rem] lg:text-[5rem]">{q ? <span className="block max-w-[16ch]">Results for “{q}”</span> : "Shop"}</h1>
-          <span className="font-mono text-sm font-normal text-muted max-sm:hidden" aria-hidden="true">({String(products.length).padStart(2, "0")})</span>
+          <span className="font-mono text-sm font-normal text-muted max-sm:hidden" aria-hidden="true">({String(products.length + previews.length).padStart(2, "0")})</span>
         </div>
         <form action="/shop" className="flex w-full gap-2 lg:hidden" role="search">
           <input name="q" defaultValue={q} aria-label="Phone model or accessory" placeholder="Phone model or accessory" className="min-w-0 flex-1 rounded-lg border border-line bg-surface px-3" />
@@ -113,8 +114,8 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
           <div className="sticky top-24 border border-line bg-surface p-5">{filters("d-")}</div>
         </aside>
         <section aria-label="Products">
-          <p className="font-mono text-xs text-muted" aria-live="polite">{products.length} product{products.length === 1 ? "" : "s"}</p>
-          {products.length === 0 ? (
+          <p className="font-mono text-xs text-muted" aria-live="polite">{products.length + previews.length} item{products.length + previews.length === 1 ? "" : "s"}</p>
+          {products.length === 0 && previews.length ? null : products.length === 0 ? (
             <div className="mt-4 border border-dashed border-line-strong bg-surface p-10 text-center">
               <p className="font-semibold">{active ? "No products match your search." : "No products have been added yet."}</p>
               {active && <p className="mt-1 text-sm text-muted">Try a shorter search, or clear the filters.</p>}
@@ -125,6 +126,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
               {products.map((p) => <li key={p.id}><ProductCard product={p} /></li>)}
             </ul>
           )}
+          <PreviewGrid items={previews} />
         </section>
       </div>
     </div>

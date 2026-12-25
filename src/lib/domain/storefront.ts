@@ -4,6 +4,10 @@ export function photoSql(alias: "p" | "products") {
 }
 
 export function storefrontSql(alias: "p" | "products" = "p") {
-  const requirePhoto = process.env.NODE_ENV === "production" && process.env.NEXT_PUBLIC_DEMO_MODE !== "1";
-  return `${alias}.published and not ${alias}.archived${requirePhoto ? " and " + photoSql(alias) : ""}`;
+  return `${alias}.published and not ${alias}.archived${requiresPhoto() ? " and " + photoSql(alias) : ""}`;
+}
+
+export function requiresPhoto() {
+  return (process.env.NODE_ENV === "production" && process.env.NEXT_PUBLIC_DEMO_MODE !== "1") ||
+    (process.env.NODE_ENV === "development" && process.env.FIXIT_TEST_PREVIEWS === "1");
 }

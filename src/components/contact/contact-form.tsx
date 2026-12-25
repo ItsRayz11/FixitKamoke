@@ -5,7 +5,7 @@ import { sendContact } from "@/app/actions/contact";
 
 const field = "mt-1 h-12 w-full rounded-[var(--radius-sm)] border border-line bg-surface px-3 text-base";
 
-export function ContactForm() {
+export function ContactForm({ product }: { product?: string }) {
   const [done, setDone] = useState(false);
   const [error, setError] = useState<{ message: string; fields?: Record<string, string> } | null>(null);
   const [pending, start] = useTransition();
@@ -38,7 +38,7 @@ export function ContactForm() {
         <div><label htmlFor="phone" className="font-semibold">Mobile number</label><input id="phone" name="phone" type="tel" inputMode="tel" autoComplete="tel" className={field} />{err("phone")}</div>
         <div><label htmlFor="email" className="font-semibold">Email</label><input id="email" name="email" type="email" autoComplete="email" className={field} />{err("email")}</div>
       </div>
-      <div><label htmlFor="message" className="font-semibold">Message</label><textarea id="message" name="message" required rows={5} className={`${field} h-auto py-2`} />{err("message")}</div>
+      <div><label htmlFor="message" className="font-semibold">Message</label><textarea id="message" name="message" defaultValue={product ? `Is ${product} available? Please confirm the price.` : ""} required rows={5} className={`${field} h-auto py-2`} />{err("message")}</div>
       {/* Honeypot, hidden from people and assistive technology */}
       <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden"><label>Website<input name="website" tabIndex={-1} autoComplete="off" /></label></div>
       <button disabled={pending} className="min-h-12 rounded-[var(--radius-sm)] bg-ink px-6 font-semibold text-white hover:bg-[#2a2e2a] disabled:bg-slate-300">{pending ? "Sending…" : "Send message"}</button>

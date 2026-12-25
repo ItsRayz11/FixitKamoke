@@ -404,6 +404,10 @@ body {
 .banner-title { font-family: var(--font-display); font-weight: 720; letter-spacing: -0.035em; font-size: 2.5rem; line-height: 0.95; max-width: 11ch; text-wrap: balance; }
 .banner-text { margin-top: 12px; max-width: 30ch; line-height: 1.45; font-weight: 500; }
 .banner-act { margin-top: 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+@media (min-width: 640px) and (max-width: 767.98px) {
+  .banner-slide { padding-bottom: 260px; }
+  .banner-photo { height: 50%; }
+}
 @media (min-width: 768px) {
   .banner-slide { min-height: clamp(440px, 60vh, 640px); align-items: center; }
   .banner-photo { inset: 0 0 0 auto; width: 66%; height: 100%; -webkit-mask-image: linear-gradient(to right, transparent, #000 38%); mask-image: linear-gradient(to right, transparent, #000 38%); }
@@ -419,11 +423,11 @@ body {
 @media (min-width: 768px) { .banner-tab { min-height: 64px; } }
 
 /* A door: one half of the shop, a photo with its words at the foot. */
-.door { position: relative; isolation: isolate; display: flex; min-height: 380px; align-items: flex-end; overflow: hidden; background: var(--color-ink); padding: 24px; }
+.door { position: relative; isolation: isolate; display: flex; min-height: 146px; align-items: flex-end; overflow: hidden; background: var(--color-ink); padding: 14px; border-radius: 14px; }
 .door > img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; transition: transform 1s var(--ease-out); }
-.door::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to top, rgb(18 20 18 / 0.94) 8%, rgb(18 20 18 / 0.72) 45%, rgb(18 20 18 / 0.05)); }
+.door::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to top, rgb(18 20 18 / 0.95) 3%, rgb(18 20 18 / 0.68) 34%, rgb(18 20 18 / 0.05)); }
 .door :focus-visible { outline-color: var(--on-dark); }
-@media (min-width: 640px) { .door { min-height: 500px; padding: 36px; } }
+@media (min-width: 640px) { .door { min-height: 180px; padding: 20px; } }
 
 /* The repair, start to finish: a line with a light at each step. */
 .journey { --j-line: var(--color-line-strong); --j-ground: var(--color-surface); display: grid; }
@@ -668,9 +672,9 @@ form[aria-busy="true"] .auth-submit .auth-spinner { display: inline-block; anima
   #admin-main table.rtable td[data-label]::before { max-width: 42%; }
   #admin-main table.rtable td { flex-wrap: wrap; gap: 6px 12px; }
   #admin-main :where(input:not([type=checkbox],[type=radio]), select, textarea) { font-size: 16px; }
-  .banner-slide { min-height: 425px; }
+  .banner-slide { min-height: 432px; padding-bottom: 228px; }
   .banner-copy { padding-top: 24px; }
   .banner-text { margin-top: 8px; font-size: .9375rem; }
-  .banner-photo { height: 52%; }
+  .banner-photo { height: 216px; }
   .banner-act { margin-top: 12px; }
 }

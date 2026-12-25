@@ -95,12 +95,13 @@ export default async function HomePage() {
     const low = lowestPrice(shelf, c.slug);
     return v && low ? [{ id: c.slug, label: c.name, title: v.title, text: v.text, href: `/category/${c.slug}`, cta: `Shop ${c.name.toLowerCase()}`, image: v.banner, ground: v.ground, dark: v.dark, reading: `from ${formatPKR(low.price)}`, exactUntil: low.until }] : [];
   }).slice(0, 4);
-  const repairSlide: Slide = { id: "repair", label: "Phone repair", title: "Fix it. Price first.", text: "Tell us the fault. You get an estimate, and no work starts until you say yes.", href: "/repairs", cta: "Start a repair", image: "repair", ground: "#111727", dark: true, reading: null };
+  const repairSlide: Slide = { id: "repair", label: "Phone repair", title: "Phone repairs.", text: "Tell us what went wrong. Approve the price before we start.", href: "/repairs", cta: "Start a repair", image: "repair", ground: "#111727", dark: true, reading: null };
   const sale = offerFacts(shelf);
   const offerSlide: Slide[] = sale.count > 1
     ? [{ id: "offers", label: "On offer", title: `${sale.count} prices down.`, laterTitle: "Prices are down.", text: "Lower prices on things in stock right now. The old price stays beside the new one.", href: "/shop?sale=1&stock=1", cta: "See the offers", image: "offers", ground: "#84bfff", dark: false, reading: sale.cut ? `up to \u2212${sale.cut}%` : null, exactUntil: sale.exactUntil, overAt: sale.overAt }]
     : [];
-  const slides: Slide[] = [...kinds.slice(0, 1), repairSlide, ...kinds.slice(1), ...offerSlide];
+  const intro: Slide = { id: "browse", label: "Accessories", title: "Turn it up.", text: "Headphones, earbuds and speakers for your phone.", href: "/shop", cta: "Browse accessories", image: "audio", ground: "#fecc06", dark: false, reading: null };
+  const slides: Slide[] = [kinds[0] ?? intro, repairSlide, ...kinds.slice(1), ...offerSlide];
   const wa = whatsappLink({ kind: "general" }, store.whatsappNumber);
   const zones = (shipping?.zones ?? []).filter((z) => z.active !== false).slice(0, 4);
   const minFee = zones.length ? Math.min(...zones.map((z) => z.fee)) : null;
@@ -123,43 +124,33 @@ export default async function HomePage() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(businessJsonLd(store)).replace(/</g, "\\u003c") }} />
 
-      <nav aria-label="Shop or repair" className="container-x grid grid-cols-2 gap-2 py-3 md:hidden">
-        <Link className="btn btn-primary !px-2" href="/shop">Shop accessories</Link>
-        <Link className="btn btn-ti !px-2" href="/repairs">Repair quote</Link>
-      </nav>
       <BannerSlider slides={slides} />
-
-      {/* What the shop is, in one line, then its two halves: buy something, or have a phone fixed. */}
-      <section className="container-x pb-16 pt-12 sm:pb-24 sm:pt-20" aria-labelledby="hero-title">
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-end lg:gap-14">
-          <h1 id="hero-title" className="max-w-[13ch] text-[2.75rem] leading-[0.94] sm:text-[4rem] lg:text-[5rem]">
-            {store.heroTitle ?? "Know what you plug in."}
-          </h1>
+      <section className="container-x py-8 sm:py-12" aria-labelledby="hero-title">
+        <div className="grid items-center gap-5 lg:grid-cols-2 lg:gap-12">
           <div>
-            <p className="max-w-[33rem] text-[1.0625rem] leading-relaxed text-text-2 sm:text-lg">
-              {store.heroSubtitle ?? "Phone accessories and repairs in Kamoki."}
-            </p>
-            <ul className="mt-5 flex flex-wrap gap-x-7 gap-y-2.5 text-sm font-medium text-text-2">
-              {facts.map((f) => <li key={f} className="flex items-center gap-2.5"><span aria-hidden="true" className="lamp" data-state="ok" />{f}</li>)}
-            </ul>
+            <h1 id="hero-title" className="text-[2rem] leading-[1.05] sm:text-[2.75rem]">
+              {store.heroTitle ?? "Know what you plug in."}
+            </h1>
+            <p className="mt-2 text-text-2">{store.heroSubtitle ?? "Phone accessories and repairs in Kamoki."}</p>
           </div>
+          <nav aria-label="Shop or repair" className="grid grid-cols-2 gap-3">
+            {[
+              { photo: "accessories", title: "Shop accessories", href: "/shop" },
+              { photo: "technician", title: "Get a repair quote", href: "/repairs" },
+            ].map(({ photo, title, href }) => (
+              <Link key={photo} href={href} className="door group">
+                {/* eslint-disable-next-line @next/next/no-img-element -- pre-sized local image */}
+                <img src={`/images/kinds/${photo}.webp`} alt="" width={1000} height={1000} loading="lazy" />
+                <span className="flex w-full items-end justify-between gap-1 font-semibold leading-tight text-white sm:text-lg">
+                  {title}<Icon name="arrow" size={18} className="shrink-0" />
+                </span>
+              </Link>
+            ))}
+          </nav>
         </div>
-        <div className="reveal mt-10 grid gap-3 sm:mt-14 sm:gap-6 md:grid-cols-2">
-          {[
-            { id: "accessories", title: "Accessories", text: "Sound, power and cables, in stock and priced.", href: "/shop", cta: "Shop accessories", pos: "50% 30%" },
-            { id: "technician", title: "Repairs", text: "Tell us the fault, approve the price, follow the work.", href: "/repairs", cta: "Get a repair quote", pos: "60% 35%" },
-          ].map((d) => (
-            <div key={d.id} className="door group">
-              {/* eslint-disable-next-line @next/next/no-img-element -- sized in advance; the door reserves the space */}
-              <img src={`/images/kinds/${d.id}.webp`} alt="" width={1000} height={1000} loading="lazy" decoding="async" style={{ objectPosition: d.pos }} />
-              <div className="relative">
-                <h2 className="text-[2rem] leading-none text-white sm:text-[2.75rem]">{d.title}</h2>
-                <p className="mt-3 max-w-[26rem] leading-relaxed text-white/85">{d.text}</p>
-                <Link href={d.href} className="btn btn-light mt-6 !min-h-[52px] px-7 after:absolute after:inset-0 after:content-['']">{d.cta}</Link>
-              </div>
-            </div>
-          ))}
-        </div>
+        {facts.length > 1 && <ul className="mt-6 flex flex-wrap gap-x-7 gap-y-2 border-t border-line pt-5 text-sm font-medium text-text-2">
+          {facts.map((f) => <li key={f} className="flex items-center gap-2"><span aria-hidden="true" className="lamp" data-state="ok" />{f}</li>)}
+        </ul>}
       </section>
 
       {/* Kinds of product: a photo each, the name and a count under it. A kind with no photo keeps its icon. */}
@@ -196,25 +187,21 @@ export default async function HomePage() {
       )}
 
       {/* In stock now (ref-236 #5): title left, quiet link right, four columns of framed cards. */}
-      <section className="container-x pb-16 sm:pb-24" aria-labelledby="featured">
-        <SectionHead id="featured" title="In stock now" link={{ href: "/shop", label: "All products" }} />
-        {(budgets.length > 0 || phones.length > 0) && (
-          <ul className="-mx-4 mt-5 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0" aria-label="Quick ways to shop">
-            {budgets.map((b) => <li key={b}><Link href={`/shop?max=${b}`} className="chip">Under {formatPKR(b)}</Link></li>)}
-            {phones.map((b) => <li key={b}><Link href={`/shop?q=${b}`} className="chip">For {b}</Link></li>)}
-          </ul>
-        )}
-        {featured.length === 0 ? (
-          <p className="mt-8 border border-dashed border-line-strong bg-surface p-8 text-center text-text-2">
-            Products are being added. Please check back soon, or message us to ask about an item.
-          </p>
-        ) : (
+      {featured.length > 0 && (
+        <section className="container-x pb-16 sm:pb-24" aria-labelledby="featured">
+          <SectionHead id="featured" title="In stock now" link={{ href: "/shop", label: "All products" }} />
+          {(budgets.length > 0 || phones.length > 0) && (
+            <ul className="-mx-4 mt-5 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0" aria-label="Quick ways to shop">
+              {budgets.map((b) => <li key={b}><Link href={`/shop?max=${b}`} className="chip">Under {formatPKR(b)}</Link></li>)}
+              {phones.map((b) => <li key={b}><Link href={`/shop?q=${b}`} className="chip">For {b}</Link></li>)}
+            </ul>
+          )}
           <ul className="reveal mt-8 grid grid-cols-2 gap-3 sm:mt-10 sm:gap-6 md:grid-cols-3 lg:grid-cols-4">
             {/* Whole rows at every width: up to six on phones and tablets, eight on desktop. */}
             {featured.map((p, i) => <li key={p.id} className={i >= 6 ? "max-lg:hidden" : i >= 4 && featured.length < 6 ? "md:max-lg:hidden" : undefined}><ProductCard product={p} /></li>)}
           </ul>
-        )}
-      </section>
+        </section>
+      )}
 
       {/* The offer (ref-236 #4): one product large, its hallmark (SKU), the struck price, the real % and the end. */}
       {deal && (

@@ -1,4 +1,4 @@
-import { storefrontSql } from "@/lib/domain/storefront";
+import { photoSql, requiresPhoto, storefrontSql } from "@/lib/domain/storefront";
 import { saleEndSql, saleNowSql, saleTimerEndSql } from "@/lib/domain/sale";
 import { DRAWING_LAST_SQL, resolvePhoto, resolvePhotos, type ProductImage } from "@/lib/domain/sample-photos";
 import type { ShelfPrice } from "@/lib/domain/shelf";
@@ -88,8 +88,23 @@ export interface ProductFilter {
 const squash = (s: string) => s.toLowerCase().replace(/[\s\-_/]+/g, "");
 
 export async function listProducts(f: ProductFilter = {}): Promise<Product[]> {
+  return queryProducts(f, storefrontSql());
+}
+
+// Keep inquiry-only items separate from all purchase, stock and pricing APIs.
+export async function listPreviews(f: ProductFilter = {}) {
+  if (!requiresPhoto() || f.inStock || f.onSale ||
+      f.min !== undefined || f.max !== undefined || f.sort?.startsWith("price")) return [];
+  const products = await queryProducts({ ...f, collapse: true, limit: f.limit ?? 24 },
+    `p.published and not p.archived and not ${photoSql("p")}`);
+  return products.map(({ id, name, categoryName, categorySlug, image }) => ({
+    id, name, categoryName, categorySlug, sample: image?.sample ? image.url : null,
+  }));
+}
+
+async function queryProducts(f: ProductFilter, visibility: string): Promise<Product[]> {
   const db = await getDb();
-  const where = [storefrontSql()];
+  const where = [visibility];
   const params: unknown[] = [];
   const add = (v: unknown) => (params.push(v), `$${params.length}`);
 

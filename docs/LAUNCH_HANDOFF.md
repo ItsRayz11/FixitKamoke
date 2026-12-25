@@ -4,7 +4,7 @@ This branch keeps automatic deployments off for `launch-readiness-20261225`. Mer
 
 ## Before enabling sales
 
-1. **Products** · Upload real HTTPS photos before launch. Production without demo mode filters out archived products and those without a hosted photo. The URL check cannot verify authenticity. Review the first visible product, price, variant, warranty and compatibility. A catalog with no qualifying photos can appear empty.
+1. **Products** · Upload real HTTPS photos before launch. Production without demo mode filters out archived products and those without a hosted photo. The URL check cannot verify authenticity. Review the first visible product, price, variant, warranty and compatibility. Published items without hosted photos appear as inquiry-only previews on /shop. They cannot be purchased. Preview listings omit stock, prices and discounts. Stock, sale and price filters only show purchasable items. To exercise previews in development, start the isolated demo server with FIXIT_TEST_PREVIEWS=1.
 2. **Contact and shipping** · Enter the real address, hours, phone, delivery cities, rates and approved terms. Kamoke and Kamoki match the same zone. Use the active switch to pause a zone. Check the fallback rule before removing one.
 3. **Payments** · Choose only methods the shop can fulfil. Manual bank transfers require sending details after every order when no account is configured. Check live merchant callbacks separately in provider test mode. Do not mark payment received without evidence.
 4. **Operations** · Confirm notification receipts and retry handling, staff two-step sign-in, role restrictions, backup restoration, private URL redaction, hosting eligibility, region and usage limits. Check existing external scheduling before adding anything.

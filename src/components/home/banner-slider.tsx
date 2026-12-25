@@ -109,10 +109,11 @@ export function BannerSlider({ slides: all }: { slides: Slide[] }) {
                 )}
               </div>
               <div className="container-x banner-copy">
+                <div className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-[.13em]"><span aria-hidden="true" className="h-0.5 w-6 bg-current" />{s.label}</div>
                 <p className="banner-title">{s.title}</p>
                 <p className="banner-text">{s.text}</p>
                 <div className="banner-act">
-                  <Link href={s.href} className={`btn !min-h-[52px] px-7 ${s.dark ? "btn-light" : "btn-primary"}`}>{s.cta}</Link>
+                  <Link href={s.href} className={`btn !min-h-[48px] px-6 ${s.dark ? "btn-light" : "btn-primary"}`}>{s.cta}<Icon name="arrow" size={17} /></Link>
                   {s.reading && <span className="lcd text-sm">{s.reading}</span>}
                 </div>
               </div>
