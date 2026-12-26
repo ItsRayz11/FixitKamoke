@@ -199,11 +199,11 @@ export default function CheckoutPage() {
           <div><label htmlFor="city" className="font-semibold">City</label><input id="city" name="city" ref={cityRef} autoComplete="address-level2" required defaultValue="" onInput={(e) => setCity(e.currentTarget.value)} className={field} />{err("city")}</div>
           <div><label htmlFor="area" className="font-semibold">Area / locality <span className="font-normal text-muted">(optional)</span></label><input id="area" name="area" className={field} /></div>
           <div><label htmlFor="address" className="font-semibold">Complete delivery address</label><textarea id="address" name="address" required rows={3} autoComplete="street-address" className={`${field} h-auto py-2`} />{err("address")}</div>
-          <details><summary className="cursor-pointer py-2 font-semibold">Add order notes</summary><label htmlFor="notes" className="font-semibold">Order notes <span className="font-normal text-muted">(optional)</span></label><textarea id="notes" name="notes" rows={2} className={`${field} h-auto py-2`} /></details>
-          <details><summary className="cursor-pointer py-2 font-semibold">Add a coupon</summary><label htmlFor="couponCode" className="font-semibold">Coupon code <span className="font-normal text-muted">(optional)</span></label>
+          <div><label htmlFor="notes" className="font-semibold">Order notes <span className="font-normal text-muted">(optional)</span></label><textarea id="notes" name="notes" rows={2} className={`${field} h-auto py-2`} /></div>
+          <div><label htmlFor="couponCode" className="font-semibold">Coupon code <span className="font-normal text-muted">(optional)</span></label>
             <div className="flex gap-2"><input id="couponCode" name="couponCode" value={couponText} onChange={(e) => setCouponText(e.target.value)} className={`${field} min-w-0 flex-1`} autoCapitalize="characters" />
               <button type="button" onClick={applyCoupon} disabled={couponBusy || couponText.trim().length < 3 || !cart.lines.length} className="btn btn-ti mt-1 !min-h-12 shrink-0">{couponBusy ? "Checking…" : "Apply"}</button></div>
-            {coupon && (coupon.ok ? <p role="status" className="mt-1 text-sm font-semibold text-ok">{coupon.code} applied: you save {formatPKR(coupon.discount)}.</p> : <p role="alert" className="mt-1 text-sm text-danger">{coupon.message}</p>)}</details>
+            {coupon && (coupon.ok ? <p role="status" className="mt-1 text-sm font-semibold text-ok">{coupon.code} applied: you save {formatPKR(coupon.discount)}.</p> : <p role="alert" className="mt-1 text-sm text-danger">{coupon.message}</p>)}</div>
 
           <fieldset>
             <legend className="font-semibold">Payment method</legend>

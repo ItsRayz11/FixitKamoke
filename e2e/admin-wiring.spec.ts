@@ -20,7 +20,6 @@ async function fillCheckout(page: Page, o: { name: string; phone: string; city: 
   await page.getByLabel("City").fill(o.city);
   await page.getByLabel("Complete delivery address").fill("House 5, Wiring Street");
   if (o.coupon) {
-    await page.getByText("Add a coupon", { exact: true }).click();
     await page.locator("#couponCode").fill(o.coupon);
   }
 }

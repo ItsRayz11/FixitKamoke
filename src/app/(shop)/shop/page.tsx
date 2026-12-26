@@ -87,11 +87,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
           <h1 className="text-[2.5rem] leading-[0.9] sm:text-[4rem] lg:text-[5rem]">{q ? <span className="block max-w-[16ch]">Results for “{q}”</span> : "Shop"}</h1>
           <span className="font-mono text-sm font-normal text-muted max-sm:hidden" aria-hidden="true">({String(products.length + previews.length).padStart(2, "0")})</span>
         </div>
-        <form action="/shop" className="flex w-full gap-2 lg:hidden" role="search">
-          <input name="q" defaultValue={q} aria-label="Phone model or accessory" placeholder="Phone model or accessory" className="min-w-0 flex-1 rounded-lg border border-line bg-surface px-3" />
-          {category && <input type="hidden" name="category" value={category} />}
-          <button className="btn btn-primary">Search</button>
-        </form>
+        <p className="max-w-[22rem] text-text-2 lg:pb-1">Search by phone model to see what fits. Ask us about items marked as previews.</p>
       </div>
       {categories.length > 0 && (
         <nav aria-label="Categories" className="-mx-4 mt-5 overflow-x-auto px-4 pb-1">
@@ -114,14 +110,14 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
           <div className="sticky top-24 border border-line bg-surface p-5">{filters("d-")}</div>
         </aside>
         <section aria-label="Products">
-          <p className="font-mono text-xs text-muted" aria-live="polite">{products.length + previews.length} item{products.length + previews.length === 1 ? "" : "s"}</p>
-          {products.length === 0 && previews.length ? null : products.length === 0 ? (
+          <p className="font-mono text-xs text-muted" aria-live="polite">{products.length + previews.length} product{products.length + previews.length === 1 ? "" : "s"}</p>
+          {products.length === 0 && previews.length === 0 ? (
             <div className="mt-4 border border-dashed border-line-strong bg-surface p-10 text-center">
               <p className="font-semibold">{active ? "No products match your search." : "No products have been added yet."}</p>
               {active && <p className="mt-1 text-sm text-muted">Try a shorter search, or clear the filters.</p>}
               {active && <Link href="/shop" className="btn btn-ti mt-5">Clear all filters</Link>}
             </div>
-          ) : (
+          ) : products.length > 0 && (
             <ul className="mt-3 grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3">
               {products.map((p) => <li key={p.id}><ProductCard product={p} /></li>)}
             </ul>
